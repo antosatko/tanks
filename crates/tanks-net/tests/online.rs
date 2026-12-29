@@ -9,11 +9,12 @@ use std::{
     time::{Duration, Instant},
 };
 
-use tanks_core::{Assets, Rules};
+use glam::Vec2;
+use tanks_core::{Assets, Look, Rules, Setup, Tank};
 use tanks_net::{
     Client, ClientMsg, InputMsg, LobbyState, MatchStart, Server, ServerConfig, ServerMsg, Snapshot,
 };
-use tanks_sim::Input;
+use tanks_sim::{DT, Ground, Input, Vehicle, armor::Armor};
 
 /// A client and what it has been told.
 struct Player {
@@ -196,4 +197,134 @@ fn a_match_from_the_lobby_to_its_end() {
     });
     stop.store(true, Ordering::Relaxed);
     running.join().unwrap().unwrap();
+}
+
+/// Runs a server with one player and one bot until the player has a tank.
+fn duel(
+    port: u16,
+    upgrades: bool,
+    setup: Setup,
+    during: impl FnOnce(&mut Player, &MatchStart, &Assets),
+) {
+    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets");
+    let assets = Assets::load(root).unwrap();
+    let config = ServerConfig {
+        port,
+        records: String::new(),
+        rules: Rules {
+            countdown: 0,
+            team_size: 1,
+            tier: 7,
+            tier_spread: 0,
+            upgrades,
+            ..Rules::default()
+        },
+        ..ServerConfig::default()
+    };
+    let stop = Arc::new(AtomicBool::new(false));
+    let server = Server::new(config, assets.clone(), true).unwrap();
+    let running = thread::spawn({
+        let stop = stop.clone();
+        move || server.run(stop)
+    });
+    let mut a = Player::join(port, "Ann");
+    wait(&mut [&mut a], "admin rights", |p| p[0].admin);
+    a.client.send(&ClientMsg::Pick("t7-skoda-t-40".into()));
+    a.client.send(&ClientMsg::Setup(setup));
+    a.client.send(&ClientMsg::StartNow);
+    wait(&mut [&mut a], "the first snapshot", |p| {
+        p[0].start.is_some() && p[0].last.as_ref().is_some_and(|s| s.you.is_some())
+    });
+    let start = a.start.clone().unwrap();
+    during(&mut a, &start, &assets);
+    stop.store(true, Ordering::Relaxed);
+    running.join().unwrap().unwrap();
+}
+
+fn wild_setup() -> Setup {
+    let wanted = [
+        "nonsense",
+        "rocket-motor",
+        "supercharger",
+        "supercharger",
+        "reversing-gearbox",
+        "welded-plates",
+        "ready-rack",
+        "repair-kit",
+    ];
+    Setup {
+        look: Some(Look {
+            dirt: 77.0,
+            number: "12345678".into(),
+            ..Look::default()
+        }),
+        upgrades: wanted.map(String::from).to_vec(),
+    }
+}
+
+#[test]
+fn the_server_drops_what_does_not_fit_and_the_client_gets_the_same_tank() {
+    let mut setup = wild_setup();
+    // `Setup::clean` keeps three ids; let the last two be good ones.
+    setup.upgrades.drain(1..2);
+    duel(27392, true, setup, |a, start, assets| {
+        let seat = &start.roster[start.you.unwrap() as usize];
+        assert_eq!(seat.setup.upgrades, ["supercharger"]);
+        let look = seat.setup.look.as_ref().unwrap();
+        assert_eq!((look.dirt, look.number.as_str()), (1.0, "1234"));
+        let bot = start.roster.iter().find(|s| s.bot).unwrap();
+        assert!(!bot.setup.upgrades.is_empty(), "a bot without upgrades");
+
+        // Full throttle: the client's own reckoning must come to the same place.
+        a.input.throttle = 1.0;
+        wait(&mut [&mut *a], "driving", |p| {
+            let you = p[0].last.as_ref().and_then(|s| s.you.as_ref());
+            you.is_some_and(|y| y.speed > 1.0)
+        });
+        let first = a.last.clone().unwrap();
+        wait(&mut [&mut *a], "driving on", |p| {
+            p[0].last.as_ref().is_some_and(|s| s.tick > first.tick + 45)
+        });
+        let last = a.last.clone().unwrap();
+        let end = last.you.unwrap().body();
+        let ground = Ground::new(assets.map(&start.map).unwrap());
+        let stock = assets.tank(&seat.tank).unwrap();
+        let reckon = |tank: Arc<Tank>| {
+            let armor = Arc::new(Armor::new(&tank.shape));
+            let own = first.you.as_ref().unwrap();
+            let at = Vec2::new(own.pos.x, own.pos.z);
+            let mut v = Vehicle::new(&ground, tank, armor, String::new(), 0, false, at, own.yaw);
+            own.apply(&mut v);
+            v.input = a.input;
+            for _ in first.tick..last.tick {
+                v.step(&ground, DT);
+            }
+            (
+                v.body.pos.distance(end.pos),
+                (v.body.speed - end.speed).abs(),
+            )
+        };
+        let same = reckon(assets.equip(stock, &seat.setup.upgrades));
+        let other = reckon(stock.clone());
+        assert!(
+            same.0 < 0.01 && same.1 < 0.01,
+            "client and server differ: {same:?}"
+        );
+        assert!(other.0 > 0.05, "the upgrade does nothing: {other:?}");
+    });
+}
+
+#[test]
+fn without_the_rule_looks_stay_and_upgrades_do_not() {
+    let mut setup = wild_setup();
+    setup.upgrades = vec!["welded-plates".into()];
+    duel(27393, false, setup, |a, start, assets| {
+        assert!(start.roster.iter().all(|s| s.setup.upgrades.is_empty()));
+        let me = start.you.unwrap();
+        assert!(start.roster[me as usize].setup.look.is_some());
+        let tanks = &a.last.as_ref().unwrap().tanks;
+        let state = tanks.iter().find(|t| t.tank == me).unwrap();
+        let stock = assets.tank("t7-skoda-t-40").unwrap();
+        assert_eq!(state.hp as f32, stock.stats.hp);
+    });
 }

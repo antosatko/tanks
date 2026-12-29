@@ -168,7 +168,7 @@ impl Body {
         } else {
             stats.reverse
         } / 3.6;
-        let soft = (drag - ROAD).max(0.0);
+        let soft = (drag - ROAD).max(0.0) * tank.perks.soft_ground;
         let mut drag = drag;
         if wheeled {
             drag += soft * SINK;

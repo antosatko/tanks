@@ -126,6 +126,41 @@ that balance can change without exporting models again.
   500 m. `radius` is the blast radius in metres of `he`, else 0. The first
   shell is the one loaded at the start.
 
+## Upgrades: `assets/upgrades.json`
+
+A list. Without the file there are no upgrades. A mistake in it keeps the game from starting.
+
+```json
+{
+  "id": "supercharger", "name": "Supercharger", "kind": "engine",
+  "needs": "tracks",
+  "about": "One sentence.",
+  "suits": ["light", "medium"],
+  "effects": {"power": 1.2, "engine-hp": 0.6, "hide-moving": 0.85}
+}
+```
+
+- A tank carries up to three upgrades, one of each `kind`: `engine`, `running`, `hiding`, `sight`,
+  `aim`, `loading`, `crew`, `armour` or `weapon`. So the same gain does not add up.
+- `needs`, left out if every tank can carry it:
+  - `tracks`, `wheels`, `light` (on tracks), `heavy`, `artillery`;
+  - `casemate`: the main gun does not turn all the way round;
+  - `skirts`: spaced plates of 4 mm or more cover a fifth of the side;
+  - `cannon`: the main gun is one; `he`: and has high explosive shells;
+  - `autoloader`: the main gun fires several rounds, 0.5 s or more apart;
+  - `autocannon`: up to 60 mm, three rounds or more, less than 0.5 s apart;
+  - `machine-guns`, `flamethrower`, `rockets`.
+- `suits`: the classes whose bots choose it more often.
+- `effects`: numbers that multiply. The exceptions add: `drum` (rounds), `traverse` (degrees to each
+  side), `mend-to` (share of a module's health); `blow-out` is 1 for yes. All names are in `Effect` in
+  `crates/tanks-core/src/upgrades.rs`.
+- Effects on guns and shells count for the main guns. With `autoloader`, `autocannon`, `machine-guns`,
+  `flamethrower`, `rockets` or `he` they count for those guns only, with `he` for those shells only, and
+  with `autocannon` not for high explosive.
+
+After changing a number, measure it (`crates/tanks-sim/examples/upgrades.rs`): each should win 45 to
+55% against the same tanks without it.
+
 ## Maps: `assets/maps/`
 
 `index.json` lists the map ids. A map is `<id>.json` and `<id>.height`.

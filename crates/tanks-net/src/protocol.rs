@@ -5,10 +5,10 @@ use std::time::Duration;
 use glam::{Vec2, Vec3};
 use renet::{ChannelConfig, ConnectionConfig, SendType};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
-use tanks_core::Rules;
+use tanks_core::{Rules, Setup};
 use tanks_sim::{Event, Input, Vehicle, Winner, drive::Body, vehicle::Shape};
 
-pub const VERSION: u32 = 7;
+pub const VERSION: u32 = 8;
 /// Tells this game's packets from others, and one version's from another's.
 pub const PROTOCOL: u64 = 0x7A4E_4B53_0000_0000 | VERSION as u64;
 pub const DEFAULT_PORT: u16 = 27020;
@@ -48,6 +48,14 @@ pub(crate) fn unpack<T: DeserializeOwned>(bytes: &[u8]) -> Option<T> {
     postcard::from_bytes(bytes).ok()
 }
 
+/// The most bytes a server reads as one message of a client.
+pub(crate) const LONGEST: usize = 4096;
+
+/// Reads a message from a client, whom nobody needs to trust.
+pub(crate) fn unpack_short<T: DeserializeOwned>(bytes: &[u8]) -> Option<T> {
+    (bytes.len() <= LONGEST).then(|| unpack(bytes)).flatten()
+}
+
 /// From a client, in order.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub enum ClientMsg {
@@ -57,6 +65,8 @@ pub enum ClientMsg {
     },
     /// The tank to play next, by id.
     Pick(String),
+    /// The look and the upgrades of the tank picked last.
+    Setup(Setup),
     Ready(bool),
     Chat(String),
     /// Asks for the rights to change the rules.
@@ -131,6 +141,9 @@ pub struct Seat {
     pub name: String,
     pub team: u8,
     pub tank: String,
+    /// How it looks, and the upgrades that count in this battle: none where the
+    /// rules leave them out. `Assets::equip` makes the tank.
+    pub setup: Setup,
     pub bot: bool,
 }
 

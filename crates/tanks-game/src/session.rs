@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use bevy::prelude::*;
-use tanks_core::{Assets as GameFiles, MapDef, Tank};
+use tanks_core::{Assets as GameFiles, MapDef, Setup, Tank};
 use tanks_net::{
     Client, ClientMsg, Host, InputMsg, LobbyState, MatchStart, Score, Seat, ServerConfig,
     ServerMsg, Snapshot, client::Received,
@@ -142,6 +142,10 @@ impl Session {
     pub fn send(&mut self, message: ClientMsg) {
         if let Some(client) = &mut self.client {
             client.send(&message);
+            // Whoever picks a tank also sends how it is set up.
+            if let ClientMsg::Pick(tank) = &message {
+                client.send(&ClientMsg::Setup(saved_setup(tank)));
+            }
         }
     }
 
@@ -150,6 +154,12 @@ impl Session {
             client.send_inputs(messages);
         }
     }
+}
+
+/// How the player has set up a tank. The one place to connect the setups saved in
+/// the garage; after a change to the tank picked, send [`ClientMsg::Setup`] again.
+fn saved_setup(_tank: &str) -> Setup {
+    Setup::default()
 }
 
 fn flush(mut session: ResMut<Session>) {
@@ -282,14 +292,19 @@ fn enter_battle(
     let Some(files) = &session.files else { return };
     let map: Result<MapDef, _> = files.map(&start.map);
     let tank = |s: &Seat| {
-        let tank = files.tank(&s.tank)?.clone();
+        // The same tank as on the server, or predictions would fail.
+        let tank = files.equip(files.tank(&s.tank)?, &s.setup.upgrades);
+        if tank.upgrades != s.setup.upgrades {
+            return None;
+        }
         let armor = Arc::new(Armor::new(&tank.shape));
         Some((tank, armor))
     };
     let tanks: Option<Vec<_>> = start.roster.iter().map(tank).collect();
     let (Ok(map), Some(tanks)) = (map, tanks) else {
         session.leave();
-        session.notice = Some("The server uses maps or tanks that this game lacks.".into());
+        session.notice =
+            Some("The server uses maps, tanks or upgrades that this game lacks.".into());
         return;
     };
     let you = start.you.map(usize::from);

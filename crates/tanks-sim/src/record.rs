@@ -54,6 +54,7 @@ struct TankRecord<'a> {
     /// Changes with its stats or armour, so that old battles can be told apart.
     version: String,
     team: u8,
+    upgrades: &'a [String],
     /// "player", "bot", or "both" if they changed over.
     driver: &'a str,
     hp: f32,
@@ -72,8 +73,9 @@ struct TankRecord<'a> {
     killer: Option<&'a str>,
 }
 
-/// FNV, which stays the same between builds.
+/// Of the tank as it comes, whatever upgrades it had. FNV, which stays the same between builds.
 fn version(tank: &tanks_core::Tank) -> String {
+    let tank = tank.stock();
     let text = format!("{:?}{:?}", tank.stats, tank.shape.armor);
     let mix = |h: u64, b: u8| (h ^ b as u64).wrapping_mul(0x0100_0000_01b3);
     format!(
@@ -98,6 +100,7 @@ fn line(battle: &Battle, map: &str, tier: u8, source: &str) -> String {
         tier: v.tank.shape.tier,
         version: version(&v.tank),
         team: v.team,
+        upgrades: &v.tank.upgrades,
         driver: match (v.log.shared, v.bot) {
             (true, _) => "both",
             (_, true) => "bot",

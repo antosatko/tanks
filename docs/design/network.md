@@ -17,3 +17,13 @@ if it ran alone, so:
 
 `tanks --host --now --shots scratch/x 26` plays hidden, then prints the frame times
 and how far corrections moved the tank.
+
+## Looks and upgrades
+
+- After `Pick` a client sends `Setup` for that tank: its look and upgrades. Another pick clears it.
+- The server brings it within bounds (`Setup::clean`) and drops upgrades that are unknown, do not fit or do
+  not go together (`upgrades::choose`). If the player gets another tank than the one picked, the setup is not used.
+- `MatchStart` tells everyone the setup of each tank in the battle. The upgrades in it are those that count: none
+  if the rule `upgrades` is off. Server and clients make the tank from them with the same `Assets::equip`,
+  so predictions hold. A client whose files give another result leaves with a notice.
+- The server ignores messages of more than 4096 bytes from a client.

@@ -1,9 +1,11 @@
 //! A tank as its two files describe it: the exported shape and the stats.
 
-use std::collections::BTreeMap;
+use std::{collections::BTreeMap, sync::Arc};
 
 use glam::Vec3;
 use serde::{Deserialize, Serialize};
+
+use crate::upgrades::Perks;
 
 /// A playable tank: how it is built and how it plays.
 #[derive(Clone, Debug)]
@@ -13,6 +15,36 @@ pub struct Tank {
     /// Too odd for an ordinary match: plays only where the rules allow it. Its class
     /// and stats are those of any other tank. Listed in `special.json`.
     pub special: bool,
+    /// What upgrades change beside the shape and the stats.
+    pub perks: Perks,
+    /// Ids of the upgrades that made this tank from `stock`.
+    pub upgrades: Vec<String>,
+    /// The tank as it comes, if this one has upgrades.
+    pub stock: Option<Arc<Tank>>,
+}
+
+impl Tank {
+    pub fn new(shape: TankShape, stats: TankStats, special: bool) -> Self {
+        Self {
+            shape,
+            stats,
+            special,
+            perks: Perks::default(),
+            upgrades: Vec::new(),
+            stock: None,
+        }
+    }
+
+    /// Itself without upgrades.
+    pub fn stock(&self) -> &Self {
+        self.stock.as_deref().unwrap_or(self)
+    }
+
+    /// Whether a gun answers to the first trigger.
+    pub fn is_main(&self, gun: usize) -> bool {
+        let guns = &self.shape.guns;
+        guns[gun].kind == guns[0].kind && guns[gun].caliber == guns[0].caliber
+    }
 }
 
 /// `<id>.json`, written by the exporter.

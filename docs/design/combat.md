@@ -58,6 +58,24 @@ Pushing on does no more harm; the two must first be apart for a second. Falling 
 Friends only push each other, unless friendly fire is on. `ram_scale` in the rules multiplies it, 0
 turns it off.
 
+## Upgrades
+
+Most upgrades (`assets/upgrades.json`) change a tank's figures before the battle, and the battle runs with
+that tank (`Assets::equip`). Some change a rule, by `Tank::perks`:
+
+- **Blow-out panels**: a broken ammunition rack costs 35% of full health and half of all rounds
+  instead of the tank. Until it is mended the gun loads 1.5 times slower.
+- **Repair kit**: modules are mended up to full, not half.
+- **Flash hider**: a shot gives the tank away for less than 4 s.
+- **Scissors telescope**: the view range is another one while standing (below 0.5 m/s) than while moving.
+- **Sticky fuel**: each puff of flame is likelier to set a tank on fire.
+- **Ram bow** multiplies what ramming deals and what it takes.
+- **Stabiliser** scales what moving and turning add to the aim, **off-road tyres** what soft
+  ground takes from wheels.
+
+The rule `upgrades` turns all of them off. Bots draw three (`upgrades::draw`), more often those that suit their
+class. Records keep the version of the tank without upgrades and list the upgrades beside it.
+
 ## Leaving the ground
 
 A tank follows the land only as long as that rises or falls no faster than the tank would fly

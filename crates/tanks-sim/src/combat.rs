@@ -14,6 +14,8 @@ use crate::{
 const STRAY: f32 = 0.2;
 /// The share of a flame's damage behind armour too thick for it.
 pub const SEEP: f32 = 0.35;
+/// What a rack that blows out of the roof costs, as a share of the tank's health.
+const BLOWN: f32 = 0.35;
 /// The chance that one puff of flame sets a tank on fire.
 const KINDLE: f32 = 0.015;
 
@@ -209,7 +211,8 @@ impl Battle {
                 SEEP
             };
             self.hurt(i, s.stats.damage * share, s.by, Reason::Shell);
-            if self.dice.unit() < KINDLE * share {
+            let sticky = self.vehicles[s.by as usize].tank.perks.kindle;
+            if self.dice.unit() < KINDLE * share * sticky {
                 self.ignite(i, s.by);
             }
             return Some(false);
@@ -328,6 +331,12 @@ impl Battle {
             return;
         }
         match kind {
+            ModuleKind::Ammo if self.vehicles[i].tank.perks.blow_out => {
+                let v = &mut self.vehicles[i];
+                v.guns.iter_mut().for_each(|g| g.ammo /= 2);
+                let amount = v.tank.stats.hp * BLOWN;
+                self.hurt(i, amount, by, Reason::Ammo);
+            }
             ModuleKind::Ammo => self.hurt(i, f32::MAX, by, Reason::Ammo),
             ModuleKind::Fuel => self.ignite(i, by),
             ModuleKind::Engine if self.dice.unit() < 0.2 => self.ignite(i, by),
@@ -388,5 +397,38 @@ impl Battle {
                 reason,
             });
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use tanks_core::{Assets, Rules};
+
+    use super::*;
+    use crate::Entry;
+
+    #[test]
+    fn a_rack_that_blows_out_costs_health_and_shells_but_not_the_tank() {
+        let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets");
+        let assets = Assets::load(root).unwrap();
+        let stock = assets.tank("t7-skoda-t-40").unwrap();
+        let safe = assets.equip(stock, &["blow-out-panels".to_string()]);
+        let entries = [safe, stock.clone(), stock.clone()];
+        let entries = entries.into_iter().enumerate().map(|(i, tank)| Entry {
+            name: String::new(),
+            team: u8::from(i == 2),
+            tank,
+            bot: false,
+        });
+        let map = assets.map(&assets.maps[0]).unwrap();
+        let mut b = Battle::new(map, Rules::default(), entries.collect(), 1);
+        let full = b.vehicles[0].hp;
+        let rounds = b.vehicles[0].guns[0].ammo;
+        for i in [0, 1] {
+            b.hurt_module(i, ModuleKind::Ammo, 1e6, 2);
+        }
+        assert!((b.vehicles[0].hp / full - 1.0 + BLOWN).abs() < 0.01);
+        assert_eq!(b.vehicles[0].guns[0].ammo, rounds / 2);
+        assert!(!b.vehicles[1].alive());
     }
 }

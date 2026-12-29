@@ -120,11 +120,7 @@ fn tank() -> Arc<Tank> {
         }],
         modules: BTreeMap::from(ModuleKind::ALL.map(|k| (k, 120.0))),
     };
-    Arc::new(Tank {
-        shape,
-        stats,
-        special: false,
-    })
+    Arc::new(Tank::new(shape, stats, false))
 }
 
 /// 480 m across, with a town of 6 by 5 houses in the middle.

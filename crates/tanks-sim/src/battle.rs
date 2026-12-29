@@ -40,7 +40,8 @@ pub fn ram_damage(me: &Vehicle, other: &Vehicle, way: Vec2, closing: f32) -> f32
     let (m, n) = (me.tank.shape.mass, other.tank.shape.mass);
     let energy = m * n / (m + n) * closing * closing / 2000.0;
     let front = facing(me.body.yaw).dot(way) < -0.7;
-    energy * BENDS * n / (m + n) * if front { 0.8 } else { 1.2 }
+    let perks = other.tank.perks.ram_deals * me.tank.perks.ram_takes;
+    energy * BENDS * n / (m + n) * if front { 0.8 } else { 1.2 } * perks
 }
 
 /// Steps between two looks around.
@@ -153,7 +154,8 @@ pub struct Battle {
 impl Battle {
     pub fn new(map: MapDef, rules: Rules, entries: Vec<Entry>, seed: u64) -> Self {
         let ground = Arc::new(Ground::new(map));
-        let mut armors: HashMap<String, Arc<Armor>> = HashMap::new();
+        // Alike but for upgrades of the skirts.
+        let mut armors: HashMap<(String, u32), Arc<Armor>> = HashMap::new();
         let mut taken = [0usize; 2];
         let mut vehicles = Vec::new();
         for e in entries {
@@ -161,7 +163,7 @@ impl Battle {
             let spawns = &ground.map.teams[team].spawns;
             let spawn = spawns[taken[team] % spawns.len()];
             taken[team] += 1;
-            let id = e.tank.shape.id.clone();
+            let id = (e.tank.shape.id.clone(), e.tank.perks.skirts.to_bits());
             let armor = armors
                 .entry(id)
                 .or_insert_with(|| Arc::new(Armor::new(&e.tank.shape)));

@@ -234,8 +234,7 @@ impl Vehicle {
 
     /// Whether a gun answers to the first trigger.
     pub fn is_main(&self, gun: usize) -> bool {
-        let guns = &self.tank.shape.guns;
-        guns[gun].kind == guns[0].kind && guns[gun].caliber == guns[0].caliber
+        self.tank.is_main(gun)
     }
 
     pub fn shell(&self, gun: usize) -> &ShellStats {
@@ -283,7 +282,13 @@ impl Vehicle {
             Shape::Damaged => 0.75,
             Shape::Broken => 0.5,
         };
-        self.tank.stats.view_range * eyes
+        let perks = &self.tank.perks;
+        let rest = if self.still() {
+            perks.view_still
+        } else {
+            perks.view_moving
+        };
+        self.tank.stats.view_range * eyes * rest
     }
 
     /// The share of an enemy's view range that hides it in the open.
@@ -291,14 +296,18 @@ impl Vehicle {
         let c = &self.tank.stats.concealment;
         match () {
             _ if self.fired() => c.fired,
-            _ if self.body.speed.abs() < 0.5 => c.still,
+            _ if self.still() => c.still,
             _ => c.moving,
         }
     }
 
+    fn still(&self) -> bool {
+        self.body.speed.abs() < 0.5
+    }
+
     /// Whether a shot still gives it away.
     pub fn fired(&self) -> bool {
-        self.quiet < FLASH
+        self.quiet < FLASH * self.tank.perks.flash
     }
 
     /// Where it looks from: the commander's eye and the main gun's sight.
@@ -348,6 +357,7 @@ impl Vehicle {
         // The aim widens by moving and turning, and settles otherwise.
         let speed = self.body.speed.abs() / (tank.stats.speed / 3.6);
         let moved = 3.0 * speed.min(1.0) + 2.5 * self.body.spin.abs() / 0.7 + turned;
+        let moved = moved * tank.perks.steady;
         for (gun, stats) in self.guns.iter_mut().zip(&tank.stats.guns) {
             let floor = (1.0 + moved * moved).sqrt().min(WIDEST);
             // `aim_time` is how long the aim takes to close to a third.
@@ -426,8 +436,8 @@ impl Vehicle {
                 .position(|s| Some(s.kind) == kind)
                 .unwrap_or(0) as u8
         };
-        // Broken racks load slower; so does another kind of shell.
-        let slow = if self.module(ModuleKind::Ammo) == Shape::Damaged {
+        // Damaged racks load slower, and so do those that burnt out.
+        let slow = if self.module(ModuleKind::Ammo) != Shape::Whole {
             1.5
         } else {
             1.0
@@ -496,13 +506,19 @@ impl Vehicle {
         (after != before).then_some(after)
     }
 
-    /// The crew mends broken modules up to half, tracks and all.
+    /// The crew mends broken modules, tracks and all: up to half, unless the tank
+    /// carries better tools.
     pub fn repair(&mut self, dt: f32, scale: f32) {
+        let perks = &self.tank.perks;
         for m in &mut self.modules {
-            let worn = m.full * 0.5;
-            if m.hp < worn {
-                let time = if m.kind.is_track() { 9.0 } else { 16.0 } * scale;
-                m.hp = (m.hp + worn / time * dt).min(worn);
+            let (worn, most) = (m.full * 0.5, m.full * perks.mend_to);
+            if m.hp < most {
+                let time = if m.kind.is_track() {
+                    9.0 * perks.track_mend
+                } else {
+                    16.0
+                };
+                m.hp = (m.hp + worn / (time * perks.mend * scale) * dt).min(most);
                 m.broken &= m.hp < worn;
             }
         }

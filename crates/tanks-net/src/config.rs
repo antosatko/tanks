@@ -64,6 +64,8 @@ tier = 0
 tier_spread = 1
 # Whether the weird and unbelievable tanks may play, for players and bots.
 special = false
+# Whether the upgrades that tanks carry count. Their paint shows either way.
+upgrades = true
 # Tanks per side, 1 to 15.
 team_size = 7
 # Bots take the places no player has: "easy", "normal" or "hard".

@@ -8,7 +8,12 @@ use std::{
 
 use serde::de::DeserializeOwned;
 
-use crate::{map::MapDef, tank::Tank, tree::Tree};
+use crate::{
+    map::MapDef,
+    tank::Tank,
+    tree::Tree,
+    upgrades::{self, Upgrade},
+};
 
 #[derive(Debug)]
 pub struct LoadError {
@@ -31,6 +36,7 @@ pub struct Assets {
     /// Sorted by tier, then name.
     pub tanks: Vec<Arc<Tank>>,
     pub maps: Vec<String>,
+    pub upgrades: Vec<Upgrade>,
 }
 
 impl Assets {
@@ -56,17 +62,40 @@ impl Assets {
         for id in ids {
             let shape = json(&root.join(format!("tanks/{id}.json")))?;
             let path = root.join(format!("tanks/{id}.stats.json"));
-            let tank = Tank {
-                shape,
-                stats: json(&path)?,
-                special: odd.contains(&id),
-            };
+            let tank = Tank::new(shape, json(&path)?, odd.contains(&id));
             check(&tank).map_err(|why| LoadError { path, why })?;
             tanks.push(Arc::new(tank));
         }
         tanks.sort_by(|a, b| (a.shape.tier, &a.shape.name).cmp(&(b.shape.tier, &b.shape.name)));
         let maps = json(&root.join("maps/index.json"))?;
-        Ok(Self { root, tanks, maps })
+        let upgrades = Self::read_upgrades(&root)?;
+        Ok(Self {
+            root,
+            tanks,
+            maps,
+            upgrades,
+        })
+    }
+
+    /// Without the file there are none.
+    fn read_upgrades(root: &Path) -> Result<Vec<Upgrade>, LoadError> {
+        let path = root.join("upgrades.json");
+        if !path.is_file() {
+            return Ok(Vec::new());
+        }
+        let all: Vec<Upgrade> = json(&path)?;
+        match all.iter().try_for_each(Upgrade::check) {
+            Ok(()) => Ok(all),
+            Err(why) => Err(LoadError { path, why }),
+        }
+    }
+
+    /// A tank with those of the upgrades that it can carry together. The server
+    /// and every player's game get the same tank from the same ids.
+    pub fn equip(&self, tank: &Arc<Tank>, ids: &[String]) -> Arc<Tank> {
+        let chosen = upgrades::choose(&self.upgrades, tank, ids);
+        let chosen: Vec<Upgrade> = chosen.into_iter().cloned().collect();
+        upgrades::apply(tank, &chosen)
     }
 
     /// The ids of the special tanks; without the file there are none.

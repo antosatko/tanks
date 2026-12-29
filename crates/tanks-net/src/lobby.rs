@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use tanks_core::{Rules, Tank};
+use tanks_core::{Assets, Look, Rules, Setup, Tank, upgrades};
 use tanks_sim::{Entry, geom::Dice};
 
 /// Names of bots: Czech words for animals and trades.
@@ -17,20 +17,27 @@ pub struct Pick {
     pub client: u64,
     pub name: String,
     pub tank: Option<Arc<Tank>>,
+    /// For that tank only.
+    pub setup: Setup,
 }
 
-/// The entries of a match, and which client plays each.
+/// The entries of a match, how each looks, and which client plays it. Upgrades that
+/// do not fit are left out, and all of them if the rules say so.
 pub fn teams(
     rules: &Rules,
     tier: u8,
-    tanks: &[Arc<Tank>],
+    assets: &Assets,
     picks: &[Pick],
     dice: &mut Dice,
-) -> (Vec<Entry>, Vec<Option<u64>>) {
-    let allowed: Vec<&Arc<Tank>> = tanks.iter().filter(|t| rules.allows(tier, t)).collect();
-    let (mut entries, mut clients) = (Vec::<Entry>::new(), Vec::new());
+) -> (Vec<Entry>, Vec<Option<Look>>, Vec<Option<u64>>) {
+    let allowed: Vec<&Arc<Tank>> = assets
+        .tanks
+        .iter()
+        .filter(|t| rules.allows(tier, t))
+        .collect();
+    let (mut entries, mut looks, mut clients) = (Vec::<Entry>::new(), Vec::new(), Vec::new());
     if allowed.is_empty() {
-        return (entries, clients);
+        return (entries, looks, clients);
     }
     let size = rules.team_size as usize;
     // The highest tiers first, so that both sides get their like.
@@ -41,13 +48,21 @@ pub fn teams(
         let tank = p.tank.clone().filter(|t| rules.allows(tier, t));
         // 0 1 1 0: neither side always gets the better of a pair.
         let team = [0, 1, 1, 0][i % 4] ^ flip;
+        // What was chosen for one tank does not go with another.
+        let setup = tank.as_ref().map(|_| p.setup.clone()).unwrap_or_default();
         let tank = tank.unwrap_or_else(|| allowed[dice.below(allowed.len())].clone());
+        let tank = if rules.upgrades {
+            assets.equip(&tank, &setup.upgrades)
+        } else {
+            tank
+        };
         entries.push(Entry {
             name: p.name.clone(),
             team,
             tank,
             bot: false,
         });
+        looks.push(setup.look);
         clients.push(Some(p.client));
     }
     if rules.bots {
@@ -76,7 +91,11 @@ pub fn teams(
                 Some(t) => allowed.iter().filter(|a| a.shape.tier == *t).collect(),
                 None => allowed.iter().collect(),
             };
-            let tank = (**like[dice.below(like.len())]).clone();
+            let mut tank = (**like[dice.below(like.len())]).clone();
+            if rules.upgrades {
+                let drawn = upgrades::draw(&assets.upgrades, &tank, |n| dice.below(n));
+                tank = assets.equip(&tank, &drawn);
+            }
             let name = NAMES[(first + entries.len()) % NAMES.len()].to_string();
             entries.push(Entry {
                 name,
@@ -84,10 +103,11 @@ pub fn teams(
                 tank,
                 bot: true,
             });
+            looks.push(None);
             clients.push(None);
         }
     }
-    (entries, clients)
+    (entries, looks, clients)
 }
 
 #[cfg(test)]
@@ -97,8 +117,12 @@ mod tests {
     #[test]
     fn special_tanks_play_only_where_they_are_allowed() {
         let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets");
-        let tanks = tanks_core::Assets::load(root).unwrap().tanks;
-        let odd = tanks.iter().find(|t| t.special).expect("no special tank");
+        let assets = Assets::load(root).unwrap();
+        let odd = assets
+            .tanks
+            .iter()
+            .find(|t| t.special)
+            .expect("no special tank");
         let ordinary = Rules {
             tier_spread: 9,
             team_size: 15,
@@ -109,8 +133,16 @@ mod tests {
                 client: 1,
                 name: "Ann".into(),
                 tank: Some(odd.clone()),
+                setup: Setup::default(),
             };
-            teams(rules, odd.shape.tier, &tanks, &[pick], &mut Dice::new(seed)).0
+            teams(
+                rules,
+                odd.shape.tier,
+                &assets,
+                &[pick],
+                &mut Dice::new(seed),
+            )
+            .0
         };
         for seed in 0..20 {
             assert!(run(&ordinary, seed).iter().all(|e| !e.tank.special));

@@ -27,6 +27,8 @@ pub struct Rules {
     pub tier_spread: u8,
     /// Whether special tanks may play, for players and bots.
     pub special: bool,
+    /// Whether the tanks' upgrades count. How tanks look stays either way.
+    pub upgrades: bool,
     /// Tanks per side, 1 to 15.
     pub team_size: u8,
     /// Whether bots take the places no player has.
@@ -57,6 +59,7 @@ impl Default for Rules {
             tier: 0,
             tier_spread: 1,
             special: false,
+            upgrades: true,
             team_size: 7,
             bots: true,
             bot_skill: BotSkill::Normal,

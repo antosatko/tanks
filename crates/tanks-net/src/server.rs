@@ -14,7 +14,7 @@ use std::{
 
 use renet::{RenetServer, ServerEvent};
 use renet_netcode::{NetcodeServerTransport, ServerAuthentication};
-use tanks_core::{Assets, Rules};
+use tanks_core::{Assets, Rules, Setup};
 use tanks_sim::{Battle, DT, Winner, geom::Dice, record};
 
 use crate::{
@@ -38,6 +38,8 @@ struct Player {
     admin: bool,
     tries: u8,
     pick: Option<String>,
+    /// Of the tank picked, made clean.
+    setup: Setup,
     ready: bool,
     seat: Option<usize>,
     inputs: VecDeque<InputMsg>,
@@ -173,6 +175,7 @@ impl Server {
                         admin: false,
                         tries: 0,
                         pick: None,
+                        setup: Setup::default(),
                         ready: false,
                         seat: None,
                         inputs: VecDeque::new(),
@@ -187,7 +190,7 @@ impl Server {
         }
         for id in self.link.clients_id() {
             while let Some(bytes) = self.link.receive_message(id, SURE) {
-                if let Some(message) = unpack(&bytes) {
+                if let Some(message) = unpack_short(&bytes) {
                     self.hear(id, message);
                 }
             }
@@ -195,7 +198,7 @@ impl Server {
                 let Some(p) = self.players.get_mut(&id) else {
                     continue;
                 };
-                for message in unpack::<Vec<InputMsg>>(&bytes).unwrap_or_default() {
+                for message in unpack_short::<Vec<InputMsg>>(&bytes).unwrap_or_default() {
                     if p.inputs.back().map_or(p.number, |i| i.number) < message.number {
                         p.inputs.push_back(message);
                     }
@@ -242,9 +245,17 @@ impl Server {
                 if self.assets.tank(&tank).is_some()
                     && let Some(p) = self.players.get_mut(&id)
                 {
+                    if p.pick.as_ref() != Some(&tank) {
+                        p.setup = Setup::default();
+                    }
                     p.pick = Some(tank);
                 }
                 self.tell_lobby();
+            }
+            ClientMsg::Setup(setup) => {
+                if let Some(p) = self.players.get_mut(&id) {
+                    p.setup = setup.clean();
+                }
             }
             ClientMsg::Ready(ready) => {
                 if let Some(p) = self.players.get_mut(&id) {
@@ -503,16 +514,12 @@ impl Server {
                 client: *id,
                 name: p.name.clone(),
                 tank: p.pick.as_ref().and_then(|t| self.assets.tank(t).cloned()),
+                setup: p.setup.clone(),
             })
             .collect();
         let rules = self.config.rules.clone();
-        let (entries, clients) = lobby::teams(
-            &rules,
-            self.tier,
-            &self.assets.tanks,
-            &picks,
-            &mut self.dice,
-        );
+        let (entries, looks, clients) =
+            lobby::teams(&rules, self.tier, &self.assets, &picks, &mut self.dice);
         if entries.is_empty() {
             let text = "No tank fits the tiers of this match. An admin has to change them.".into();
             self.tell_all(&ServerMsg::Chat {
@@ -522,10 +529,14 @@ impl Server {
             self.back_to_lobby();
             return;
         }
-        let roster = entries.iter().map(|e| Seat {
+        let roster = entries.iter().zip(looks).map(|(e, look)| Seat {
             name: e.name.clone(),
             team: e.team,
             tank: e.tank.shape.id.clone(),
+            setup: Setup {
+                look,
+                upgrades: e.tank.upgrades.clone(),
+            },
             bot: e.bot,
         });
         let start = MatchStart {

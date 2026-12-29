@@ -1,0 +1,152 @@
+[
+ {
+  "id": "supercharger", "name": "Supercharger", "kind": "engine",
+  "about": "More air for the engine, which then runs hot and loud.",
+  "suits": ["light", "medium"],
+  "effects": {"power": 1.2, "engine-hp": 0.6, "hide-moving": 0.85}
+ },
+ {
+  "id": "reversing-gearbox", "name": "Reversing gearbox", "kind": "engine", "needs": "tracks",
+  "about": "Backs out of trouble nearly as fast as it got into it.",
+  "suits": ["td", "heavy", "medium"],
+  "effects": {"reverse": 1.6, "hull-turn": 1.12, "speed": 0.92}
+ },
+ {
+  "id": "spare-tracks", "name": "Spare tracks", "kind": "running", "needs": "tracks",
+  "about": "Links on the hull and a crew that knows how to fit them.",
+  "suits": ["heavy", "medium"],
+  "effects": {"tracks-hp": 1.5, "track-mend": 0.5, "mass": 1.04}
+ },
+ {
+  "id": "rubber-pads", "name": "Rubber track pads", "kind": "running", "needs": "light",
+  "about": "The tracks stop rattling, and grip less well.",
+  "suits": ["light"],
+  "effects": {"hide-moving": 1.2, "hull-turn": 0.92, "power": 0.95}
+ },
+ {
+  "id": "off-road-tyres", "name": "Off-road tyres", "kind": "running", "needs": "wheels",
+  "about": "Wide and soft: good in a field, slower on the road.",
+  "suits": ["spg"],
+  "effects": {"soft-ground": 0.5, "speed": 0.92}
+ },
+ {
+  "id": "camouflage-net", "name": "Camouflage net", "kind": "hiding",
+  "about": "Hides a tank that waits, and gets in the way of the turret and the sights.",
+  "suits": ["td", "spg"],
+  "effects": {"hide-still": 1.25, "turret-turn": 0.9, "aim-time": 1.05}
+ },
+ {
+  "id": "flash-hider", "name": "Flash hider", "kind": "hiding", "needs": "cannon",
+  "about": "A shot gives the tank away for half as long, but leaves the barrel slower.",
+  "suits": ["td", "light"],
+  "effects": {"flash": 0.5, "hide-fired": 1.4, "velocity": 0.92, "pen": 0.97}
+ },
+ {
+  "id": "scissors-telescope", "name": "Scissors telescope", "kind": "sight",
+  "about": "Sees far when the tank stands still. On the move it only shakes.",
+  "suits": ["td", "spg", "light"],
+  "effects": {"view-still": 1.12, "view-moving": 0.9}
+ },
+ {
+  "id": "stabiliser", "name": "Gun stabiliser", "kind": "aim",
+  "about": "Keeps the gun on its target while the tank drives and turns, at the price of the last bit of precision.",
+  "suits": ["medium", "light"],
+  "effects": {"steady": 0.65, "dispersion": 1.06}
+ },
+ {
+  "id": "fine-sight", "name": "Fine sight", "kind": "aim",
+  "about": "Shoots more precisely, for those who take the time.",
+  "suits": ["td", "heavy"],
+  "effects": {"dispersion": 0.87, "aim-time": 1.12}
+ },
+ {
+  "id": "recoil-spades", "name": "Recoil spades", "kind": "aim", "needs": "artillery",
+  "about": "Dug into the ground they steady the gun, and have to be folded up for every turn.",
+  "suits": ["spg"],
+  "effects": {"aim-time": 0.82, "dispersion": 0.92, "hull-turn": 0.75, "speed": 0.93}
+ },
+ {
+  "id": "wide-mount", "name": "Wide gun mount", "kind": "aim", "needs": "casemate",
+  "about": "The gun swings farther to both sides, in a mount with more play.",
+  "suits": ["td"],
+  "effects": {"traverse": 4, "gun-turn": 1.25, "dispersion": 1.08}
+ },
+ {
+  "id": "ready-rack", "name": "Ready rack", "kind": "loading",
+  "about": "Shells within reach of the loader, and of the enemy.",
+  "suits": ["heavy", "medium"],
+  "effects": {"reload": 0.94, "rack-hp": 0.5, "ammo": 0.75}
+ },
+ {
+  "id": "blow-out-panels", "name": "Blow-out panels", "kind": "loading",
+  "about": "A burning ammunition rack blows out of the roof instead of blowing up the tank, which loses health and half its shells.",
+  "suits": ["medium", "heavy"],
+  "effects": {"blow-out": 1, "ammo": 0.7, "reload": 1.03}
+ },
+ {
+  "id": "large-drum", "name": "Larger drum", "kind": "loading", "needs": "autoloader",
+  "about": "One more round in the drum, and longer to wait for all of them.",
+  "suits": ["light", "medium"],
+  "effects": {"drum": 1, "reload": 1.05}
+ },
+ {
+  "id": "repair-kit", "name": "Repair kit", "kind": "crew",
+  "about": "The crew mends everything sooner, and as good as new. The tools take the room of some shells.",
+  "suits": ["heavy", "medium"],
+  "effects": {"mend": 0.6, "mend-to": 0.5, "ammo": 0.8, "hp": 0.98}
+ },
+ {
+  "id": "welded-plates", "name": "Welded plates", "kind": "armour",
+  "about": "Steel from wrecks all over the hull. It takes more to destroy, and more to move.",
+  "suits": ["heavy"],
+  "effects": {"hp": 1.07, "mass": 1.12, "speed": 0.94}
+ },
+ {
+  "id": "stripped-hull", "name": "Stripped hull", "kind": "armour",
+  "about": "Everything not needed stays at home: light, quick, hard to see and easier to destroy.",
+  "suits": ["light", "td"],
+  "effects": {"mass": 0.88, "speed": 1.06, "hide-still": 1.08, "hide-moving": 1.08, "hp": 0.94}
+ },
+ {
+  "id": "thick-skirts", "name": "Thicker skirts", "kind": "armour", "needs": "skirts",
+  "about": "The plates in front of the armour are half as thick again.",
+  "suits": ["heavy", "medium"],
+  "effects": {"skirts": 1.5, "mass": 1.06, "hide-still": 0.92}
+ },
+ {
+  "id": "ram-bow", "name": "Ram bow", "kind": "armour", "needs": "heavy",
+  "about": "A steel wedge for those who like to get close. The enemy sees it from afar.",
+  "suits": ["heavy"],
+  "effects": {"ram-deals": 1.8, "ram-takes": 0.5, "hide-still": 0.85, "hide-moving": 0.85}
+ },
+ {
+  "id": "tungsten-cores", "name": "Tungsten cores", "kind": "weapon", "needs": "autocannon",
+  "about": "Small shells that go through more and break less behind it.",
+  "suits": ["light", "td"],
+  "effects": {"pen": 1.12, "damage": 0.92}
+ },
+ {
+  "id": "heavy-filling", "name": "Heavy filling", "kind": "weapon", "needs": "he",
+  "about": "High explosive shells with thin walls: a wider and harder blast, but they fly slower and pierce little.",
+  "suits": ["spg"],
+  "effects": {"damage": 1.08, "radius": 1.25, "pen": 0.6, "velocity": 0.88}
+ },
+ {
+  "id": "rocket-motor", "name": "Stronger rocket motor", "kind": "weapon", "needs": "rockets",
+  "about": "The rockets arrive sooner, with less room for the warhead and a mind of their own.",
+  "suits": ["light"],
+  "effects": {"velocity": 1.4, "dispersion": 1.15, "damage": 0.92}
+ },
+ {
+  "id": "sticky-fuel", "name": "Sticky fuel", "kind": "weapon", "needs": "flamethrower",
+  "about": "Burns on where it lands: tanks catch fire more easily, but each burst does less.",
+  "suits": ["medium"],
+  "effects": {"kindle": 2.5, "damage": 0.92}
+ },
+ {
+  "id": "long-belts", "name": "Long belts", "kind": "weapon", "needs": "machine-guns",
+  "about": "The machine guns fire much longer without a pause, from barrels that get hot and stray.",
+  "suits": ["light", "heavy"],
+  "effects": {"belt": 1.8, "dispersion": 1.35}
+ }
+]
