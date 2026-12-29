@@ -8,7 +8,7 @@ use bevy::{
     world_serialization::{WorldAssetRoot, WorldInstanceReady},
 };
 
-use super::Garage;
+use super::{Garage, coat::Worn, mine::Page};
 use crate::{Screen, session::Session, ui::saved::Saved};
 
 const BACKDROP: Color = Color::srgb(0.13, 0.137, 0.125);
@@ -38,8 +38,9 @@ struct Prop;
 #[derive(Component)]
 struct Eye;
 
+/// A model on show, with the id of its tank.
 #[derive(Component)]
-struct Exhibit;
+pub struct Exhibit(pub String);
 
 /// How the tank is looked at.
 #[derive(Resource)]
@@ -147,7 +148,8 @@ fn show(
     commands
         .spawn((
             Prop,
-            Exhibit,
+            Exhibit(id.clone()),
+            Worn::default(),
             WorldAssetRoot(server.load(GltfAssetLabel::Scene(0).from_asset(path))),
             Visibility::Hidden,
         ))
@@ -220,6 +222,7 @@ fn look(
     time: Res<Time>,
     screen: Res<State<Screen>>,
     session: Res<Session>,
+    garage: Res<Garage>,
     mut stand: ResMut<Stand>,
     mut eye: Query<(&Camera, &mut Transform), With<Eye>>,
 ) {
@@ -238,8 +241,10 @@ fn look(
     let bounds = &tank.shape.bounds;
     let reach = (bounds.max - bounds.min).xz().length() / 2.0;
     // Which part of the window's width the panels leave, and its middle.
-    let (free, middle) = match screen.get() {
-        Screen::Menu => (0.5, 0.36),
+    let (free, middle) = match (screen.get(), garage.mine) {
+        (_, Some(Page::Tank)) => (0.37, 0.035),
+        (_, Some(_)) => (0.4, 0.0),
+        (Screen::Menu, _) => (0.5, 0.36),
         _ => (0.38, 0.05),
     };
     let wide = (FOV / 2.0).tan() * size.x / size.y;

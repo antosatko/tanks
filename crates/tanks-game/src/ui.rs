@@ -22,11 +22,11 @@ use tanks_core::{BotSkill, Class, Rules};
 use tanks_net::{ClientMsg, ServerConfig};
 
 use self::{
-    garage::{Garage, Tab},
+    garage::{Garage, Tab, mine},
     help::Help,
     saved::Saved,
 };
-use crate::{args::Args, controls::Paused, session::Session};
+use crate::{args::Args, controls::Paused, session::Session, setups::Setups};
 
 pub fn plugin(app: &mut App) {
     app.init_resource::<Typed>()
@@ -70,6 +70,7 @@ enum Act {
     ByTier(u8),
     ByClass(Class),
     OnlySpecial,
+    OnlyFavourites,
     OnlyFitting,
     ShowAll,
     Sort,
@@ -82,6 +83,15 @@ enum Act {
     MoreRules,
     /// Opens or closes the tech tree.
     Tree(bool),
+    /// Opens a page of the player's own garage, or closes it.
+    Mine(Option<mine::Page>),
+    /// Marks the tank on show as a favourite, or no longer.
+    Favourite,
+    /// The next or the last tank of the list.
+    Step(i32),
+    Paint(mine::paint::Change),
+    /// Takes an upgrade along, or leaves it.
+    Upgrade(String),
     MatchTier(u8),
     Skill(BotSkill),
     /// Plays this map only, or all in turn.
@@ -104,6 +114,7 @@ enum Field {
     Admin,
     Chat,
     Search,
+    Number,
 }
 
 /// What stands in the text fields, kept while they are off the screen.
@@ -115,6 +126,7 @@ struct Typed {
     admin: String,
     chat: String,
     search: String,
+    number: String,
 }
 
 impl Typed {
@@ -126,6 +138,7 @@ impl Typed {
             Field::Admin => &mut self.admin,
             Field::Chat => &mut self.chat,
             Field::Search => &mut self.search,
+            Field::Number => &mut self.number,
         }
     }
 }
@@ -154,7 +167,7 @@ fn listen(
             Field::Chat => Act::Say,
             Field::Admin => Act::BecomeAdmin,
             Field::Address => Act::Join,
-            Field::Name | Field::Password | Field::Search => return,
+            Field::Name | Field::Password | Field::Search | Field::Number => return,
         };
         commands.queue(move |world: &mut World| world.run_system_cached_with(perform, act));
     }
@@ -199,6 +212,7 @@ fn perform(
     mut session: ResMut<Session>,
     mut garage: ResMut<Garage>,
     mut saved: ResMut<Saved>,
+    mut setups: ResMut<Setups>,
     mut typed: ResMut<Typed>,
     mut paused: ResMut<Paused>,
     mut help: ResMut<Help>,
@@ -273,6 +287,7 @@ fn perform(
         Act::ByTier(tier) => toggle(&mut garage.filter.tiers, tier),
         Act::ByClass(class) => toggle(&mut garage.filter.classes, class),
         Act::OnlySpecial => garage.filter.special = !garage.filter.special,
+        Act::OnlyFavourites => garage.filter.favourites = !garage.filter.favourites,
         Act::OnlyFitting => garage.filter.fitting = !garage.filter.fitting,
         Act::ShowAll => {
             garage.filter = default();
@@ -300,6 +315,19 @@ fn perform(
             }
         }),
         Act::Tree(open) => garage.tree = open,
+        Act::Mine(page) => garage.mine = page,
+        Act::Favourite => {
+            if let Some(tank) = &garage.viewed {
+                setups.toggle_favourite(tank);
+            }
+        }
+        Act::Step(by) => garage.step = by,
+        Act::Paint(change) => mine::paint::perform(change, &mut garage, &mut setups),
+        Act::Upgrade(id) => {
+            if let Some(files) = &session.files {
+                mine::loadout::toggle(&id, files, &garage, &mut setups);
+            }
+        }
         Act::MoreRules => garage.more_rules = !garage.more_rules,
         Act::MatchTier(tier) => amend(&mut session, |rules| {
             rules.tier = tier;

@@ -1,5 +1,5 @@
 //! Presses the buttons named on the command line, one a second, for tests.
-//! `Esc` opens the battle menu, `find:<words>` types into the search and
+//! `Esc` opens the battle menu or goes back, `key:Tab`, `key:PageDown` press keys, `find:<words>` types into the search and
 //! `tip:<words>` points at a term.
 
 use bevy::{prelude::*, ui_widgets::Activate};
@@ -26,6 +26,7 @@ fn press(
     children: Query<&Children>,
     mut typed: ResMut<Typed>,
     mut paused: ResMut<Paused>,
+    mut keys: ResMut<ButtonInput<KeyCode>>,
     mut commands: Commands,
 ) {
     let Some(words) = args.press.get(done.0) else {
@@ -39,7 +40,19 @@ fn press(
             .iter_descendants(e)
             .any(|t| texts.get(t).is_ok_and(|t| t.0 == words))
     };
-    let found = if words == "Esc" {
+    let found = if words == "Esc" && *screen.get() != Screen::Battle {
+        keys.press(KeyCode::Escape);
+        true
+    } else if let Some(key) = words.strip_prefix("key:") {
+        let key = match key {
+            "Tab" => KeyCode::Tab,
+            "Right" => KeyCode::ArrowRight,
+            "PageDown" => KeyCode::PageDown,
+            _ => KeyCode::Enter,
+        };
+        keys.press(key);
+        true
+    } else if words == "Esc" {
         paused.0 = *screen.get() == Screen::Battle;
         paused.0
     } else if let Some(name) = words.strip_prefix("find:") {

@@ -12,9 +12,11 @@ mod mood;
 mod pace;
 pub(crate) mod preferences;
 mod session;
+mod setups;
 mod sounds;
 mod tanks;
 mod ui;
+mod upgrades;
 mod world;
 
 use std::num::NonZeroU32;

@@ -134,14 +134,19 @@ pub fn plugin(app: &mut App) {
     }
 }
 
-fn file() -> Option<PathBuf> {
+/// Where the player's files are kept.
+pub fn folder() -> Option<PathBuf> {
     let folder = std::env::var_os("APPDATA").map(PathBuf::from).or_else(|| {
         let home = || Some(PathBuf::from(std::env::var_os("HOME")?).join(".config"));
         std::env::var_os("XDG_CONFIG_HOME")
             .map(PathBuf::from)
             .or_else(home)
     })?;
-    Some(folder.join("tanks").join("player.txt"))
+    Some(folder.join("tanks"))
+}
+
+fn file() -> Option<PathBuf> {
+    Some(folder()?.join("player.txt"))
 }
 
 fn write(saved: Res<Saved>) {

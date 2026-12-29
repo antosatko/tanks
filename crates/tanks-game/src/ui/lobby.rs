@@ -9,7 +9,11 @@ use tanks_net::LobbyState;
 
 use super::{
     Act, Field, Typed,
-    garage::{Garage, Pad, Ratings, Tab, detail, list, picked, tiers},
+    garage::{
+        Garage, Pad, Ratings, Tab, detail, list,
+        mine::{self, Beneath, Page},
+        picked, tiers,
+    },
     rules::Rule,
     theme::*,
     tips,
@@ -17,7 +21,7 @@ use super::{
 use crate::{Screen, session::Session};
 
 pub fn plugin(app: &mut App) {
-    app.add_systems(OnEnter(Screen::Lobby), open)
+    app.add_systems(OnEnter(Screen::Lobby), open.run_if(not(mine::open)))
         .add_systems(Update, (refresh, status).run_if(in_state(Screen::Lobby)));
 }
 
@@ -38,13 +42,13 @@ struct Shown(Option<String>);
 
 /// When the match starts. It changes every second, so it stands alone.
 #[derive(Component, Clone, Copy, Debug, Default)]
-struct Status;
+pub struct Status;
 
 /// The line to write in, which must outlast new messages.
 #[derive(Component, Clone, Copy, Debug, Default)]
 struct ChatLine;
 
-fn open(session: Res<Session>, typed: Res<Typed>, mut commands: Commands) {
+pub fn open(session: Res<Session>, typed: Res<Typed>, mut commands: Commands) {
     let Some(files) = &session.files else { return };
     let part = |section: Section, align_items: AlignItems| {
         bsn! {
@@ -69,6 +73,7 @@ fn open(session: Res<Session>, typed: Res<Typed>, mut commands: Commands) {
     let action = part(Section::Action, AlignItems::Center);
     let tanks = list::panel(files, typed.search.clone());
     commands.spawn_scene(bsn! {
+        Beneath
         Node { width: percent(100), height: percent(100) }
         Pickable::IGNORE
         DespawnOnExit::<Screen>(Screen::Lobby)
@@ -270,6 +275,8 @@ fn head(session: &Session, lobby: &LobbyState, solo: bool) -> impl Scene + use<>
             {address}
             --
             Node { flex_grow: 1.0 }
+            --
+            @button("My garage", Act::Mine(Some(Page::Tank)), false)
             --
             @button("Tech tree", Act::Tree(true), false)
             --

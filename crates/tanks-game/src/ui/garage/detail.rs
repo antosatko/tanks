@@ -24,7 +24,7 @@ pub fn scenes(tank: &Tank, session: &Session, garage: &Garage, ratings: &Ratings
             @tips::term(list::class(class), 16.0, INK, tip)
         ]
     }));
-    if let Some(lobby) = &session.lobby
+    if let Some(lobby) = garage.bound(session)
         && garage.misfit(tank, lobby).is_some()
     {
         let odd = tank.special && !lobby.rules.special;
