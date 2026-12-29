@@ -824,6 +824,80 @@
    ]
   }
  ],
+ "hides": [
+  {
+   "kind": "gun",
+   "team": 0,
+   "spot": [
+    -8,
+    128
+   ],
+   "target": [
+    -147,
+    45
+   ]
+  },
+  {
+   "kind": "gun",
+   "team": 1,
+   "spot": [
+    -16,
+    -216
+   ],
+   "target": [
+    97,
+    -137
+   ]
+  },
+  {
+   "kind": "scout",
+   "team": 0,
+   "spot": [
+    -40,
+    24
+   ],
+   "target": [
+    -183,
+    57
+   ]
+  },
+  {
+   "kind": "scout",
+   "team": 1,
+   "spot": [
+    192,
+    248
+   ],
+   "target": [
+    39,
+    253
+   ]
+  },
+  {
+   "kind": "gun",
+   "team": 0,
+   "spot": [
+    -104,
+    248
+   ],
+   "target": [
+    40,
+    253
+   ]
+  },
+  {
+   "kind": "gun",
+   "team": 1,
+   "spot": [
+    136,
+    192
+   ],
+   "target": [
+    251,
+    105
+   ]
+  }
+ ],
  "objects": [
   {"model": "props/castle-wall.glb", "pos": [-22.11, 0.12, -213.08], "yaw": -99.3, "scale": 1.015, "kind": "solid", "boxes": [{"center": [0.0, 3.05, 0.0], "half": [6.0, 4.05, 1.3], "yaw": 0}]},
   {"model": "props/castle-wall.glb", "pos": [-29.96, -0.02, -164.97], "yaw": -99.3, "scale": 1.015, "kind": "solid", "boxes": [{"center": [0.0, 3.05, 0.0], "half": [6.0, 4.05, 1.3], "yaw": 0}]},

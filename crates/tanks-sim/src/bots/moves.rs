@@ -5,7 +5,7 @@ use std::cell::Cell;
 use glam::{Vec2, Vec3};
 use tanks_core::{Class, GunKind};
 
-use super::{EYES, Goal, Mind, Skill, groups, guess::Guess, posts};
+use super::{EYES, Goal, Mind, Skill, groups, guess::Guess, nests, posts};
 use crate::{
     battle::{BESIDE, Battle, ram_damage},
     cover::Stance,
@@ -136,7 +136,11 @@ pub(super) fn decide(
         }
     }
 
-    if mind.tactics && me.tank.shape.guns[0].kind != GunKind::Flame {
+    if let Some(goal) = nests::keep(mind, battle, i, guess) {
+        (mind.goal, mind.lookout) = (goal, None);
+        return;
+    }
+    if mind.nest.is_none() && mind.tactics && me.tank.shape.guns[0].kind != GunKind::Flame {
         mind.bold = mind.barred <= 0.0 && bold(mind, battle, i, guess);
         if mind.bold
             && let Some(goal) = push(mind, battle, i)

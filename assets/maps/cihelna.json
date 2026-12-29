@@ -1599,6 +1599,80 @@
    ]
   }
  ],
+ "hides": [
+  {
+   "kind": "gun",
+   "team": 0,
+   "spot": [
+    -72,
+    -80
+   ],
+   "target": [
+    -148,
+    -206
+   ]
+  },
+  {
+   "kind": "gun",
+   "team": 1,
+   "spot": [
+    0,
+    80
+   ],
+   "target": [
+    105,
+    -18
+   ]
+  },
+  {
+   "kind": "scout",
+   "team": 0,
+   "spot": [
+    368,
+    -176
+   ],
+   "target": [
+    180,
+    -192
+   ]
+  },
+  {
+   "kind": "scout",
+   "team": 1,
+   "spot": [
+    -368,
+    72
+   ],
+   "target": [
+    -207,
+    198
+   ]
+  },
+  {
+   "kind": "gun",
+   "team": 0,
+   "spot": [
+    -344,
+    -184
+   ],
+   "target": [
+    -344,
+    -10
+   ]
+  },
+  {
+   "kind": "gun",
+   "team": 1,
+   "spot": [
+    -336,
+    216
+   ],
+   "target": [
+    -347,
+    57
+   ]
+  }
+ ],
  "objects": [
   {"model": "props/ring-kiln.glb", "pos": [-62.0, -0.05, 0.0], "yaw": 90, "scale": 1.0, "kind": "solid", "boxes": [{"center": [0.0, 1.6, 0.0], "half": [21.7, 2.6, 7.4], "yaw": 0}, {"center": [0.0, 7.9, 0.0], "half": [22.0, 0.9, 7.6], "yaw": 0}, {"center": [0.0, 10.0, 0.0], "half": [22.0, 1.2, 3.4], "yaw": 0}]},
   {"model": "props/brick-chimney.glb", "pos": [-8.0, -0.04, 0.0], "yaw": 0.0, "scale": 1.0, "kind": "solid", "boxes": [{"center": [0.0, 1.6, 0.0], "half": [2.4, 2.7, 2.4], "yaw": 0}, {"center": [0.0, 11.5, 0.0], "half": [1.4, 7.2, 1.4], "yaw": 0}, {"center": [0.0, 25.5, 0.0], "half": [1.0, 6.9, 1.0], "yaw": 0}]},

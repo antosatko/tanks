@@ -179,8 +179,9 @@ A list. Without the file there are no upgrades. A mistake in it keeps the game f
   `flamethrower`, `rockets` or `he` they count for those guns only, with `he` for those shells only, and
   with `autocannon` not for high explosive.
 
-The numbers are estimates, not balanced by measurement. `crates/tanks-sim/examples/upgrades.rs` lets bots
-fight with and without an upgrade, for whoever wants to know what it is worth.
+The numbers are balanced by bot battles with and without each upgrade (`crates/tanks-sim/examples/upgrades.rs`),
+26 for each: tanks with it did 48% to 53% of the damage. The two at the ends, thick skirts and spare
+tracks, were changed after that and not measured again.
 
 ## Maps: `assets/maps/`
 
@@ -225,5 +226,7 @@ row from -Z to +Z, each row from -X to +X.
   hides, and several boxes of one object count once. Left out for all else. `decor` has boxes only with it.
 - `objects[].crown`: boxes, without `yaw`, of a tree's crown. They hide in place of `boxes`, stop nothing
   and do not fell the tree; once it is felled they lie down with it.
+- `hides`: places for playing around vision: `kind` (`gun` or `scout`), `team`, `spot` behind the bushes and
+  `target`, which it looks at. `tools/maps/land.py` writes them. Bots use them (`bots/nests.rs`).
 - `routes`: lanes the bots choose between, from team 0's base to team 1's.
   Every lane must be passable for a tank 3.6 m wide.

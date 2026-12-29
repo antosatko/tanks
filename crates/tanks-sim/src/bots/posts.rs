@@ -323,6 +323,13 @@ fn seek(
         true,
     );
     spots.push((0.0, here));
+    // In its nest it knows the best one.
+    spots.extend(
+        mind.nest
+            .as_ref()
+            .and_then(|n| n.back(here))
+            .map(|at| (0.0, at)),
+    );
     let friends: Vec<Vec2> = battle
         .vehicles
         .iter()

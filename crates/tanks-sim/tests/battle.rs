@@ -188,6 +188,7 @@ fn map() -> MapDef {
             },
         ],
         objects,
+        hides: Vec::new(),
         routes: vec![route(-110.0), route(0.0), route(110.0)],
         heights: vec![0.0; size * size],
         kinds: vec![0; size * size],

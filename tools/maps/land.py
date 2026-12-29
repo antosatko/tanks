@@ -64,6 +64,7 @@ class Land:
         self.paved = np.zeros((size, size))  # 1 where roads and pads keep the ground smooth
         self.rng = np.random.default_rng(seed)
         self.objects, self.routes, self.teams, self.solids, self.loose = [], [], [], [], []
+        self.places = []  # for playing around vision, planted by `hides`
 
     # Measuring
 
@@ -300,6 +301,7 @@ class Land:
         """Plants the bushes of this map's places for playing around vision (vision.py), and
         thins the scattered ones. Comes after everything else that is planted."""
         places = vision.PLACES.exists() and json.loads(vision.PLACES.read_text(encoding="utf-8")).get(self.id) or []
+        self.places = places
         self.thin(places)
         for place in places:
             # Medium ones: behind a row of dense ones a gun could fire unseen until one stands beside it.
@@ -411,6 +413,7 @@ class Land:
             "id": self.id, "name": self.name, "about": self.about, "size": self.size, "cell": self.cell, "water": self.water,
             "sun": {"yaw": self.sun[0], "pitch": self.sun[1]}, "look": self.look,
             "ground": {"file": f"{self.id}.ground", "kinds": KINDS}, "teams": self.teams, "routes": self.routes,
+            "hides": [{key: place[key] for key in ("kind", "team", "spot", "target")} for place in self.places],
         }
         text = json.dumps(head, ensure_ascii=False, indent=1)[:-2]
         text += ',\n "objects": [\n' + ",\n".join("  " + json.dumps(o) for o in objects) + "\n ]\n}\n"

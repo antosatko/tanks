@@ -6,6 +6,7 @@ mod groups;
 mod guess;
 mod lanes;
 mod moves;
+mod nests;
 mod posts;
 
 use std::{collections::HashMap, sync::Arc};
@@ -190,6 +191,8 @@ struct Mind {
     trek: f32,
     /// Seconds it has had a target and no shot at it.
     blind: f32,
+    /// The place among bushes it goes to first.
+    nest: Option<nests::Nest>,
     /// Seconds before it may again wait for friends.
     wary: f32,
     /// Seconds it keeps out of the line of an enemy nobody sees, who just struck it.
@@ -361,11 +364,17 @@ impl Bots {
                 scout: 0.0,
                 trek: 0.0,
                 blind: 0.0,
+                nest: None,
                 wary: 0.0,
                 sniped: 0.0,
                 snipers: Vec::new(),
                 dice: Dice::new(seed.wrapping_add(i as u64 * 7919 + 1)),
             });
+        }
+        for team in 0..2u8 {
+            if let Some(h) = hunches[team as usize] {
+                nests::assign(&mut minds, ground, vehicles, team, h.nests);
+            }
         }
         let guess = Guess::new(ground, vehicles, seed);
         Self {

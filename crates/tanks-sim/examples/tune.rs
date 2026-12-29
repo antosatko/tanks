@@ -3,7 +3,8 @@
 //! Many settings fight the bots that do not guess, with the same tanks on both sides
 //! and each side in turn. The better ones go on to the next round, with more battles.
 //! What counts is battles won and little time stood around early on.
-//! `tune -- check [battles per map]` only measures the setting the game uses.
+//! `tune -- check [battles per map]` only measures the setting the game uses, and
+//! `tune -- nests [battles per map]` that against one without places among bushes.
 //! Every setting's results are added to `records/bots/tune.jsonl`.
 
 use std::{
@@ -94,7 +95,15 @@ impl Sum {
     }
 }
 
-fn fight(assets: &Assets, map: &str, seed: u64, skill: BotSkill, side: usize, hunch: Hunch) -> Sum {
+fn fight(
+    assets: &Assets,
+    map: &str,
+    seed: u64,
+    skill: BotSkill,
+    side: usize,
+    hunch: Hunch,
+    other: Option<Hunch>,
+) -> Sum {
     let mut dice = Dice::new(seed + 1);
     let tier = 1 + dice.below(10) as u8;
     let rules = Rules {
@@ -123,7 +132,7 @@ fn fight(assets: &Assets, map: &str, seed: u64, skill: BotSkill, side: usize, hu
         entries,
         seed,
     );
-    let mut hunches = [None; 2];
+    let mut hunches = [other; 2];
     hunches[side] = Some(hunch);
     b.tune_bots(hunches, seed);
     let mut hurt = vec![false; b.vehicles.len()];
@@ -189,7 +198,14 @@ fn fight(assets: &Assets, map: &str, seed: u64, skill: BotSkill, side: usize, hu
 }
 
 /// Lets every setting fight `count` more battles on each map, all of them the same ones.
-fn round(assets: &Assets, skill: BotSkill, field: &mut [(Hunch, Sum)], count: usize, day: u64) {
+fn round(
+    assets: &Assets,
+    skill: BotSkill,
+    field: &mut [(Hunch, Sum)],
+    count: usize,
+    day: u64,
+    other: Option<Hunch>,
+) {
     let mut jobs = Vec::new();
     for s in 0..count {
         for (m, map) in assets.maps.iter().enumerate() {
@@ -208,7 +224,7 @@ fn round(assets: &Assets, skill: BotSkill, field: &mut [(Hunch, Sum)], count: us
                     jobs.get(next.fetch_add(1, Ordering::Relaxed))
                 {
                     let hunch = sums.lock().unwrap()[*k].0;
-                    let sum = fight(assets, map, *seed, skill, *side, hunch);
+                    let sum = fight(assets, map, *seed, skill, *side, hunch, other);
                     sums.lock().unwrap()[*k].1.add(&sum);
                 }
             });
@@ -234,8 +250,24 @@ fn main() {
             &mut field,
             number.unwrap_or(20.0) as usize,
             day,
+            None,
         );
         println!("{}", field[0].1.line(&field[0].0));
+        return;
+    }
+    if args.iter().any(|a| a == "nests") {
+        let now = Hunch::default();
+        let without = Hunch {
+            nests: [0, 0],
+            ..now
+        };
+        let ways = [now.nests].map(|nests| Hunch { nests, ..now });
+        let mut field = ways.map(|h| (h, Sum::default()));
+        let count = number.unwrap_or(10.0) as usize;
+        round(&assets, skill, &mut field, count, day, Some(without));
+        for (h, sum) in &field {
+            println!("{:?} {}", h.nests, sum.line(h));
+        }
         return;
     }
     if args.iter().any(|a| a == "parts") {
@@ -268,6 +300,7 @@ fn main() {
             &mut field,
             number.unwrap_or(16.0) as usize,
             day,
+            None,
         );
         for ((_, sum), (name, _)) in field.iter().zip(&parts) {
             let [a, b] = sum
@@ -322,6 +355,7 @@ fn main() {
             &mut field,
             count,
             day + n as u64 * 1_000_003,
+            None,
         );
         field.sort_by(|a, b| b.1.score().total_cmp(&a.1.score()));
         println!("Round {}", n + 1);

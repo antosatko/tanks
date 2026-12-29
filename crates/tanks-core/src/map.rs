@@ -23,6 +23,8 @@ pub struct MapDef {
     pub objects: Vec<ObjectDef>,
     #[serde(default)]
     pub routes: Vec<Route>,
+    #[serde(default)]
+    pub hides: Vec<Nest>,
     /// Row by row from -Z, each from -X. Read from `<id>.height`.
     #[serde(skip)]
     pub heights: Vec<f32>,
@@ -159,6 +161,26 @@ pub struct BoxDef {
     pub half: Vec3,
     #[serde(default)]
     pub yaw: f32,
+}
+
+/// A place with bushes for playing around vision.
+#[derive(Clone, Debug, Deserialize)]
+pub struct Nest {
+    pub kind: NestKind,
+    /// Whose it is: it lies nearer to that team.
+    pub team: u8,
+    pub spot: Vec2,
+    /// The middle of the lane it looks at.
+    pub target: Vec2,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum NestKind {
+    /// So far behind its bushes that a shot does not give the tank away.
+    Gun,
+    /// Right behind them, only to look.
+    Scout,
 }
 
 #[derive(Clone, Debug, Deserialize)]

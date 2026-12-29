@@ -85,6 +85,12 @@ Ways lead round what the enemies see through the leaves, too.
 In 144 battles at tiers 3 to 10, before there were bushes, normal bots with this won 119 against the same tanks without
 (`arena ... versus`). An enemy saw less than half the hull 40% of the time instead of 30%.
 
+**Places behind bushes** (`nests.rs`). Maps name places from which a gun overlooks a target from behind bushes
+(`MapDef::hides`). At the start up to two tank destroyers a team, whose routes come by and who can be there in 65 s, go there: common on Vrty, rare on Chmelnice and Výlov. They leave when
+nobody comes any more or an enemy is within 60 m. In 160 battles against teams without it they won 49% ± 4, so it
+is there for variety. `Hunch::nests` can send light tanks to the places for scouts, too: with one, teams won
+46% ± 6, and with both kinds 44% ± 4, so that is off.
+
 **Aim.** Easy bots aim at the middle. Others try 14 (normal) or 32 (hard) plates and
 work out, with the real armour rules, what share of shots would go through. They
 aim at the best and switch shells for it. They leave out places the gun

@@ -42,6 +42,9 @@ pub struct Hunch {
     /// Whether the team goes in small groups over all routes instead, which `crowd` and `scouts`
     /// then have no say in.
     pub groups: bool,
+    /// How many tank destroyers and how many light tanks start at the map's places for playing
+    /// around vision. Scouts there cost battles: they watch while their friends fight.
+    pub nests: [usize; 2],
 }
 
 impl Default for Hunch {
@@ -58,6 +61,7 @@ impl Default for Hunch {
             crowd: -0.4,
             scouts: true,
             groups: true,
+            nests: [2, 0],
         }
     }
 }
