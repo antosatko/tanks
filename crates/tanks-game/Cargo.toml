@@ -12,6 +12,10 @@ tanks-core = { workspace = true }
 tanks-net = { workspace = true }
 tanks-sim = { workspace = true }
 
+[features]
+# Puts the sound files into the program. They are not in the repository.
+sealed = []
+
 [lib]
 # None have examples in their docs; looking for them costs a link.
 doctest = false

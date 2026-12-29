@@ -31,6 +31,19 @@ pub fn plugin(app: &mut App) {
         );
 }
 
+/// The sounds in the program itself. Their licence forbids handing them out as files.
+#[cfg(not(feature = "sealed"))]
+const SEALED: &[(&str, &[u8])] = &[];
+#[cfg(feature = "sealed")]
+const SEALED: &[(&str, &[u8])] = &{
+    macro_rules! sounds {
+        ($($name:literal)*) => {
+            [$(($name, include_bytes!(concat!("../../../assets/audio/", $name)) as &[u8])),*]
+        };
+    }
+    sounds!("explosion-0.ogg" "explosion-1.ogg" "explosion-2.ogg" "explosion-3.ogg" "explosion-4.ogg" "far-gun-0.ogg" "far-gun-1.ogg" "far-gun-2.ogg" "hit-metal-0.ogg" "hit-metal-1.ogg" "hit-metal-2.ogg" "hit-metal-3.ogg" "hit-metal-4.ogg" "machine-gun-0.ogg" "machine-gun-1.ogg" "machine-gun-2.ogg" "machine-gun-3.ogg" "machine-gun-4.ogg" "naval-gun-0.ogg" "naval-gun-1.ogg" "naval-gun-2.ogg" "tank-engine.ogg" "tank-gun-0.ogg" "tank-gun-1.ogg" "tank-gun-2.ogg")
+};
+
 #[derive(Resource)]
 struct Bank {
     cannon: Vec<Handle<AudioSource>>,
@@ -49,6 +62,10 @@ impl FromWorld for Bank {
         let folder = tanks_core::Assets::folder().join("audio");
         let server = world.resource::<AssetServer>();
         let load = |name: String| {
+            if let Some((_, bytes)) = SEALED.iter().find(|(n, _)| *n == name) {
+                let bytes = (*bytes).into();
+                return (!silent).then(|| server.add(AudioSource { bytes }));
+            }
             let there = !silent && folder.join(&name).is_file();
             there.then(|| server.load::<AudioSource>(format!("audio/{name}")))
         };

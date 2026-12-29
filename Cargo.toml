@@ -39,6 +39,8 @@ tanks-game = { workspace = true }
 default = ["dev"]
 # Links Bevy dynamically, so an edit relinks in seconds.
 dev = ["bevy/dynamic_linking"]
+# For handing out: the sounds are inside the program, as their licence asks.
+sealed = ["tanks-game/sealed"]
 
 [profile.dev]
 opt-level = 1

@@ -92,6 +92,15 @@ and classes, compare the tanks of a tier, look at battles and let bots fight.
 Changes stand in `tools/edits.json` too, so that `balance.py` and the Sprocket
 export keep them. More in [`tools/workbench/README.md`](tools/workbench/README.md).
 
+## Handing it out
+
+```sh
+python tools/release.py
+```
+
+It writes `target/dist/Tanks-v<version>-windows.zip`. The sounds are inside the program there
+(feature `sealed`), as their licence asks, so that zip may be public. Older zips had them as files.
+
 ## Licence
 
 The code is under the MIT licence. Sources of the models, fonts and sounds are in
