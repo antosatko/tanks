@@ -6,6 +6,9 @@
 //! Tanks of tier 7 stand at each place, a medium tank of tier 7 looks at them from every point of
 //! the lane that the place commands. A number is the distance, in metres, from which that tank
 //! finds them, as the middle one of all those points; the view range is no limit to it.
+//!
+//! `... --example bushes -- --bots <map> [battles]` lets bots fight instead, and tells how much of
+//! the time they stand still they do so close behind a bush, and at which places.
 
 use glam::{Vec2, Vec3};
 use tanks_core::{Assets, MapDef, Rules};
@@ -96,6 +99,84 @@ fn median(mut all: Vec<f32>) -> f32 {
     all.get(all.len() / 2).copied().unwrap_or(f32::NAN)
 }
 
+/// Where bots stand still while enemies are about.
+fn bots(assets: &Assets, id: &str, places: &[Place], count: u64) {
+    let next = std::sync::atomic::AtomicU64::new(0);
+    // Standing, behind a bush, and at each place.
+    let total = std::sync::Mutex::new((0u32, 0u32, vec![0u32; places.len()]));
+    std::thread::scope(|scope| {
+        for _ in 0..4 {
+            scope.spawn(|| {
+                loop {
+                    let n = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    if n >= count {
+                        return;
+                    }
+                    let mut dice = tanks_sim::geom::Dice::new(n * 7919 + 5);
+                    let rules = Rules {
+                        countdown: 0,
+                        ..Rules::default()
+                    };
+                    let tiers = rules.tiers(1 + (n % 10) as u8);
+                    let allowed: Vec<_> = (assets.tanks.iter())
+                        .filter(|t| tiers.contains(&t.shape.tier))
+                        .collect();
+                    let entries = (0..14).map(|i| Entry {
+                        name: String::new(),
+                        team: (i % 2) as u8,
+                        tank: allowed[dice.below(allowed.len())].clone(),
+                        bot: true,
+                    });
+                    let map = assets.map(id).unwrap();
+                    let bushes: Vec<Vec2> = (map.objects.iter())
+                        .filter(|o| o.model.contains("bush-"))
+                        .map(|o| Vec2::new(o.pos.x, o.pos.z))
+                        .collect();
+                    let mut b = Battle::new(map, rules, entries.collect(), n);
+                    let mut sums = (0, 0, vec![0; places.len()]);
+                    let mut tick = 0;
+                    while b.winner.is_none() && b.time < 900.0 {
+                        b.step(DT);
+                        tick += 1;
+                        if tick % 30 != 0 || b.time < 25.0 {
+                            continue;
+                        }
+                        for v in b.vehicles.iter().filter(|v| v.alive()) {
+                            if v.body.speed.abs() > 0.5 {
+                                continue;
+                            }
+                            let at = v.body.flat();
+                            sums.0 += 1;
+                            sums.1 += bushes.iter().any(|q| q.distance(at) < 24.0) as u32;
+                            for (sum, p) in sums.2.iter_mut().zip(places) {
+                                *sum += (Vec2::from(p.spot).distance(at) < 24.0) as u32;
+                            }
+                        }
+                    }
+                    let mut total = total.lock().unwrap();
+                    total.0 += sums.0;
+                    total.1 += sums.1;
+                    for (a, b) in total.2.iter_mut().zip(sums.2) {
+                        *a += b;
+                    }
+                }
+            });
+        }
+    });
+    let (standing, behind, at) = total.into_inner().unwrap();
+    println!(
+        "{id}: {:.1}% of the time bots stand still they are within 24 m of a bush",
+        100.0 * behind as f32 / standing as f32
+    );
+    for (p, n) in places.iter().zip(at) {
+        println!(
+            "  {}: {:.0} tank seconds a battle",
+            p.name,
+            n as f32 / count as f32
+        );
+    }
+}
+
 fn main() {
     let root = std::env::var("TANKS_ASSETS")
         .unwrap_or_else(|_| concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets").into());
@@ -103,7 +184,12 @@ fn main() {
     let list = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tools/maps/vision.json");
     let all: std::collections::BTreeMap<String, Vec<Place>> =
         serde_json::from_str(&std::fs::read_to_string(list).unwrap()).unwrap();
-    let wanted: Vec<String> = std::env::args().skip(1).collect();
+    let mut wanted: Vec<String> = std::env::args().skip(1).collect();
+    if wanted.first().is_some_and(|w| w == "--bots") {
+        let count = wanted.get(2).and_then(|n| n.parse().ok()).unwrap_or(40);
+        let id = wanted.swap_remove(1);
+        return bots(&assets, &id, all.get(&id).map_or(&[], |p| p), count);
+    }
     println!("still in the open > still behind the bushes | fired in the open > fired behind them");
     let mut weak = 0;
     for (id, places) in all {

@@ -22,9 +22,9 @@ fn field(apart: f32, bushes: &[(Hide, f32)]) -> Battle {
         .clone();
     (bush.yaw, bush.scale) = (0.0, 1.0);
     bush.boxes.truncate(1);
-    // Wide enough for the whole tank.
+    // Wide and high enough for the whole tank, whatever the bush is like.
     bush.boxes[0].half.x = 6.0;
-    bush.boxes[0].half.y = 3.0;
+    (bush.boxes[0].center.y, bush.boxes[0].half.y) = (0.0, 3.0);
     map.objects = bushes
         .iter()
         .map(|(hide, off)| {
