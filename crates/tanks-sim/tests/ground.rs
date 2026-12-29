@@ -1,7 +1,7 @@
 //! Tanks that leave the ground, and tanks that run into each other.
 
 use glam::Vec3;
-use tanks_core::{Assets, MapDef, Rules};
+use tanks_core::{Assets, GroundKind, MapDef, Rules};
 use tanks_sim::{Battle, DT, Entry, Event, Input, Reason};
 
 /// Two tanks of two teams on land of this shape, by z, at these places.
@@ -18,6 +18,9 @@ fn field(
         *h = land((i / n) as f32 * cell - half);
     }
     (map.water, map.routes, map.objects) = (None, Vec::new(), Vec::new());
+    // Roads have no ruts.
+    let road = map.ground.kinds.iter().position(|k| *k == GroundKind::Road);
+    map.kinds.fill(road.unwrap() as u8);
     let entry = |i: usize| Entry {
         name: String::new(),
         team: i as u8,
@@ -79,7 +82,7 @@ fn a_fast_tank_flies_off_a_drop_and_lands() {
     let edge = |z: f32| 4.0 * ((z + 4.0) / 4.0).clamp(0.0, 1.0);
     let (high, long, end) = flight(14.0, edge);
     println!("drop: {high:.1} m above the ground, {long:.1} s in the air, {end:.2} m at the end");
-    assert!(high > 1.5 && (0.4..1.6).contains(&long));
+    assert!(high > 1.5 && (0.4..1.6).contains(&long), "{high} {long}");
     assert!(end.abs() < 0.3, "it does not come down");
     let (high, long, _) = flight(14.0, |_| 0.0);
     assert!(

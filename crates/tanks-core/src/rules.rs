@@ -70,7 +70,7 @@ impl Default for Rules {
             countdown: 10,
             capture_time: 100,
             friendly_fire: false,
-            sprung: false,
+            sprung: true,
             spotting: true,
             damage_scale: 1.0,
             repair_scale: 1.0,

@@ -11,6 +11,7 @@ use tanks_core::{Assets, MapDef, Rules, Tank};
 use tanks_sim::{
     Battle, DT, Entry, Ground, Input, Vehicle,
     armor::Armor,
+    drive::Body,
     geom::{Dice, wrap, yaw_of},
 };
 
@@ -148,6 +149,8 @@ fn tour(assets: &Assets, map: &str, sprung: bool) {
         .collect();
     let (mut far, mut stuck, mut tipped, mut flown, mut lean) = (0.0, 0, 0, 0.0, 0.0f32);
     let mut falls = Vec::new();
+    // Against how it would lie at rest: the lean in degrees and the height in centimetres.
+    let (mut rock, mut heave, mut moving, mut loose) = (0.0, 0.0, 0.0f32, 0.0f32);
     let (mut time, mut worst) = (0.0, 0.0f32);
     for _ in 0..3600 {
         for (v, (way, next, slow, back)) in all.iter_mut().zip(&mut plans) {
@@ -193,6 +196,19 @@ fn tour(assets: &Assets, map: &str, sprung: bool) {
                 }
             }
             lean += v.body.up.y.min(1.0).acos().to_degrees();
+            if v.body.speed.abs() > 3.0 {
+                let rest = Body::new(&ground, &v.tank, v.body.flat(), v.body.yaw);
+                rock += rest
+                    .up
+                    .dot(v.body.up)
+                    .clamp(-1.0, 1.0)
+                    .acos()
+                    .to_degrees()
+                    .powi(2);
+                heave += ((v.body.pos.y - rest.pos.y) * 100.0).powi(2);
+                loose += (v.body.pos.y - rest.pos.y > 0.13) as u32 as f32;
+                moving += 1.0;
+            }
             let air = v.body.pos.y - ground.height(v.body.flat());
             flown += if air > 0.4 { DT } else { 0.0 };
         }
@@ -205,6 +221,12 @@ fn tour(assets: &Assets, map: &str, sprung: bool) {
         tipped as f32 * DT,
         lean / n,
         time / n
+    );
+    println!(
+        "    rocks by {:.2}°, heaves by {:.1} cm, off the ground {:.1}% of the time it drives",
+        (rock / moving).sqrt(),
+        (heave / moving).sqrt(),
+        100.0 * loose / moving
     );
     for (id, at) in falls {
         let steep = (0..8).map(|k| at + Vec2::from_angle(k as f32 * 0.785) * 3.0);

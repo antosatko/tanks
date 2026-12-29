@@ -1,11 +1,11 @@
 //! Tanks that drive on springs: they rock and settle, slide, and are turned by walls.
 
-use glam::{Vec2, Vec3};
+use glam::{Vec2, Vec3, Vec3Swizzles};
 use tanks_core::{
-    Assets, MapDef, Rules,
+    Assets, GroundKind, MapDef, Rules,
     map::{BoxDef, ObjectKind},
 };
-use tanks_sim::{Battle, DT, Entry, Input, drive::Body};
+use tanks_sim::{Battle, DT, Entry, Ground, Input, drive::Body};
 
 /// Two tanks on land of this shape by z, the second out of the way, and maybe a wall.
 fn field(tanks: [&str; 2], land: impl Fn(f32) -> f32, wall: Option<Vec3>) -> Battle {
@@ -21,6 +21,9 @@ fn field(tanks: [&str; 2], land: impl Fn(f32) -> f32, wall: Option<Vec3>) -> Bat
         .find(|o| o.kind == ObjectKind::Solid)
         .cloned();
     (map.water, map.routes, map.objects) = (None, Vec::new(), Vec::new());
+    // Roads have no ruts.
+    let road = map.ground.kinds.iter().position(|k| *k == GroundKind::Road);
+    map.kinds.fill(road.unwrap() as u8);
     if let (Some(pos), Some(o)) = (wall, &mut stone) {
         (o.pos, o.yaw, o.scale) = (pos, 0.0, 1.0);
         o.boxes = vec![BoxDef {
@@ -151,4 +154,22 @@ fn a_heavy_tank_shoves_a_light_one_round() {
         after.yaw
     );
     assert!(b.vehicles.iter().all(|v| v.body.up.y > 0.8));
+}
+
+#[test]
+fn ruts_rock_it_on_grass_and_not_on_a_road() {
+    let mut rock = [0.0f32; 2];
+    for (rock, kind) in rock.iter_mut().zip([GroundKind::Road, GroundKind::Grass]) {
+        let mut b = field(["t6-smk"; 2], |_| 0.0, None);
+        let mut map = b.ground.map.clone();
+        let kinds = &map.ground.kinds;
+        let kind = kinds.iter().position(|k| *k == kind).unwrap();
+        map.kinds.fill(kind as u8);
+        b.ground = Ground::new(map).into();
+        drive(&mut b, 1.0, 0.0, 2.0, |_| ());
+        drive(&mut b, 1.0, 0.0, 6.0, |b| {
+            *rock = rock.max(b.up.xz().length())
+        });
+    }
+    assert!(rock[0] < 0.01 && rock[1] > 0.02, "{rock:?}");
 }

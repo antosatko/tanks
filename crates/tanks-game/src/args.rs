@@ -33,7 +33,7 @@ const HELP: &str = "Options:
   --team <1-15>     host matches with so many tanks a side
   --countdown <s>   seconds before a hosted battle begins
   --capture <s>     seconds one tank needs to take a base
-  --springs         tanks of a hosted battle drive on springs
+  --plain           tanks of a hosted battle drive without springs
   --time <s>        seconds after which a hosted battle is a draw, 60 at least
   --now             start the match at once
   --press <words>   press the button with these words; may be repeated
@@ -57,7 +57,7 @@ pub struct Args {
     pub countdown: Option<u32>,
     pub capture: Option<u32>,
     pub time: Option<u32>,
-    pub springs: bool,
+    pub plain: bool,
     pub now: bool,
     /// Buttons to press, one a second, by their words.
     pub press: Vec<String>,
@@ -87,7 +87,7 @@ impl Args {
                 "--tier" => args.tier = words.next().and_then(|t| t.parse().ok()),
                 "--team" => args.team = words.next().and_then(|t| t.parse().ok()),
                 "--countdown" => args.countdown = words.next().and_then(|t| t.parse().ok()),
-                "--springs" => args.springs = true,
+                "--plain" => args.plain = true,
                 "--time" => args.time = words.next().and_then(|t| t.parse().ok()),
                 "--capture" => args.capture = words.next().and_then(|t| t.parse().ok()),
                 "--size" => {
@@ -161,7 +161,7 @@ fn begin(args: Res<Args>, mut session: ResMut<Session>) {
         rules.countdown = args.countdown.unwrap_or(rules.countdown);
         rules.capture_time = args.capture.unwrap_or(rules.capture_time);
         rules.time_limit = args.time.unwrap_or(rules.time_limit);
-        rules.sprung = args.springs;
+        rules.sprung = !args.plain;
         // Who asks for a special tank by name means to drive it.
         let odd = tanks_core::Assets::specials(&tanks_core::Assets::folder()).unwrap_or_default();
         config.rules.special = args.tank.as_ref().is_some_and(|t| odd.contains(t));

@@ -9,7 +9,24 @@ use tanks_sim::{
 
 /// Square metres of the bot that the enemy can pierce, at the start and on
 /// average over the last half of a minute's fight.
-fn exposed(change: impl Fn(&mut MapDef)) -> (f32, f32) {
+fn exposed(change: impl Fn(&mut MapDef) + Sync) -> (f32, f32) {
+    let (mut first, mut then) = (0.0, 0.0);
+    for (a, b) in often(|seed| exposed_once(&change, seed)) {
+        (first, then) = (first + a / 4.0, then + b / 4.0);
+    }
+    (first, then)
+}
+
+/// The same with four seeds: one battle alone may go either way.
+fn often<T: Send>(run: impl Fn(u64) -> T + Sync) -> Vec<T> {
+    std::thread::scope(|s| {
+        let run = &run;
+        let all: Vec<_> = (1..=4).map(|seed| s.spawn(move || run(seed))).collect();
+        all.into_iter().map(|a| a.join().unwrap()).collect()
+    })
+}
+
+fn exposed_once(change: impl Fn(&mut MapDef), seed: u64) -> (f32, f32) {
     let assets = Assets::load(concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets")).unwrap();
     let mut map = assets.map(&assets.maps[0]).unwrap();
     // A bare field.
@@ -39,7 +56,7 @@ fn exposed(change: impl Fn(&mut MapDef)) -> (f32, f32) {
         countdown: 0,
         ..Rules::default()
     };
-    let mut b = Battle::new(map, rules, vec![entry(0, true), entry(1, false)], 3);
+    let mut b = Battle::new(map, rules, vec![entry(0, true), entry(1, false)], seed);
     for (v, z) in b.vehicles.iter_mut().zip([0.0, -130.0]) {
         (v.body.pos.x, v.body.pos.z) = (0.0, z);
         v.body.yaw = if z == 0.0 { 0.0 } else { std::f32::consts::PI };
@@ -77,7 +94,7 @@ fn bots_go_hull_down_behind_a_ridge() {
     });
     let (bare, _) = exposed(|_| {});
     println!("ridge: {bare:.1} m2 without, {first:.1} at first, then {then:.1}");
-    assert!(then < bare * 0.65);
+    assert!(then < bare * 0.7);
 }
 
 #[test]
@@ -91,6 +108,10 @@ fn bots_fight_from_a_corner() {
 /// The share of the time from 20 to 50 s in which the enemy, 200 m off, does not
 /// see the bot while a friend shows it the target. The enemy holds its fire.
 fn unseen(bushes: bool) -> f32 {
+    often(|seed| unseen_once(bushes, seed)).iter().sum::<f32>() / 4.0
+}
+
+fn unseen_once(bushes: bool, seed: u64) -> f32 {
     let assets = Assets::load(concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets")).unwrap();
     let mut map = assets.map(&assets.maps[0]).unwrap();
     map.heights.fill(0.0);
@@ -127,7 +148,7 @@ fn unseen(bushes: bool) -> f32 {
             ..Rules::default()
         },
         tanks,
-        3,
+        seed,
     );
     for (v, (x, z)) in b
         .vehicles

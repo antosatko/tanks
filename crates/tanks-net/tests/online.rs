@@ -294,6 +294,7 @@ fn the_server_drops_what_does_not_fit_and_the_client_gets_the_same_tank() {
             let own = first.you.as_ref().unwrap();
             let at = Vec2::new(own.pos.x, own.pos.z);
             let mut v = Vehicle::new(&ground, tank, armor, String::new(), 0, false, at, own.yaw);
+            v.sprung = start.rules.sprung;
             own.apply(&mut v);
             v.input = a.input;
             for _ in first.tick..last.tick {

@@ -35,7 +35,7 @@ impl Default for Saved {
             tank: String::new(),
             skill: BotSkill::Easy,
             special: false,
-            sprung: false,
+            sprung: true,
             hinted: false,
             master_volume: 100,
             effects_volume: 100,
@@ -74,7 +74,7 @@ impl Saved {
         } = self;
         let skill = format!("{skill:?}").to_lowercase();
         format!(
-            "name={name}\naddress={address}\ntank={tank}\nskill={skill}\nspecial={special}\nsprung={sprung}\nhinted={hinted}\nmaster_volume={master_volume}\neffects_volume={effects_volume}\nsensitivity={sensitivity}\ninvert_look={invert_look}\n"
+            "name={name}\naddress={address}\ntank={tank}\nskill={skill}\nspecial={special}\nsprings={sprung}\nhinted={hinted}\nmaster_volume={master_volume}\neffects_volume={effects_volume}\nsensitivity={sensitivity}\ninvert_look={invert_look}\n"
         )
     }
 
@@ -88,7 +88,7 @@ impl Saved {
                 "tank" => saved.tank = value.into(),
                 "hinted" => saved.hinted = value == "true",
                 "special" => saved.special = value == "true",
-                "sprung" => saved.sprung = value == "true",
+                "springs" => saved.sprung = value == "true",
                 "skill" => {
                     saved.skill = match value {
                         "normal" => BotSkill::Normal,
@@ -176,7 +176,7 @@ mod tests {
             tank: "t7-skoda-t-40".into(),
             skill: BotSkill::Hard,
             special: true,
-            sprung: true,
+            sprung: false,
             hinted: true,
             master_volume: 75,
             effects_volume: 50,

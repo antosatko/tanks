@@ -6,7 +6,7 @@ use glam::{Mat3, Quat, Vec2, Vec3, Vec3Swizzles};
 use tanks_core::Tank;
 
 use crate::{
-    drive::{Body, Health, STEP, Steering, engine, steer},
+    drive::{Body, Health, ROAD, STEP, Steering, engine, steer},
     geom::{Rect2, approach, unturn, yaw_of},
     ground::Ground,
     gunnery::GRAVITY,
@@ -17,12 +17,16 @@ const TICK: f32 = 1.0 / 90.0;
 /// Wheels on each side.
 const WHEELS: usize = 5;
 /// Metres the springs give under the tank's own weight.
-const SAG: f32 = 0.13;
+const SAG: f32 = 0.2;
 /// Metres from there until they are pressed flat, and how much stiffer it is then.
-const TRAVEL: f32 = 0.16;
+const TRAVEL: f32 = 0.2;
 const STOP: f32 = 5.0;
 /// Share of the damping that lets nothing swing.
-const DAMP: f32 = 0.4;
+const DAMP: f32 = 0.25;
+/// The same while they stretch again, and when they are pressed to the stop: a tank lands
+/// with a thud and does not leap up again.
+const REBOUND: f32 = 0.6;
+const THUD: f32 = 1.6;
 /// The most that one wheel carries, in shares of what it does standing.
 const MOST: f32 = 7.0;
 /// Grip of the tracks along and across, and across once they slide.
@@ -33,6 +37,10 @@ const SLIDING: f32 = 0.8;
 const NOSE: Vec2 = Vec2::new(0.45, 0.45);
 /// Metres under the hull.
 const BELLY: f32 = 0.4;
+/// Metres that ruts and clods stand out at the most, on the softest ground and for each
+/// share of drag above a road's.
+const ROUGH: f32 = 0.13;
+const ROUGHER: f32 = 2.6;
 /// The up of a tank that is helped up again, and that it never tips below.
 const TIPPY: f32 = 0.7;
 const LEAST: f32 = 0.4;
@@ -67,6 +75,20 @@ impl Frame {
             half,
         }
     }
+}
+
+/// Ruts and clods, which the map's heights are too coarse for: metres above or below them.
+/// The same for whoever asks, so that a client guesses right.
+fn bump(ground: &Ground, at: Vec2) -> f32 {
+    let deep = ((ground.kind(at).drag() - ROAD) * ROUGHER).clamp(0.0, ROUGH);
+    if deep <= 0.0 {
+        return 0.0;
+    }
+    let wave = |x: f32, y: f32, far: f32| (at.dot(Vec2::new(x, y)) + far).sin();
+    // Waves of about 8, 5 and 3 metres that cross each other.
+    let bend = wave(0.13, 0.21, 0.0) * 2.0;
+    let all = wave(0.62, 0.48, bend) + wave(-0.7, 1.05, 1.3 - bend) + 0.6 * wave(1.9, -0.9, bend);
+    deep * all / 2.0
 }
 
 /// Low things that wheels climb: what stands higher is a wall.
@@ -144,20 +166,28 @@ impl Body {
 
         let share = 1.0 / (2 * WHEELS) as f32;
         let stiff = GRAVITY / SAG * share;
-        let damp = 2.0 * DAMP * (stiff * share).sqrt();
+        let damp = 2.0 * (stiff * share).sqrt();
         let (mut force, mut twist) = (Vec3::NEG_Y * GRAVITY, Vec3::ZERO);
         let (mut load, mut up) = (0.0, Vec3::ZERO);
         let mut press = |at: Vec3, sag: f32| {
             let arm = axes * at - axes.y_axis * frame.middle;
             let p = mass + arm;
             let (land, normal) = ground.surface(p.xz());
-            let deep = steps.height(p.xz(), land) - p.y + sag;
+            let deep = steps.height(p.xz(), land) + bump(ground, p.xz()) - p.y + sag;
             if deep <= 0.0 {
                 return;
             }
             let own = vel + (axes * spin).cross(arm);
             let hard = (deep - sag - TRAVEL).max(0.0) * (STOP - 1.0);
-            let push = stiff * (deep + hard) - damp * own.dot(normal);
+            let away = own.dot(normal);
+            let slow = if hard > 0.0 {
+                THUD
+            } else if away > 0.0 {
+                REBOUND
+            } else {
+                DAMP
+            };
+            let push = stiff * (deep + hard) - damp * slow * away;
             let push = push.clamp(0.0, GRAVITY * share * MOST);
             force += normal * push;
             twist += axes.transpose() * arm.cross(normal * push);

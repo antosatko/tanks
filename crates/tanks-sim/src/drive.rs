@@ -15,7 +15,7 @@ use crate::{
 const GRIP: f32 = 0.7;
 const BRAKE: f32 = 6.0;
 /// The drag of a road.
-const ROAD: f32 = 0.035;
+pub(crate) const ROAD: f32 = 0.035;
 /// Steps lower than this are climbed.
 pub(crate) const STEP: f32 = 0.45;
 /// What wheels lose to soft ground, against tracks: resistance and top speed.
