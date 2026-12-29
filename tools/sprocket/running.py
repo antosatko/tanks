@@ -9,14 +9,15 @@ on the left. The belts run 10 cm outside the place of their track.
 import numpy as np
 from scipy.spatial import ConvexHull
 
-from parts import HOLE, PAINT, STEEL
+from parts import HOLE, PAINT, STEEL, fender, fender_line
 from shapes import TAU, box, drum, flat, join, lathe, move, rod, turned
 
 RUBBER = (0.10, 0.10, 0.10)
-TORSION, STAGGER, OUTBOARD = "6b0a1425", 0.07, 0.1
-# A bogie of two wheels: its length, half the way between its wheels and how far
-# they hang below its mount, measured on the game's drawing of the Tatra.
-BOGIES = {"c9314baa": (1.055, 0.2925, 0.132), "b84298aa": (1.088, 0.395, 0.076)}
+TORSION, STAGGER, OUTBOARD, GAP = "6b0a1425", 0.07, 0.1, 0.02
+# A bogie of two wheels, at a scale of 1: its length and how far its middle is from its
+# rear end, both without the wheels; half the way between its wheels and how far they
+# hang below its mount. Measured on the pictures the game keeps of seven tanks.
+BOGIES = {"c9314baa": (0.987, 0.405, 0.453, 0.220), "b84298aa": (1.312, 0.553, 0.658, 0.127)}
 # A bogie of four small wheels in two pairs, by the room between the ends of the
 # ShPTK vz. 34 and its height above the ground: the same, with half the way
 # between the pairs and half the way within one.
@@ -52,8 +53,10 @@ class Track:
         self.inner = self.hull + OUTBOARD
         self.wide, self.thick, self.pitch = belt["x"] / 1000, belt["y"] / 1000, belt["pitch"] / 1000
         self.middle = (self.inner + self.wide / 2) * self.sign
-        self.wheels = []
+        self.wheels, hidden = [], None if blueprint["rollersEnabled"] else self._roller(part)
         for thing in part.under:
+            if thing.id == hidden:
+                continue  # The game keeps the rollers that a tank has done without.
             if "wheelBlueprintVuid" in thing:
                 self._add(tank.print_of(thing, "wheelBlueprintVuid"), thing.pos)
             elif "sharedWheelBlueprintVuid" in thing:
@@ -66,11 +69,8 @@ class Track:
         if self.wheeled:
             self._tyres(part)
         self.wheels.sort(key=lambda w: (-w.centre[2], w.centre[1]))
-        # Rollers beyond the ends of the track are dummies hidden inside the hull: the real
-        # tank has none, and its belt lies on the road wheels.
-        ends = [w.centre[2] + way * w.radius for w in self.wheels if not w.roller for way in (-1, 1)]
-        if any(w.roller and not min(ends) < w.centre[2] < max(ends) for w in self.wheels):
-            self.wheels = [w for w in self.wheels if not w.roller]
+        # How much a free upper run is bent, by the pictures the game keeps of its tanks.
+        self.slack = 0.1 if any(w.roller for w in self.wheels) else 0.25 + 300 / belt["tension"]
         self.path = self._path()
 
     def _tyres(self, part):
@@ -100,11 +100,14 @@ class Track:
         mount = tank.print_of(thing, "sharedWheelMountBlueprintVuid")
         torsion = mount["mountID"].startswith(TORSION)
         along = thing.at[:3, 2]
-        bogie = BOGIES.get(mount["mountID"][:8]) or FOURS.get(mount["mountID"][:8])
-        if bogie:
-            bogie = [v * mount["scale"] / 0.6 for v in bogie]
-        size = bogie[0] if bogie else wheel["diameter"]
+        size, bogie, four = wheel["diameter"], BOGIES.get(mount["mountID"][:8]), FOURS.get(mount["mountID"][:8])
         far = size / 2 + (STAGGER if torsion and self.side == "l" else 0)
+        if bogie:
+            long, middle, half, drop = [v * mount["scale"] for v in bogie]
+            size, far = size + long, far + middle
+        elif four:
+            size, pair, half, drop = [v * mount["scale"] / 0.6 for v in four]
+            far = size / 2
         arm = None
         if not roller:
             hang = next((p for i, p in tank.prints.items() if tank.types[i] == "suspension"), {"armLength": 300})
@@ -117,42 +120,39 @@ class Track:
                 if row["spacingMode"] == 2 and (i + row["groupingOffset"]) % row["perGroup"] == 0:
                     far += row["groupSpacing"] / 1000
             place = thing.pos + along * far
-            if bogie and len(bogie) == 4:
-                _, pair, half, drop = bogie
+            if four:
                 for one in (-pair, pair):
                     for way in (-1, 1):
                         self._add(wheel, place + [0, -drop, one + way * half], False, -way * half * 0.8)
             elif bogie:
-                _, half, drop = bogie
                 for way in (-1, 1):
                     self._add(wheel, place + [0, -drop, way * half], False, -way * half * 0.8)
             else:
                 self._add(outer if woven and i % 2 else wheel, place, bool(roller), arm)
 
     def _path(self):
-        """The belt's inner line as points (z, y), going ahead along the ground."""
+        """The belt's inner line as points (z, y), going ahead along the ground.
+
+        Below it is pulled straight round the wheels. Above it lies on the rollers, or
+        the road wheels where there are none, and hangs in parabolas between them, all
+        bent alike: less that bend, it is a string pulled tight, so a hull too."""
         turn = np.arange(40) / 40 * TAU
         ring = np.stack([np.cos(turn), np.sin(turn)], axis=1)
-        points = np.concatenate([w.centre[[2, 1]] + ring * w.round for w in self.wheels if not w.roller])
-        line = points[ConvexHull(points).vertices]
-        out = []
-        for a, b in zip(line, np.roll(line, -1, axis=0)):
-            out.append(a)
-            if np.linalg.norm(b - a) < 0.3 or b[0] > a[0]:
-                continue
-            # The upper run lies on the rollers and sags between them.
-            stops = [a]
-            for wheel in sorted((w for w in self.wheels if w.roller), key=lambda w: -w.centre[2]):
-                z, y = wheel.centre[2], wheel.centre[1] + wheel.round
-                if b[0] + 0.15 < z < a[0] - 0.15 and y > a[1] + (b[1] - a[1]) * (z - a[0]) / (b[0] - a[0]) - 0.15:
-                    stops.append(np.array([z, y]))
-            stops.append(b)
-            for p, q in zip(stops, stops[1:]):
-                span = np.linalg.norm(q - p)
-                count = max(2, round(span / 0.2))
-                for t in np.arange(1, count + (q is not b)) / count:
-                    out.append(p + (q - p) * t - [0, min(0.02 * span**2, 0.05) * 4 * t * (1 - t)])
-        return np.array(out)
+        points = np.concatenate([w.centre[[2, 1]] + ring * w.round for w in self.wheels])
+        rear, front = points[:, 0].argmin(), points[:, 0].argmax()
+
+        def run(start, end, slack):
+            """The points from one end to the other, anticlockwise."""
+            bend = np.stack([0 * points[:, 0], slack / 2 * points[:, 0] ** 2], axis=1)
+            around = ConvexHull(points - bend).vertices.tolist()
+            around = around[around.index(start):] + around[:around.index(start)]
+            line = points[around[: around.index(end) + 1]]
+            for a, b in zip(line, line[1:]):
+                count = max(1, round(np.linalg.norm(b - a) / 0.15)) if slack else 1
+                for t in np.arange(count) / count:
+                    yield a + (b - a) * t - [0, slack / 2 * (b[0] - a[0]) ** 2 * t * (1 - t)]
+
+        return np.array([*run(rear, front, 0.0), *run(front, rear, self.slack)])
 
     @property
     def ground(self):
@@ -165,16 +165,47 @@ class Track:
         """Whole links in a metre of the texture, which every tank has of its own."""
         return 8 if self.wheeled else max(3, round(1 / self.pitch))
 
-    def belt(self):
-        """The belt as one closed strip: points, normals and UVs per triangle. U is
-        in metres along it; V picks the strip of the texture."""
-        path = self.path
-        ahead = np.roll(path, -1, axis=0) - path
+    def outside(self):
+        """The belt's outer line, the way out of it at each point, and the length of
+        each step."""
+        ahead = np.roll(self.path, -1, axis=0) - self.path
         length = np.linalg.norm(ahead, axis=1)
         out = np.stack([ahead[:, 1], -ahead[:, 0]], axis=1) / length[:, None]
         out = out + np.roll(out, 1, axis=0)
         out /= np.linalg.norm(out, axis=1, keepdims=True)
-        outer = path + out * self.thick
+        return self.path + out * self.thick, out, length
+
+    def mudguard(self, part, front, back, drop, rise=0.0):
+        """A mudguard that keeps clear of the belt, which runs close under it."""
+        line = np.array(fender_line(front, back, drop, rise))
+        scale = part.scale * [self.sign, 1, 1]
+        world = lambda p, x: (np.array([x, p[1], p[0]]) * scale) @ part.at[:3, :3].T + part.at[:3, 3]  # noqa: E731
+        outer, out, _ = self.outside()
+        steps = np.arange(8)[:, None, None] / 8
+        near = (outer + (np.roll(outer, -1, axis=0) - outer) * steps).reshape(-1, 2)
+        ways = (out + (np.roll(out, -1, axis=0) - out) * steps).reshape(-1, 2)
+
+        def away(p):
+            """How far from the belt, less than 0 inside, and the nearest place clear of it."""
+            place = world(p, 0.25)[[2, 1]]
+            i = np.linalg.norm(near - place, axis=1).argmin()
+            return (place - near[i]) @ ways[i], near[i] + ways[i] * GAP
+
+        if rise:
+            fine = np.concatenate([a + (b - a) * np.arange(3)[:, None] / 3 for a, b in zip(line, line[1:])] + [line[-1:]])
+            if any(-0.15 < away(p)[0] < GAP for p in fine):
+                line = fine
+        for i, p in enumerate(line):
+            far, clear = away(p)
+            if -0.15 < far < GAP:
+                line[i] = ((np.array([world(p, 0.25)[0], clear[1], clear[0]]) - part.at[:3, 3]) @ part.at[:3, :3] / scale)[[2, 1]]
+        edge = (abs(world(line[0], 0.5)[0]) - self.inner - self.wide) / part.scale[0]
+        return fender(line, drop, 0.5 + (0.02 / part.scale[0] - edge if -0.08 < edge * part.scale[0] < 0.02 else 0))
+
+    def belt(self):
+        """The belt as one closed strip: points, normals and UVs per triangle. U is
+        in metres along it; V picks the strip of the texture."""
+        path, (outer, out, length) = self.path, self.outside()
         # A whole number of links goes round, so that the seam does not show.
         links = self.links()
         far = np.append(0, np.cumsum(length))

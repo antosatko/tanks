@@ -95,7 +95,11 @@ class Export:
         around = np.concatenate([self.solid, self.armour.of("spaced")])  # Some markings are on skirts and boxes.
         for part in tank.parts.values():
             node = tank.node(part)
-            if part.guid in parts.MODELS:
+            if part.guid in parts.FENDERS:
+                side = min(self.tracks, key=lambda t: abs(t.middle - part.pos[0]))
+                turn = [side.sign, 1, 1]
+                soup.model(node, [(move(s, part.at, part.scale * turn), c, m) for s, c, m in side.mudguard(part, *parts.FENDERS[part.guid])])
+            elif part.guid in parts.MODELS:
                 turn = [-1, 1, 1] if part.guid in parts.SIDED and part.pos[0] < 0 else 1
                 model = [(move(s, part.at, part.scale * turn), c, m) for s, c, m in parts.MODELS[part.guid]()]
                 soup.model(node, model)
