@@ -158,8 +158,8 @@ A list. Without the file there are no upgrades. A mistake in it keeps the game f
   `flamethrower`, `rockets` or `he` they count for those guns only, with `he` for those shells only, and
   with `autocannon` not for high explosive.
 
-After changing a number, measure it (`crates/tanks-sim/examples/upgrades.rs`): each should win 45 to
-55% against the same tanks without it.
+The numbers are estimates, not balanced by measurement. `crates/tanks-sim/examples/upgrades.rs` lets bots
+fight with and without an upgrade, for whoever wants to know what it is worth.
 
 ## Maps: `assets/maps/`
 
