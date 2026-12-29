@@ -1,0 +1,99 @@
+{
+ "id": "t7-skoda-t-40",
+ "tier": 7,
+ "class": "medium",
+ "hp": 1270,
+ "speed": 55,
+ "reverse": 21,
+ "power": 780,
+ "hull_turn": 47,
+ "turret_turn": 39,
+ "view_range": 370,
+ "concealment": {
+  "still": 0.19,
+  "moving": 0.11,
+  "fired": 0.06
+ },
+ "guns": [
+  {
+   "reload": 6.5,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.3,
+   "dispersion": 0.38,
+   "gun_turn": 31,
+   "ammo": 35,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      154,
+      145
+     ],
+     "damage": 211,
+     "module_damage": 137,
+     "velocity": 851,
+     "mass": 9.88,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      185,
+      173
+     ],
+     "damage": 169,
+     "module_damage": 110,
+     "velocity": 1022,
+     "mass": 6.42,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      26,
+      26
+     ],
+     "damage": 274,
+     "module_damage": 178,
+     "velocity": 766,
+     "mass": 8.45,
+     "radius": 2.6
+    }
+   ]
+  },
+  {
+   "reload": 9.5,
+   "burst": 30,
+   "burst_gap": 0.14,
+   "aim_time": 1.4,
+   "dispersion": 0.5,
+   "gun_turn": 31,
+   "ammo": 1500,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      28,
+      17
+     ],
+     "damage": 2,
+     "module_damage": 1,
+     "velocity": 880,
+     "mass": 0.075,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 220,
+  "ammo": 200,
+  "fuel": 170,
+  "turret-ring": 200,
+  "gun": 180,
+  "optics": 90,
+  "track-l": 170,
+  "track-r": 170
+ }
+}

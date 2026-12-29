@@ -1,0 +1,76 @@
+{
+ "id": "t7-katzchen-38t",
+ "tier": 6,
+ "class": "td",
+ "hp": 810,
+ "speed": 62,
+ "reverse": 22,
+ "power": 233,
+ "hull_turn": 37,
+ "turret_turn": 21,
+ "view_range": 332,
+ "concealment": {
+  "still": 0.42,
+  "moving": 0.21,
+  "fired": 0.14
+ },
+ "guns": [
+  {
+   "reload": 5.7,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.1,
+   "dispersion": 0.35,
+   "gun_turn": 17,
+   "ammo": 32,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      138,
+      128
+     ],
+     "damage": 177,
+     "module_damage": 115,
+     "velocity": 831,
+     "mass": 6.12,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      165,
+      153
+     ],
+     "damage": 141,
+     "module_damage": 92,
+     "velocity": 998,
+     "mass": 3.98,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      22,
+      22
+     ],
+     "damage": 230,
+     "module_damage": 149,
+     "velocity": 748,
+     "mass": 5.23,
+     "radius": 2.2
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 180,
+  "ammo": 160,
+  "fuel": 140,
+  "turret-ring": 160,
+  "gun": 150,
+  "optics": 80,
+  "track-l": 140,
+  "track-r": 140
+ }
+}

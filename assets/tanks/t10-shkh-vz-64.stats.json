@@ -1,0 +1,87 @@
+{
+ "id": "t10-shkh-vz-64",
+ "tier": 10,
+ "class": "spg",
+ "hp": 2080,
+ "speed": 42,
+ "reverse": 13,
+ "power": 576,
+ "hull_turn": 33,
+ "turret_turn": 17,
+ "view_range": 343,
+ "concealment": {
+  "still": 0.21,
+  "moving": 0.08,
+  "fired": 0.03
+ },
+ "guns": [
+  {
+   "reload": 21.0,
+   "burst": 2,
+   "burst_gap": 4.0,
+   "aim_time": 4.6,
+   "dispersion": 0.46,
+   "gun_turn": 13,
+   "ammo": 20,
+   "shells": [
+    {
+     "kind": "he",
+     "pen": [
+      46,
+      46
+     ],
+     "damage": 849,
+     "module_damage": 551,
+     "velocity": 751,
+     "mass": 43.5,
+     "radius": 4.6
+    },
+    {
+     "kind": "heat",
+     "pen": [
+      300,
+      300
+     ],
+     "damage": 650,
+     "module_damage": 318,
+     "velocity": 676,
+     "mass": 40.7,
+     "radius": 0
+    }
+   ]
+  },
+  {
+   "reload": 12.5,
+   "burst": 80,
+   "burst_gap": 0.09,
+   "aim_time": 1.2,
+   "dispersion": 0.6,
+   "gun_turn": 13,
+   "ammo": 3200,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      11,
+      6
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 800,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 360,
+  "ammo": 330,
+  "fuel": 270,
+  "turret-ring": 330,
+  "gun": 300,
+  "optics": 150,
+  "track-l": 270,
+  "track-r": 270
+ }
+}

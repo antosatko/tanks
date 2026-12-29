@@ -1,0 +1,76 @@
+{
+ "id": "t3-skoda-s-iii",
+ "tier": 3,
+ "class": "medium",
+ "hp": 430,
+ "speed": 46,
+ "reverse": 18,
+ "power": 171,
+ "hull_turn": 43,
+ "turret_turn": 36,
+ "view_range": 320,
+ "concealment": {
+  "still": 0.18,
+  "moving": 0.11,
+  "fired": 0.08
+ },
+ "guns": [
+  {
+   "reload": 5.0,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.0,
+   "dispersion": 0.51,
+   "gun_turn": 29,
+   "ammo": 39,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      63,
+      56
+     ],
+     "damage": 67,
+     "module_damage": 43,
+     "velocity": 834,
+     "mass": 1.51,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      76,
+      67
+     ],
+     "damage": 53,
+     "module_damage": 35,
+     "velocity": 1001,
+     "mass": 0.979,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      14,
+      14
+     ],
+     "damage": 87,
+     "module_damage": 56,
+     "velocity": 750,
+     "mass": 1.29,
+     "radius": 1.4
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 70,
+  "ammo": 70,
+  "fuel": 60,
+  "turret-ring": 70,
+  "gun": 60,
+  "optics": 30,
+  "track-l": 60,
+  "track-r": 60
+ }
+}

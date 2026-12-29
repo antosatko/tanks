@@ -1,0 +1,76 @@
+{
+ "id": "t6-katzchen-t40",
+ "tier": 5,
+ "class": "medium",
+ "hp": 630,
+ "speed": 47,
+ "reverse": 18,
+ "power": 227,
+ "hull_turn": 42,
+ "turret_turn": 37,
+ "view_range": 340,
+ "concealment": {
+  "still": 0.26,
+  "moving": 0.15,
+  "fired": 0.09
+ },
+ "guns": [
+  {
+   "reload": 7.5,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.2,
+   "dispersion": 0.44,
+   "gun_turn": 30,
+   "ammo": 31,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      102,
+      95
+     ],
+     "damage": 145,
+     "module_damage": 94,
+     "velocity": 688,
+     "mass": 6.12,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      122,
+      113
+     ],
+     "damage": 116,
+     "module_damage": 76,
+     "velocity": 825,
+     "mass": 3.98,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      22,
+      22
+     ],
+     "damage": 189,
+     "module_damage": 123,
+     "velocity": 619,
+     "mass": 5.23,
+     "radius": 2.2
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 140,
+  "ammo": 130,
+  "fuel": 100,
+  "turret-ring": 130,
+  "gun": 120,
+  "optics": 60,
+  "track-l": 100,
+  "track-r": 100
+ }
+}

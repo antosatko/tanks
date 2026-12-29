@@ -1,0 +1,337 @@
+//! The interface: the menu, the lobby with its garage, the HUD and the help.
+
+mod garage;
+mod help;
+mod hud;
+mod lobby;
+mod markers;
+mod menu;
+mod minimap;
+mod press;
+mod result;
+mod rules;
+mod saved;
+mod settings;
+mod sight;
+mod status;
+mod theme;
+mod tips;
+
+use bevy::{prelude::*, text::EditableText, ui_widgets::Activate};
+use tanks_core::{BotSkill, Class, Rules};
+use tanks_net::{ClientMsg, ServerConfig};
+
+use self::{
+    garage::{Garage, Tab},
+    help::Help,
+    saved::Saved,
+};
+use crate::{args::Args, controls::Paused, session::Session};
+
+pub fn plugin(app: &mut App) {
+    app.init_resource::<Typed>()
+        .add_observer(act)
+        .add_systems(Update, listen)
+        .add_plugins((
+            saved::plugin,
+            theme::plugin,
+            tips::plugin,
+            garage::plugin,
+            settings::plugin,
+            menu::plugin,
+            lobby::plugin,
+            help::plugin,
+            press::plugin,
+        ))
+        .add_plugins((
+            hud::plugin,
+            sight::plugin,
+            status::plugin,
+            result::plugin,
+            markers::plugin,
+            minimap::plugin,
+        ));
+}
+
+/// What a button does.
+#[derive(Component, Clone, Debug, PartialEq)]
+enum Act {
+    /// Alone against bots.
+    Play,
+    Host,
+    Join,
+    Quit,
+    Leave,
+    Ready(bool),
+    StartNow,
+    EndMatch,
+    /// Shows a tank, and picks it if the next match takes it.
+    View(String),
+    ByTier(u8),
+    ByClass(Class),
+    OnlySpecial,
+    OnlyFitting,
+    ShowAll,
+    Sort,
+    Exact,
+    Show(Tab),
+    BecomeAdmin,
+    Say,
+    /// Moves a rule one step down or up.
+    Change(rules::Rule, i32),
+    MoreRules,
+    /// Opens or closes the tech tree.
+    Tree(bool),
+    MatchTier(u8),
+    Skill(BotSkill),
+    /// Plays this map only, or all in turn.
+    OnlyMap(Option<String>),
+    ToggleMap(String),
+    Help(bool),
+    Settings(bool),
+    SettingsTab(settings::Tab),
+    Setting(settings::Setting),
+    SaveName,
+    Resume,
+}
+
+/// Which of the texts a field edits.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+enum Field {
+    Name,
+    Address,
+    Password,
+    Admin,
+    Chat,
+    Search,
+}
+
+/// What stands in the text fields, kept while they are off the screen.
+#[derive(Resource, Default)]
+struct Typed {
+    name: String,
+    address: String,
+    password: String,
+    admin: String,
+    chat: String,
+    search: String,
+}
+
+impl Typed {
+    fn of(&mut self, field: Field) -> &mut String {
+        match field {
+            Field::Name => &mut self.name,
+            Field::Address => &mut self.address,
+            Field::Password => &mut self.password,
+            Field::Admin => &mut self.admin,
+            Field::Chat => &mut self.chat,
+            Field::Search => &mut self.search,
+        }
+    }
+}
+
+fn listen(
+    keys: Res<ButtonInput<KeyCode>>,
+    focus: Res<bevy::input_focus::InputFocus>,
+    mut typed: ResMut<Typed>,
+    fields: Query<(&Field, &EditableText), Changed<EditableText>>,
+    all: Query<&Field>,
+    mut commands: Commands,
+) {
+    for (field, text) in &fields {
+        if text.pending_edits.is_empty() {
+            let now = text.value().to_string();
+            // The cursor's blinking counts as a change, too.
+            if *typed.bypass_change_detection().of(*field) != now {
+                *typed.of(*field) = now;
+            }
+        }
+    }
+    if keys.just_pressed(KeyCode::Enter)
+        && let Some(field) = focus.get().and_then(|f| all.get(f).ok())
+    {
+        let act = match field {
+            Field::Chat => Act::Say,
+            Field::Admin => Act::BecomeAdmin,
+            Field::Address => Act::Join,
+            Field::Name | Field::Password | Field::Search => return,
+        };
+        commands.queue(move |world: &mut World| world.run_system_cached_with(perform, act));
+    }
+}
+
+fn act(activate: On<Activate>, acts: Query<&Act>, mut commands: Commands) {
+    if let Ok(act) = acts.get(activate.entity) {
+        let act = act.clone();
+        commands.queue(move |world: &mut World| world.run_system_cached_with(perform, act));
+    }
+}
+
+/// Puts something into a list or takes it out.
+fn toggle<T: PartialEq>(list: &mut Vec<T>, what: T) {
+    match list.iter().position(|w| *w == what) {
+        Some(at) => {
+            list.remove(at);
+        }
+        None => list.push(what),
+    }
+}
+
+/// Changes the rules of the next match as an admin.
+fn amend(session: &mut Session, change: impl FnOnce(&mut Rules)) {
+    if let Some(lobby) = &session.lobby {
+        let mut rules = lobby.rules.clone();
+        change(&mut rules);
+        session.send(ClientMsg::SetRules(rules.sane()));
+    }
+}
+
+/// A port nobody uses, for playing alone: another game may be hosted here.
+fn free_port() -> Option<u16> {
+    let socket = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;
+    socket.local_addr().ok().map(|a| a.port())
+}
+
+#[allow(clippy::too_many_arguments)]
+fn perform(
+    In(act): In<Act>,
+    args: Res<Args>,
+    mut session: ResMut<Session>,
+    mut garage: ResMut<Garage>,
+    mut saved: ResMut<Saved>,
+    mut typed: ResMut<Typed>,
+    mut paused: ResMut<Paused>,
+    mut help: ResMut<Help>,
+    mut settings: ResMut<settings::SettingsMenu>,
+    mut fields: Query<(&Field, &mut EditableText)>,
+    mut exit: MessageWriter<AppExit>,
+) {
+    if act == Act::SaveName {
+        // The main menu stays behind the sheet, so keep both name fields equal.
+        let name = typed.name.trim().to_string();
+        for (field, mut text) in &mut fields {
+            if *field == Field::Name {
+                text.editor_mut().set_text(&name);
+                text.pending_edits.clear();
+            }
+        }
+    }
+    let mut wipe = |which: Field| {
+        for (field, mut text) in &mut fields {
+            if *field == which {
+                text.clear();
+            }
+        }
+    };
+    if matches!(act, Act::Play | Act::Host | Act::Join) {
+        saved.name = typed.name.trim().to_string();
+        saved.address = typed.address.trim().to_string();
+        *garage = Garage {
+            solo: act == Act::Play,
+            ..default()
+        };
+        typed.search.clear();
+    }
+    match act {
+        Act::Play | Act::Host => {
+            let mut config = ServerConfig {
+                name: format!("{}'s game", typed.name),
+                ..default()
+            };
+            if args.shots.is_some() {
+                // Nobody drives in a test, and the usual port is for real games.
+                config.records.clear();
+                config.port += 100;
+            }
+            config.rules.special = saved.special;
+            if act == Act::Play {
+                config.port = free_port().unwrap_or(config.port);
+                config.max_players = 1;
+                config.rules.bot_skill = saved.skill;
+                // The player starts the match, not the clock.
+                config.rules.lobby_time = 600;
+            } else {
+                config.password = typed.password.clone();
+            }
+            session.host(config, &typed.name);
+        }
+        Act::Join => session.join(&typed.address, &typed.name, &typed.password),
+        Act::Quit => {
+            exit.write(AppExit::Success);
+        }
+        Act::Leave => session.leave(),
+        Act::Ready(ready) => session.send(ClientMsg::Ready(ready)),
+        Act::StartNow => session.send(ClientMsg::StartNow),
+        Act::EndMatch => {
+            session.send(ClientMsg::EndMatch);
+            paused.0 = false;
+        }
+        Act::View(tank) => {
+            garage.tab = Tab::Tank;
+            garage.choose(&tank, &mut session, &mut saved);
+        }
+        Act::ByTier(tier) => toggle(&mut garage.filter.tiers, tier),
+        Act::ByClass(class) => toggle(&mut garage.filter.classes, class),
+        Act::OnlySpecial => garage.filter.special = !garage.filter.special,
+        Act::OnlyFitting => garage.filter.fitting = !garage.filter.fitting,
+        Act::ShowAll => {
+            garage.filter = default();
+            typed.search.clear();
+            wipe(Field::Search);
+        }
+        Act::Sort => garage.sort = garage.sort.next(),
+        Act::Exact => garage.exact = !garage.exact,
+        Act::Show(tab) => garage.tab = tab,
+        Act::BecomeAdmin => {
+            session.send(ClientMsg::Admin(std::mem::take(&mut typed.admin)));
+            wipe(Field::Admin);
+        }
+        Act::Say => {
+            if !typed.chat.trim().is_empty() {
+                session.send(ClientMsg::Chat(std::mem::take(&mut typed.chat)));
+            }
+            wipe(Field::Chat);
+        }
+        Act::Change(rule, by) => amend(&mut session, |rules| {
+            rule.change(rules, by);
+            // Remembered for the next game one starts.
+            if rule == rules::Rule::Special {
+                saved.special = rules.special;
+            }
+        }),
+        Act::Tree(open) => garage.tree = open,
+        Act::MoreRules => garage.more_rules = !garage.more_rules,
+        Act::MatchTier(tier) => amend(&mut session, |rules| {
+            rules.tier = tier;
+            rules.tier_min = rules.tier_min.min(tier);
+            rules.tier_max = rules.tier_max.max(tier);
+        }),
+        Act::Skill(skill) => {
+            saved.skill = skill;
+            amend(&mut session, |rules| rules.bot_skill = skill);
+        }
+        Act::OnlyMap(map) => {
+            amend(&mut session, |rules| rules.maps = map.into_iter().collect());
+        }
+        Act::ToggleMap(map) => {
+            let all = session
+                .files
+                .as_ref()
+                .map(|f| f.maps.clone())
+                .unwrap_or_default();
+            amend(&mut session, |rules| rules::toggle_map(rules, &all, &map));
+        }
+        Act::Settings(open) => settings.open = open,
+        Act::SettingsTab(tab) => settings.tab = tab,
+        Act::SaveName => saved.name = typed.name.trim().to_string(),
+        Act::Setting(setting) => match setting {
+            settings::Setting::Hints => saved.hinted = !saved.hinted,
+            settings::Setting::MasterVolume(value) => saved.master_volume = value.min(100),
+            settings::Setting::EffectsVolume(value) => saved.effects_volume = value.min(100),
+            settings::Setting::Sensitivity(value) => saved.sensitivity = value.clamp(50, 200),
+            settings::Setting::InvertLook => saved.invert_look = !saved.invert_look,
+        },
+        Act::Help(open) => help.0 = open,
+        Act::Resume => paused.0 = false,
+    }
+}

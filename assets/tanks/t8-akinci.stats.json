@@ -1,0 +1,76 @@
+{
+ "id": "t8-akinci",
+ "tier": 7,
+ "class": "light",
+ "hp": 1140,
+ "speed": 69,
+ "reverse": 27,
+ "power": 468,
+ "hull_turn": 56,
+ "turret_turn": 47,
+ "view_range": 400,
+ "concealment": {
+  "still": 0.31,
+  "moving": 0.27,
+  "fired": 0.08
+ },
+ "guns": [
+  {
+   "reload": 6.7,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.1,
+   "dispersion": 0.4,
+   "gun_turn": 37,
+   "ammo": 32,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      144,
+      136
+     ],
+     "damage": 229,
+     "module_damage": 149,
+     "velocity": 749,
+     "mass": 14.5,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      173,
+      163
+     ],
+     "damage": 183,
+     "module_damage": 119,
+     "velocity": 899,
+     "mass": 9.43,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      30,
+      30
+     ],
+     "damage": 297,
+     "module_damage": 193,
+     "velocity": 674,
+     "mass": 12.4,
+     "radius": 3.0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 200,
+  "ammo": 180,
+  "fuel": 150,
+  "turret-ring": 180,
+  "gun": 170,
+  "optics": 80,
+  "track-l": 150,
+  "track-r": 150
+ }
+}

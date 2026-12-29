@@ -1,0 +1,76 @@
+{
+ "id": "t8-sipahi",
+ "tier": 8,
+ "class": "medium",
+ "hp": 1220,
+ "speed": 50,
+ "reverse": 19,
+ "power": 631,
+ "hull_turn": 44,
+ "turret_turn": 40,
+ "view_range": 370,
+ "concealment": {
+  "still": 0.24,
+  "moving": 0.14,
+  "fired": 0.07
+ },
+ "guns": [
+  {
+   "reload": 21.9,
+   "burst": 2,
+   "burst_gap": 4.0,
+   "aim_time": 2.4,
+   "dispersion": 0.36,
+   "gun_turn": 32,
+   "ammo": 27,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      169,
+      160
+     ],
+     "damage": 332,
+     "module_damage": 216,
+     "velocity": 747,
+     "mass": 14.5,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      203,
+      192
+     ],
+     "damage": 266,
+     "module_damage": 172,
+     "velocity": 897,
+     "mass": 9.43,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      30,
+      30
+     ],
+     "damage": 432,
+     "module_damage": 281,
+     "velocity": 672,
+     "mass": 12.4,
+     "radius": 3.0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 280,
+  "ammo": 250,
+  "fuel": 210,
+  "turret-ring": 250,
+  "gun": 230,
+  "optics": 120,
+  "track-l": 210,
+  "track-r": 210
+ }
+}

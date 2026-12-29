@@ -1,0 +1,75 @@
+{
+ "id": "t4-pm-1",
+ "tier": 4,
+ "class": "medium",
+ "hp": 700,
+ "speed": 45,
+ "reverse": 17,
+ "power": 121,
+ "hull_turn": 41,
+ "turret_turn": 36,
+ "view_range": 330,
+ "concealment": {
+  "still": 0.24,
+  "moving": 0.14,
+  "fired": 0.03
+ },
+ "guns": [
+  {
+   "reload": 5.8,
+   "burst": 40,
+   "burst_gap": 0.1,
+   "aim_time": 1.0,
+   "dispersion": 1.6,
+   "gun_turn": 29,
+   "ammo": 1000,
+   "shells": [
+    {
+     "kind": "flame",
+     "pen": [
+      40,
+      40
+     ],
+     "damage": 7,
+     "module_damage": 3,
+     "velocity": 90,
+     "mass": 0.3,
+     "radius": 0
+    }
+   ]
+  },
+  {
+   "reload": 9.5,
+   "burst": 30,
+   "burst_gap": 0.14,
+   "aim_time": 1.4,
+   "dispersion": 0.5,
+   "gun_turn": 29,
+   "ammo": 1500,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      28,
+      17
+     ],
+     "damage": 2,
+     "module_damage": 1,
+     "velocity": 880,
+     "mass": 0.075,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 110,
+  "ammo": 100,
+  "fuel": 80,
+  "turret-ring": 100,
+  "gun": 90,
+  "optics": 40,
+  "track-l": 80,
+  "track-r": 80
+ }
+}

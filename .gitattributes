@@ -1,0 +1,9 @@
+* text=auto
+*.height binary
+*.ground binary
+*.glb binary
+*.webp binary
+*.png binary
+*.jpg binary
+*.ttf binary
+*.otf binary

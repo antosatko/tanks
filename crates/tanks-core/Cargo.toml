@@ -1,0 +1,14 @@
+[package]
+name = "tanks-core"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+glam = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[lib]
+# None have examples in their docs; looking for them costs a link.
+doctest = false

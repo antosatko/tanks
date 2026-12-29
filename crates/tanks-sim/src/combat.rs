@@ -1,0 +1,392 @@
+//! Shells and what their hits do to tanks.
+
+use glam::Vec3;
+use tanks_core::{ModuleKind, ShellKind, tank::ShellStats};
+
+use crate::{
+    armor::{self, Thing, Verdict},
+    battle::{Battle, Event, Hit, Reason},
+    gunnery,
+    vehicle::Shape,
+};
+
+/// How far a roll of penetration and damage strays from the mean.
+const STRAY: f32 = 0.2;
+/// The share of a flame's damage behind armour too thick for it.
+pub const SEEP: f32 = 0.35;
+/// The chance that one puff of flame sets a tank on fire.
+const KINDLE: f32 = 0.015;
+
+/// Hits on these at random: a shell inside may pass a module by.
+fn chance(kind: ModuleKind) -> f32 {
+    match kind {
+        ModuleKind::TrackL | ModuleKind::TrackR => 1.0,
+        ModuleKind::Engine | ModuleKind::Fuel | ModuleKind::TurretRing => 0.45,
+        ModuleKind::Optics => 0.45,
+        ModuleKind::Gun => 0.33,
+        ModuleKind::Ammo => 0.27,
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct Shell {
+    pub id: u32,
+    pub by: u8,
+    pub stats: ShellStats,
+    pub caliber: f32,
+    pub from: Vec3,
+    pub pos: Vec3,
+    pub vel: Vec3,
+    pub age: f32,
+    /// What is left of its penetration after a bounce.
+    pub vigor: f32,
+    /// The tank it last bounced off, or the one that fired it.
+    pub past: u8,
+    /// From a main gun.
+    pub main: bool,
+}
+
+impl Battle {
+    pub(crate) fn fire(&mut self, by: usize, gun: usize) {
+        let v = &self.vehicles[by];
+        let stats = *v.shell(gun);
+        let shape = &v.tank.shape.guns[gun];
+        let (from, bore) = (v.muzzle(gun), v.bore(gun));
+        // A muzzle poked through a wall fires into the wall.
+        let pivot = v.places.guns[gun].translation.into();
+        let blocked = !self.ground.clear(pivot, from);
+        let from = if blocked { pivot } else { from };
+        let radius = v.spread(gun) / 100.0;
+        let side = bore.cross(Vec3::Y).normalize_or(Vec3::X);
+        let up = side.cross(bore);
+        let caliber = shape.caliber;
+        let main = v.is_main(gun);
+        let kind = shape.kind;
+        let angle = self.dice.range(0.0, std::f32::consts::TAU);
+        let off = self.dice.bell().abs().min(1.0) * radius;
+        let dir = (bore + (side * angle.cos() + up * angle.sin()) * off).normalize();
+        self.next_shell += 1;
+        let shell = Shell {
+            id: self.next_shell,
+            by: by as u8,
+            stats,
+            caliber,
+            from,
+            pos: from,
+            vel: dir * stats.velocity,
+            age: 0.0,
+            vigor: 1.0,
+            past: by as u8,
+            main,
+        };
+        self.events.push(Event::Fired {
+            tank: by as u8,
+            gun: gun as u8,
+            gun_kind: kind,
+            shell: shell.id,
+            kind: stats.kind,
+            caliber,
+            pos: from,
+            vel: shell.vel,
+        });
+        self.shells.push(shell);
+        self.vehicles[by].log.shots += main as u32;
+    }
+
+    pub(crate) fn fly(&mut self, dt: f32) {
+        let mut shells = std::mem::take(&mut self.shells);
+        shells.retain_mut(|s| {
+            s.age += dt;
+            let start = s.pos;
+            let way = gunnery::fly(&mut s.pos, &mut s.vel, dt);
+            let long = way.length();
+            let half = self.ground.map.half();
+            let out = s.pos.x.abs() > half || s.pos.z.abs() > half;
+            if long < 1e-4 || s.age > gunnery::LIFE {
+                return false;
+            }
+            if s.stats.kind == ShellKind::Flame && s.from.distance(start) > gunnery::FLAME {
+                return false;
+            }
+            let dir = way / long;
+            let wall = self.ground.ray(start, dir, long);
+            let reach = wall.map_or(long, |w| w.distance);
+            if let Some(on) = self.strike(s, start, dir, reach) {
+                return on;
+            }
+            if let Some(w) = wall {
+                let pos = start + dir * w.distance;
+                self.events.push(Event::Impact {
+                    shell: s.id,
+                    pos,
+                    normal: w.normal,
+                    hit: if w.object.is_some() {
+                        Hit::Object
+                    } else {
+                        Hit::Ground
+                    },
+                    tank: None,
+                });
+                self.blast(s, pos + w.normal * 0.1, None);
+                return false;
+            }
+            !out
+        });
+        self.shells.extend(shells);
+    }
+
+    /// Whether the shell flies on, or none if it met no tank.
+    fn strike(&mut self, s: &mut Shell, start: Vec3, dir: Vec3, reach: f32) -> Option<bool> {
+        let mut first: Option<(usize, f32, Vec<armor::Meet>)> = None;
+        for (i, v) in self.vehicles.iter().enumerate() {
+            if i == s.past as usize {
+                continue;
+            }
+            let size = (v.tank.shape.bounds.max - v.tank.shape.bounds.min).length() * 0.5 + 1.0;
+            let to = v.center() - start;
+            let near = to - dir * to.dot(dir).clamp(0.0, reach);
+            if near.length_squared() > size * size {
+                continue;
+            }
+            // Past `reach` too: what lies behind the first plate matters.
+            let met = v.armor.trace(&v.places, start, dir, reach + 12.0);
+            let hard = |m: &&armor::Meet| match m.what {
+                Thing::Plate { .. } => true,
+                Thing::Module { kind, .. } => kind.is_track(),
+                Thing::Inside => false,
+            };
+            if let Some(m) = met.iter().find(hard)
+                && m.distance <= reach
+                && first.as_ref().is_none_or(|f| m.distance < f.1)
+            {
+                first = Some((i, m.distance, met));
+            }
+        }
+        let (i, distance, met) = first?;
+        let flown = s.from.distance(start) + distance;
+        let roll = 1.0 + STRAY * self.dice.bell();
+        let pen = armor::pen_at(&s.stats, flown) * s.vigor * roll;
+        let out = armor::resolve(&met, dir, s.stats.kind, s.caliber, pen);
+        if out.verdict == Verdict::Missed && out.modules.is_empty() {
+            return None;
+        }
+        let pos = start + dir * out.distance;
+        if !self.vehicles[i].alive() {
+            // Wrecks stop shells.
+            self.impact(s, pos, out.normal, Hit::Object, None);
+            self.blast(s, pos, None);
+            return Some(false);
+        }
+        let hit = match out.verdict {
+            Verdict::Pierced => Hit::Pierced,
+            Verdict::Bounced => Hit::Bounced,
+            _ => Hit::Stopped,
+        };
+        self.impact(s, pos, out.normal, hit, Some(i as u8));
+        let friend = self.vehicles[i].team == self.vehicles[s.by as usize].team;
+        if friend && !self.rules.friendly_fire {
+            return Some(false);
+        }
+        if s.main && !friend && out.verdict != Verdict::Missed {
+            let through = (out.verdict == Verdict::Pierced) as u32;
+            let log = &mut self.vehicles[s.by as usize].log;
+            (log.hits, log.pierced) = (log.hits + 1, log.pierced + through);
+            let log = &mut self.vehicles[i].log;
+            (log.struck, log.holed) = (log.struck + 1, log.holed + through);
+            self.vehicles[i].shot = Some((s.by, s.from - pos, self.time));
+        }
+        for kind in &out.modules {
+            if self.dice.unit() < chance(*kind) {
+                let amount = s.stats.module_damage * (1.0 + STRAY * self.dice.bell());
+                self.hurt_module(i, *kind, amount, s.by);
+            }
+        }
+        if s.stats.kind == ShellKind::Flame {
+            // Through grilles and slits some gets in anywhere.
+            let share = if out.verdict == Verdict::Pierced {
+                1.0
+            } else {
+                SEEP
+            };
+            self.hurt(i, s.stats.damage * share, s.by, Reason::Shell);
+            if self.dice.unit() < KINDLE * share {
+                self.ignite(i, s.by);
+            }
+            return Some(false);
+        }
+        match out.verdict {
+            Verdict::Pierced => {
+                let amount = s.stats.damage * (1.0 + STRAY * self.dice.bell());
+                self.hurt(i, amount, s.by, Reason::Shell);
+                self.blast(s, pos, Some(i));
+                Some(false)
+            }
+            Verdict::Bounced => {
+                s.pos = pos;
+                s.vel = (dir - out.normal * 2.0 * dir.dot(out.normal)) * s.vel.length() * 0.5;
+                s.vigor *= 0.6;
+                s.past = i as u8;
+                Some(true)
+            }
+            // It went through a track and out: fly on behind it.
+            Verdict::Missed => {
+                s.vigor *= 0.8;
+                s.past = i as u8;
+                Some(true)
+            }
+            Verdict::Stopped => {
+                if s.stats.kind == ShellKind::He {
+                    let through = 1.1 * out.thick;
+                    let amount = s.stats.damage * 0.5 - through;
+                    self.hurt(i, amount, s.by, Reason::Shell);
+                    self.blast(s, pos, Some(i));
+                }
+                Some(false)
+            }
+        }
+    }
+
+    fn impact(&mut self, s: &Shell, pos: Vec3, normal: Vec3, hit: Hit, tank: Option<u8>) {
+        self.events.push(Event::Impact {
+            shell: s.id,
+            pos,
+            normal,
+            hit,
+            tank,
+        });
+    }
+
+    /// High explosive going off near tanks. `struck` already had its share.
+    fn blast(&mut self, s: &Shell, pos: Vec3, struck: Option<usize>) {
+        let radius = s.stats.radius;
+        if s.stats.kind != ShellKind::He || radius <= 0.0 {
+            return;
+        }
+        for i in 0..self.vehicles.len() {
+            let v = &self.vehicles[i];
+            let friend = v.team == self.vehicles[s.by as usize].team;
+            if Some(i) == struck || !v.alive() || (friend && !self.rules.friendly_fire) {
+                continue;
+            }
+            let to = v.center() - pos;
+            let long = to.length();
+            if long > radius + 5.0 || long < 0.01 {
+                continue;
+            }
+            let dir = to / long;
+            let met = v.armor.trace(&v.places, pos, dir, radius);
+            // The thickest plate before the inside takes the blast.
+            let mut most = 0.0_f32;
+            let plate = met.iter().find_map(|m| match m.what {
+                Thing::Plate { thick, main, .. } => {
+                    most = most.max(thick);
+                    main.then_some((m.distance, most))
+                }
+                Thing::Inside => Some((m.distance, most)),
+                Thing::Module { .. } => None,
+            });
+            let Some((distance, thick)) = plate else {
+                continue;
+            };
+            if !self
+                .ground
+                .clear(pos, pos + dir * (distance - 0.05).max(0.0))
+            {
+                continue;
+            }
+            let share = 1.0 - distance / radius;
+            let amount = s.stats.damage * 0.5 * share - 1.1 * thick;
+            self.hurt(i, amount, s.by, Reason::Shell);
+            if share > 0.5 {
+                let side = self.vehicles[i]
+                    .body
+                    .frame()
+                    .inverse()
+                    .transform_point3(pos)
+                    .x;
+                let track = if side < 0.0 {
+                    ModuleKind::TrackL
+                } else {
+                    ModuleKind::TrackR
+                };
+                self.hurt_module(i, track, s.stats.module_damage * share, s.by);
+            }
+        }
+    }
+
+    pub(crate) fn hurt_module(&mut self, i: usize, kind: ModuleKind, amount: f32, by: u8) {
+        let Some(shape) = self.vehicles[i].hurt(kind, amount) else {
+            return;
+        };
+        self.events.push(Event::Module {
+            tank: i as u8,
+            by,
+            kind,
+            shape,
+        });
+        if shape != Shape::Broken {
+            return;
+        }
+        match kind {
+            ModuleKind::Ammo => self.hurt(i, f32::MAX, by, Reason::Ammo),
+            ModuleKind::Fuel => self.ignite(i, by),
+            ModuleKind::Engine if self.dice.unit() < 0.2 => self.ignite(i, by),
+            _ => {}
+        }
+    }
+
+    fn ignite(&mut self, i: usize, by: u8) {
+        let v = &mut self.vehicles[i];
+        if v.fire <= 0.0 && v.alive() {
+            v.fire = 8.0;
+            v.fire_by = by;
+            self.events.push(Event::Fire { tank: i as u8 });
+        }
+    }
+
+    pub(crate) fn hurt(&mut self, i: usize, amount: f32, by: u8, reason: Reason) {
+        let v = &mut self.vehicles[i];
+        if amount <= 0.0 || !v.alive() {
+            return;
+        }
+        let scale = if amount == f32::MAX {
+            1.0
+        } else {
+            self.rules.damage_scale
+        };
+        let taken = (amount * scale).min(v.hp);
+        v.hp -= taken;
+        if v.hp < 1.0 {
+            v.hp = 0.0;
+        }
+        let (dead, team) = (!v.alive(), v.team);
+        v.log.taken += taken;
+        if dead {
+            v.log.died = Some(self.time);
+            v.log.killer = (reason != Reason::Water).then_some(by);
+        }
+        if reason != Reason::Water {
+            self.capture_hit(i);
+        }
+        let killer = &mut self.vehicles[by as usize];
+        if killer.team != team {
+            killer.damage_done += taken;
+            killer.kills += dead as u32;
+        }
+        if reason != Reason::Fire || dead {
+            self.events.push(Event::Damage {
+                tank: i as u8,
+                by,
+                amount: taken,
+                reason,
+            });
+        }
+        if dead {
+            self.events.push(Event::Killed {
+                tank: i as u8,
+                by,
+                reason,
+            });
+        }
+    }
+}

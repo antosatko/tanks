@@ -1,0 +1,64 @@
+{
+ "id": "t8-152-mm-shkh-435-675-tvp",
+ "tier": 8,
+ "class": "spg",
+ "hp": 1510,
+ "speed": 46,
+ "reverse": 14,
+ "power": 654,
+ "hull_turn": 34,
+ "turret_turn": 16,
+ "view_range": 326,
+ "concealment": {
+  "still": 0.2,
+  "moving": 0.08,
+  "fired": 0.02
+ },
+ "guns": [
+  {
+   "reload": 10.5,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 4.9,
+   "dispersion": 0.54,
+   "gun_turn": 13,
+   "ammo": 20,
+   "shells": [
+    {
+     "kind": "he",
+     "pen": [
+      46,
+      46
+     ],
+     "damage": 735,
+     "module_damage": 478,
+     "velocity": 659,
+     "mass": 43.5,
+     "radius": 4.6
+    },
+    {
+     "kind": "heat",
+     "pen": [
+      177,
+      177
+     ],
+     "damage": 423,
+     "module_damage": 275,
+     "velocity": 593,
+     "mass": 40.7,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 250,
+  "ammo": 230,
+  "fuel": 190,
+  "turret-ring": 230,
+  "gun": 210,
+  "optics": 100,
+  "track-l": 190,
+  "track-r": 190
+ }
+}

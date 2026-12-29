@@ -1,0 +1,98 @@
+{
+ "id": "t8-100-mm-shptk-16-900-tvp",
+ "tier": 8,
+ "class": "td",
+ "hp": 1260,
+ "speed": 50,
+ "reverse": 16,
+ "power": 871,
+ "hull_turn": 39,
+ "turret_turn": 15,
+ "view_range": 310,
+ "concealment": {
+  "still": 0.3,
+  "moving": 0.17,
+  "fired": 0.08
+ },
+ "guns": [
+  {
+   "reload": 8.2,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.3,
+   "dispersion": 0.32,
+   "gun_turn": 18,
+   "ammo": 31,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      197,
+      186
+     ],
+     "damage": 291,
+     "module_damage": 189,
+     "velocity": 842,
+     "mass": 14.5,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      236,
+      223
+     ],
+     "damage": 233,
+     "module_damage": 151,
+     "velocity": 1010,
+     "mass": 9.43,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      30,
+      30
+     ],
+     "damage": 378,
+     "module_damage": 246,
+     "velocity": 758,
+     "mass": 12.4,
+     "radius": 3.0
+    }
+   ]
+  },
+  {
+   "reload": 9.5,
+   "burst": 30,
+   "burst_gap": 0.14,
+   "aim_time": 1.4,
+   "dispersion": 0.5,
+   "gun_turn": 18,
+   "ammo": 1500,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      28,
+      17
+     ],
+     "damage": 2,
+     "module_damage": 1,
+     "velocity": 880,
+     "mass": 0.075,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 280,
+  "ammo": 250,
+  "fuel": 210,
+  "gun": 230,
+  "optics": 120,
+  "track-l": 210,
+  "track-r": 210
+ }
+}

@@ -1,0 +1,76 @@
+{
+ "id": "t6-tt-vz-41-2",
+ "tier": 6,
+ "class": "heavy",
+ "hp": 830,
+ "speed": 36,
+ "reverse": 13,
+ "power": 337,
+ "hull_turn": 31,
+ "turret_turn": 27,
+ "view_range": 340,
+ "concealment": {
+  "still": 0.13,
+  "moving": 0.06,
+  "fired": 0.04
+ },
+ "guns": [
+  {
+   "reload": 8.7,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.6,
+   "dispersion": 0.45,
+   "gun_turn": 21,
+   "ammo": 34,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      130,
+      120
+     ],
+     "damage": 171,
+     "module_damage": 111,
+     "velocity": 822,
+     "mass": 6.12,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      156,
+      144
+     ],
+     "damage": 137,
+     "module_damage": 89,
+     "velocity": 986,
+     "mass": 3.98,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      22,
+      22
+     ],
+     "damage": 222,
+     "module_damage": 144,
+     "velocity": 740,
+     "mass": 5.23,
+     "radius": 2.2
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 220,
+  "ammo": 200,
+  "fuel": 160,
+  "turret-ring": 200,
+  "gun": 180,
+  "optics": 90,
+  "track-l": 160,
+  "track-r": 160
+ }
+}

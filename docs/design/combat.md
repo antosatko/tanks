@@ -1,0 +1,91 @@
+# Combat
+
+The rules a hit goes through. Code: `gunnery.rs`, `armor.rs` and `combat.rs` in
+`crates/tanks-sim/src`. The server decides everything; the client uses the same
+code for tracers and for the colour of the aiming ring.
+
+## Flight
+
+Shells fall at 9.81 m/s² and lose 6% of their speed per second. A shot strays
+within the aiming ring, mostly near its middle.
+
+## Armour
+
+A tank is a set of flat plates in mm, `main` around the body and `spaced` for
+skirts and mudguards. The angle between shell and plate makes it thicker:
+`thickness / cos(angle)`.
+
+| Shell | Turned towards the plate by | Bounces beyond | Goes off on spaced armour |
+|---|---:|---:|---|
+| AP | 5° | 70° | no |
+| APCR | 2° | 70° | no |
+| HEAT | 0° | 85° | yes, then loses half its penetration per metre |
+| HE | 0° | never | yes |
+
+- AP and APCR over 2 times as wide as the plate turn towards it more; over 3
+  times, they cannot bounce.
+- Tracks cost 20 mm and take the hit.
+- A shell through spaced plates alone hurts the tank if it then comes to the inner
+  side of a `main` plate: it is inside. Through a mudguard it flies on.
+- Penetration falls with distance. It and damage vary by up to 20%.
+- After a bounce a shell keeps half its speed and 60% of its penetration.
+- HE that does not pierce does half its damage less 1.1 per mm of the plate, and hurts
+  whatever stands within its radius.
+
+## Modules
+
+A shell inside goes on for ten calibres, at least 1 m, and may hurt what it passes.
+
+| Broken | Effect |
+|---|---|
+| Ammunition rack | the tank blows up |
+| Fuel tank | fire |
+| Engine | no driving; sometimes fire |
+| Track | no driving |
+| Turret ring | the turret does not turn |
+| Gun | the main gun does not fire; damaged, it aims worse |
+| Optics | half the view |
+
+The crew mends broken modules to half. There is no crew to hurt.
+
+## Ramming
+
+Tanks of two teams that meet at 3 m/s or more hurt each other (`Battle::part`, `ram_damage`).
+The energy is `½ · m·n / (m + n) · v²` with the masses and the closing speed; each kilojoule is worth
+0.3 damage in all. Each tank takes the share of the other one's mass, times 0.8 if it meets the other
+with its front and 1.2 if not. From 7 m/s a tank hit in the side also takes the damage on that track.
+Pushing on does no more harm; the two must first be apart for a second. Falling onto a tank counts.
+Friends only push each other, unless friendly fire is on. `ram_scale` in the rules multiplies it, 0
+turns it off.
+
+## Leaving the ground
+
+A tank follows the land only as long as that rises or falls no faster than the tank would fly
+(`Body::fall`). Over a crest or a drop it flies on, falls at 9.81 m/s² and lands. In the air it cannot
+drive, brake or turn. Landing does no harm.
+
+## Sight
+
+An enemy is shown only while someone on the team sees it, and 4 s after. Within 45 m all are seen.
+Four times a second (`Battle::sees`), rays go from a tank's two viewpoints, the top of its turret and
+the gun, to six points of the enemy: top, gun and the middles of the hull's sides. One ray that gets
+through is enough. So there is no fixed concealment: it depends on who looks from where.
+
+- Houses and land stop a ray.
+- A ray carries as far as the viewer's `view_range`, times 1 less the enemy's `concealment`: `still`,
+  `moving`, or `fired` for 4 s after any shot, machine guns included.
+- Foliage on the ray shortens that, and several pieces multiply, down to 12% at the least:
+
+| Foliage | Distance left | Which |
+|---|---|---|
+| light | 70% | pale bushes with white blossom |
+| medium | 50% | green bushes, hedges, vines |
+| dense | 35% | dark bushes with red berries, hop rows |
+
+- Foliage within 15 m of the viewer does not hinder it. The game draws it see-through.
+- Foliage within 15 m of a tank that fired in the last 4 s does not hide it. Farther off it still does.
+- Its boxes are what hides. They follow its shape, and its leaves fill them. Bushes stop nothing and stay; hedges, vines
+  and hop rows fall when run over and then no longer hide. Grass, reeds, fences and trees never hide.
+
+On the map, the white circle is the own view range. The yellow one is the distance from which the
+enemy with the longest view sees the tank in the open at this moment.

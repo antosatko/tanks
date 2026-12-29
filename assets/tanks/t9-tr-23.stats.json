@@ -1,0 +1,123 @@
+{
+ "id": "t9-tr-23",
+ "tier": 9,
+ "class": "light",
+ "hp": 1620,
+ "speed": 65,
+ "reverse": 26,
+ "power": 609,
+ "hull_turn": 55,
+ "turret_turn": 49,
+ "view_range": 403,
+ "concealment": {
+  "still": 0.38,
+  "moving": 0.32,
+  "fired": 0.13
+ },
+ "guns": [
+  {
+   "reload": 8.4,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 1.9,
+   "dispersion": 0.36,
+   "gun_turn": 39,
+   "ammo": 28,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      191,
+      177
+     ],
+     "damage": 193,
+     "module_damage": 125,
+     "velocity": 1055,
+     "mass": 6.12,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      229,
+      212
+     ],
+     "damage": 154,
+     "module_damage": 100,
+     "velocity": 1267,
+     "mass": 3.98,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      22,
+      22
+     ],
+     "damage": 251,
+     "module_damage": 163,
+     "velocity": 950,
+     "mass": 5.23,
+     "radius": 2.2
+    }
+   ]
+  },
+  {
+   "reload": 8.4,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 1.9,
+   "dispersion": 0.36,
+   "gun_turn": 39,
+   "ammo": 28,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      191,
+      177
+     ],
+     "damage": 193,
+     "module_damage": 125,
+     "velocity": 1055,
+     "mass": 6.12,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      229,
+      212
+     ],
+     "damage": 154,
+     "module_damage": 100,
+     "velocity": 1267,
+     "mass": 3.98,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      22,
+      22
+     ],
+     "damage": 251,
+     "module_damage": 163,
+     "velocity": 950,
+     "mass": 5.23,
+     "radius": 2.2
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 300,
+  "ammo": 270,
+  "fuel": 220,
+  "turret-ring": 270,
+  "gun": 250,
+  "optics": 120,
+  "track-l": 220,
+  "track-r": 220
+ }
+}

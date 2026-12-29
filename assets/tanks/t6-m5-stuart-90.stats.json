@@ -1,0 +1,76 @@
+{
+ "id": "t6-m5-stuart-90",
+ "tier": 6,
+ "class": "light",
+ "hp": 770,
+ "speed": 63,
+ "reverse": 26,
+ "power": 219,
+ "hull_turn": 52,
+ "turret_turn": 46,
+ "view_range": 381,
+ "concealment": {
+  "still": 0.44,
+  "moving": 0.37,
+  "fired": 0.13
+ },
+ "guns": [
+  {
+   "reload": 6.2,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2,
+   "dispersion": 0.46,
+   "gun_turn": 36,
+   "ammo": 31,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      116,
+      109
+     ],
+     "damage": 188,
+     "module_damage": 122,
+     "velocity": 682,
+     "mass": 10.6,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      140,
+      131
+     ],
+     "damage": 150,
+     "module_damage": 98,
+     "velocity": 818,
+     "mass": 6.87,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      27,
+      27
+     ],
+     "damage": 244,
+     "module_damage": 158,
+     "velocity": 613,
+     "mass": 9.04,
+     "radius": 2.7
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 160,
+  "ammo": 150,
+  "fuel": 120,
+  "turret-ring": 150,
+  "gun": 140,
+  "optics": 70,
+  "track-l": 120,
+  "track-r": 120
+ }
+}

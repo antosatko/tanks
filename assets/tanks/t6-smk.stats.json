@@ -1,0 +1,146 @@
+{
+ "id": "t6-smk",
+ "tier": 5,
+ "class": "heavy",
+ "hp": 720,
+ "speed": 35,
+ "reverse": 13,
+ "power": 522,
+ "hull_turn": 30,
+ "turret_turn": 26,
+ "view_range": 330,
+ "concealment": {
+  "still": 0.08,
+  "moving": 0.04,
+  "fired": 0.03
+ },
+ "guns": [
+  {
+   "reload": 10.3,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.6,
+   "dispersion": 0.49,
+   "gun_turn": 21,
+   "ammo": 29,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      105,
+      97
+     ],
+     "damage": 156,
+     "module_damage": 101,
+     "velocity": 678,
+     "mass": 6.37,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      126,
+      117
+     ],
+     "damage": 125,
+     "module_damage": 81,
+     "velocity": 814,
+     "mass": 4.14,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      23,
+      23
+     ],
+     "damage": 203,
+     "module_damage": 132,
+     "velocity": 610,
+     "mass": 5.44,
+     "radius": 2.3
+    }
+   ]
+  },
+  {
+   "reload": 21.7,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.2,
+   "dispersion": 0.47,
+   "gun_turn": 21,
+   "ammo": 120,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      97,
+      85
+     ],
+     "damage": 98,
+     "module_damage": 64,
+     "velocity": 882,
+     "mass": 1.32,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      116,
+      103
+     ],
+     "damage": 78,
+     "module_damage": 51,
+     "velocity": 1058,
+     "mass": 0.859,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      14,
+      14
+     ],
+     "damage": 127,
+     "module_damage": 83,
+     "velocity": 793,
+     "mass": 1.13,
+     "radius": 1.3
+    }
+   ]
+  },
+  {
+   "reload": 9.5,
+   "burst": 30,
+   "burst_gap": 0.14,
+   "aim_time": 1.4,
+   "dispersion": 0.5,
+   "gun_turn": 21,
+   "ammo": 1500,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      28,
+      17
+     ],
+     "damage": 2,
+     "module_damage": 1,
+     "velocity": 880,
+     "mass": 0.075,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 170,
+  "ammo": 150,
+  "fuel": 120,
+  "turret-ring": 150,
+  "gun": 140,
+  "optics": 70,
+  "track-l": 120,
+  "track-r": 120
+ }
+}

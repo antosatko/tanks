@@ -1,0 +1,76 @@
+{
+ "id": "t2-t-12",
+ "tier": 2,
+ "class": "medium",
+ "hp": 320,
+ "speed": 45,
+ "reverse": 17,
+ "power": 135,
+ "hull_turn": 43,
+ "turret_turn": 36,
+ "view_range": 310,
+ "concealment": {
+  "still": 0.16,
+  "moving": 0.1,
+  "fired": 0.07
+ },
+ "guns": [
+  {
+   "reload": 5.5,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.0,
+   "dispersion": 0.52,
+   "gun_turn": 29,
+   "ammo": 34,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      44,
+      39
+     ],
+     "damage": 56,
+     "module_damage": 36,
+     "velocity": 733,
+     "mass": 1.32,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      52,
+      46
+     ],
+     "damage": 45,
+     "module_damage": 29,
+     "velocity": 879,
+     "mass": 0.859,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      14,
+      14
+     ],
+     "damage": 72,
+     "module_damage": 47,
+     "velocity": 659,
+     "mass": 1.13,
+     "radius": 1.3
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 50,
+  "ammo": 50,
+  "fuel": 40,
+  "turret-ring": 50,
+  "gun": 40,
+  "optics": 20,
+  "track-l": 40,
+  "track-r": 40
+ }
+}

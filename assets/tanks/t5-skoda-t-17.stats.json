@@ -1,0 +1,76 @@
+{
+ "id": "t5-skoda-t-17",
+ "tier": 6,
+ "class": "light",
+ "hp": 580,
+ "speed": 64,
+ "reverse": 26,
+ "power": 493,
+ "hull_turn": 53,
+ "turret_turn": 46,
+ "view_range": 385,
+ "concealment": {
+  "still": 0.3,
+  "moving": 0.25,
+  "fired": 0.1
+ },
+ "guns": [
+  {
+   "reload": 35.3,
+   "burst": 6,
+   "burst_gap": 3.5,
+   "aim_time": 1.7,
+   "dispersion": 0.38,
+   "gun_turn": 36,
+   "ammo": 33,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      120,
+      111
+     ],
+     "damage": 173,
+     "module_damage": 112,
+     "velocity": 821,
+     "mass": 6.12,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      144,
+      133
+     ],
+     "damage": 139,
+     "module_damage": 90,
+     "velocity": 985,
+     "mass": 3.98,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      22,
+      22
+     ],
+     "damage": 226,
+     "module_damage": 147,
+     "velocity": 739,
+     "mass": 5.23,
+     "radius": 2.2
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 160,
+  "ammo": 150,
+  "fuel": 120,
+  "turret-ring": 150,
+  "gun": 140,
+  "optics": 70,
+  "track-l": 120,
+  "track-r": 120
+ }
+}

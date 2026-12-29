@@ -1,0 +1,64 @@
+{
+ "id": "t9-vz-77-dana",
+ "tier": 9,
+ "class": "spg",
+ "hp": 1350,
+ "speed": 72,
+ "reverse": 25,
+ "power": 860,
+ "hull_turn": 42,
+ "turret_turn": 28,
+ "view_range": 334,
+ "concealment": {
+  "still": 0.2,
+  "moving": 0.08,
+  "fired": 0.02
+ },
+ "guns": [
+  {
+   "reload": 21.8,
+   "burst": 3,
+   "burst_gap": 2.5,
+   "aim_time": 3.4,
+   "dispersion": 0.48,
+   "gun_turn": 22,
+   "ammo": 20,
+   "shells": [
+    {
+     "kind": "he",
+     "pen": [
+      46,
+      46
+     ],
+     "damage": 430,
+     "module_damage": 512,
+     "velocity": 715,
+     "mass": 43.5,
+     "radius": 3.2
+    },
+    {
+     "kind": "heat",
+     "pen": [
+      230,
+      230
+     ],
+     "damage": 400,
+     "module_damage": 296,
+     "velocity": 644,
+     "mass": 40.7,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 300,
+  "ammo": 270,
+  "fuel": 220,
+  "turret-ring": 270,
+  "gun": 250,
+  "optics": 120,
+  "track-l": 220,
+  "track-r": 220
+ }
+}

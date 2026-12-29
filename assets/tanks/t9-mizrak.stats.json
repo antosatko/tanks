@@ -1,0 +1,87 @@
+{
+ "id": "t9-mizrak",
+ "tier": 9,
+ "class": "td",
+ "hp": 1070,
+ "speed": 45,
+ "reverse": 14,
+ "power": 578,
+ "hull_turn": 36,
+ "turret_turn": 23,
+ "view_range": 361,
+ "concealment": {
+  "still": 0.4,
+  "moving": 0.2,
+  "fired": 0.05
+ },
+ "guns": [
+  {
+   "reload": 14.8,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.5,
+   "dispersion": 0.36,
+   "gun_turn": 18,
+   "ammo": 22,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      222,
+      214
+     ],
+     "damage": 496,
+     "module_damage": 322,
+     "velocity": 647,
+     "mass": 48.9,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      45,
+      45
+     ],
+     "damage": 645,
+     "module_damage": 419,
+     "velocity": 582,
+     "mass": 41.9,
+     "radius": 4.5
+    }
+   ]
+  },
+  {
+   "reload": 9.5,
+   "burst": 30,
+   "burst_gap": 0.14,
+   "aim_time": 1.4,
+   "dispersion": 0.5,
+   "gun_turn": 18,
+   "ammo": 1500,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      28,
+      17
+     ],
+     "damage": 2,
+     "module_damage": 1,
+     "velocity": 880,
+     "mass": 0.075,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 330,
+  "ammo": 300,
+  "fuel": 250,
+  "turret-ring": 300,
+  "gun": 280,
+  "optics": 140,
+  "track-l": 250,
+  "track-r": 250
+ }
+}

@@ -1,0 +1,15 @@
+[package]
+name = "tanks-game"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+bevy = { workspace = true }
+tanks-core = { workspace = true }
+tanks-net = { workspace = true }
+tanks-sim = { workspace = true }
+
+[lib]
+# None have examples in their docs; looking for them costs a link.
+doctest = false

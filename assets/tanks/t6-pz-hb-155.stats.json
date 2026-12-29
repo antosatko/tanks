@@ -1,0 +1,64 @@
+{
+ "id": "t6-pz-hb-155",
+ "tier": 6,
+ "class": "spg",
+ "hp": 910,
+ "speed": 35,
+ "reverse": 11,
+ "power": 214,
+ "hull_turn": 28,
+ "turret_turn": 15,
+ "view_range": 308,
+ "concealment": {
+  "still": 0.22,
+  "moving": 0.09,
+  "fired": 0.03
+ },
+ "guns": [
+  {
+   "reload": 24.7,
+   "burst": 2,
+   "burst_gap": 4.0,
+   "aim_time": 4.8,
+   "dispersion": 0.57,
+   "gun_turn": 12,
+   "ammo": 20,
+   "shells": [
+    {
+     "kind": "he",
+     "pen": [
+      46,
+      46
+     ],
+     "damage": 512,
+     "module_damage": 332,
+     "velocity": 581,
+     "mass": 46.2,
+     "radius": 4.6
+    },
+    {
+     "kind": "heat",
+     "pen": [
+      126,
+      126
+     ],
+     "damage": 295,
+     "module_damage": 192,
+     "velocity": 523,
+     "mass": 43.2,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 160,
+  "ammo": 150,
+  "fuel": 120,
+  "turret-ring": 150,
+  "gun": 140,
+  "optics": 70,
+  "track-l": 120,
+  "track-r": 120
+ }
+}

@@ -1,0 +1,64 @@
+{
+ "id": "t10-is-130",
+ "tier": 10,
+ "class": "heavy",
+ "hp": 1910,
+ "speed": 37,
+ "reverse": 13,
+ "power": 853,
+ "hull_turn": 32,
+ "turret_turn": 29,
+ "view_range": 378,
+ "concealment": {
+  "still": 0.17,
+  "moving": 0.08,
+  "fired": 0.03
+ },
+ "guns": [
+  {
+   "reload": 11.7,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.8,
+   "dispersion": 0.4,
+   "gun_turn": 24,
+   "ammo": 30,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      229,
+      219
+     ],
+     "damage": 438,
+     "module_damage": 285,
+     "velocity": 710,
+     "mass": 31.9,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      39,
+      39
+     ],
+     "damage": 570,
+     "module_damage": 370,
+     "velocity": 639,
+     "mass": 27.2,
+     "radius": 3.9
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 480,
+  "ammo": 440,
+  "fuel": 360,
+  "turret-ring": 440,
+  "gun": 400,
+  "optics": 200,
+  "track-l": 360,
+  "track-r": 360
+ }
+}

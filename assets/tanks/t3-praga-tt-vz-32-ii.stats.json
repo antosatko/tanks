@@ -1,0 +1,110 @@
+{
+ "id": "t3-praga-tt-vz-32-ii",
+ "tier": 3,
+ "class": "heavy",
+ "hp": 470,
+ "speed": 35,
+ "reverse": 13,
+ "power": 159,
+ "hull_turn": 32,
+ "turret_turn": 25,
+ "view_range": 310,
+ "concealment": {
+  "still": 0.1,
+  "moving": 0.05,
+  "fired": 0.04
+ },
+ "guns": [
+  {
+   "reload": 7.7,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.6,
+   "dispersion": 0.53,
+   "gun_turn": 20,
+   "ammo": 28,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      65,
+      60
+     ],
+     "damage": 93,
+     "module_damage": 60,
+     "velocity": 619,
+     "mass": 4.17,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      20,
+      20
+     ],
+     "damage": 121,
+     "module_damage": 79,
+     "velocity": 557,
+     "mass": 3.56,
+     "radius": 2.0
+    }
+   ]
+  },
+  {
+   "reload": 12.5,
+   "burst": 80,
+   "burst_gap": 0.09,
+   "aim_time": 1.2,
+   "dispersion": 0.6,
+   "gun_turn": 20,
+   "ammo": 3200,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      11,
+      6
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 800,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  },
+  {
+   "reload": 9.5,
+   "burst": 30,
+   "burst_gap": 0.14,
+   "aim_time": 1.4,
+   "dispersion": 0.5,
+   "gun_turn": 20,
+   "ammo": 1500,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      28,
+      17
+     ],
+     "damage": 2,
+     "module_damage": 1,
+     "velocity": 880,
+     "mass": 0.075,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 90,
+  "ammo": 80,
+  "fuel": 70,
+  "turret-ring": 80,
+  "gun": 70,
+  "optics": 40,
+  "track-l": 70,
+  "track-r": 70
+ }
+}

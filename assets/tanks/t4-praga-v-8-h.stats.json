@@ -1,0 +1,122 @@
+{
+ "id": "t4-praga-v-8-h",
+ "tier": 4,
+ "class": "medium",
+ "hp": 560,
+ "speed": 48,
+ "reverse": 19,
+ "power": 195,
+ "hull_turn": 43,
+ "turret_turn": 36,
+ "view_range": 330,
+ "concealment": {
+  "still": 0.21,
+  "moving": 0.12,
+  "fired": 0.09
+ },
+ "guns": [
+  {
+   "reload": 3.5,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.0,
+   "dispersion": 0.47,
+   "gun_turn": 29,
+   "ammo": 45,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      82,
+      73
+     ],
+     "damage": 68,
+     "module_damage": 50,
+     "velocity": 850,
+     "mass": 1.51,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      99,
+      87
+     ],
+     "damage": 55,
+     "module_damage": 40,
+     "velocity": 1020,
+     "mass": 0.979,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      14,
+      14
+     ],
+     "damage": 100,
+     "module_damage": 65,
+     "velocity": 765,
+     "mass": 1.29,
+     "radius": 1.4
+    }
+   ]
+  },
+  {
+   "reload": 12.5,
+   "burst": 80,
+   "burst_gap": 0.09,
+   "aim_time": 1.2,
+   "dispersion": 0.6,
+   "gun_turn": 29,
+   "ammo": 3200,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      11,
+      6
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 800,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  },
+  {
+   "reload": 12.5,
+   "burst": 80,
+   "burst_gap": 0.09,
+   "aim_time": 1.2,
+   "dispersion": 0.6,
+   "gun_turn": 29,
+   "ammo": 3200,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      11,
+      6
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 800,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 110,
+  "ammo": 100,
+  "fuel": 80,
+  "turret-ring": 100,
+  "gun": 90,
+  "optics": 40,
+  "track-l": 80,
+  "track-r": 80
+ }
+}

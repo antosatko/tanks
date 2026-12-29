@@ -1,0 +1,7 @@
+/target
+__pycache__/
+/server.toml
+/scratch
+/records
+# Their licence forbids handing them out as sound files.
+/assets/audio/*.ogg

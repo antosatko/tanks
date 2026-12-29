@@ -1,0 +1,52 @@
+{
+ "id": "t4-katzchen-38t-3-7cm",
+ "tier": 4,
+ "class": "light",
+ "hp": 500,
+ "speed": 62,
+ "reverse": 25,
+ "power": 215,
+ "hull_turn": 53,
+ "turret_turn": 43,
+ "view_range": 350,
+ "concealment": {
+  "still": 0.32,
+  "moving": 0.27,
+  "fired": 0.14
+ },
+ "guns": [
+  {
+   "reload": 5.8,
+   "burst": 5,
+   "burst_gap": 0.1,
+   "aim_time": 0.6,
+   "dispersion": 0.74,
+   "gun_turn": 35,
+   "ammo": 225,
+   "shells": [
+    {
+     "kind": "apcr",
+     "pen": [
+      97,
+      70
+     ],
+     "damage": 27,
+     "module_damage": 16,
+     "velocity": 1293,
+     "mass": 0.477,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 100,
+  "ammo": 90,
+  "fuel": 70,
+  "turret-ring": 90,
+  "gun": 80,
+  "optics": 40,
+  "track-l": 70,
+  "track-r": 70
+ }
+}

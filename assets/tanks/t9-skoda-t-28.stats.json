@@ -1,0 +1,99 @@
+{
+ "id": "t9-skoda-t-28",
+ "tier": 9,
+ "class": "medium",
+ "hp": 1740,
+ "speed": 55,
+ "reverse": 21,
+ "power": 722,
+ "hull_turn": 48,
+ "turret_turn": 41,
+ "view_range": 380,
+ "concealment": {
+  "still": 0.26,
+  "moving": 0.16,
+  "fired": 0.08
+ },
+ "guns": [
+  {
+   "reload": 17.3,
+   "burst": 3,
+   "burst_gap": 2.5,
+   "aim_time": 2.3,
+   "dispersion": 0.36,
+   "gun_turn": 33,
+   "ammo": 43,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      198,
+      186
+     ],
+     "damage": 253,
+     "module_damage": 165,
+     "velocity": 900,
+     "mass": 10.6,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      237,
+      223
+     ],
+     "damage": 203,
+     "module_damage": 132,
+     "velocity": 1080,
+     "mass": 6.87,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      27,
+      27
+     ],
+     "damage": 329,
+     "module_damage": 214,
+     "velocity": 810,
+     "mass": 9.04,
+     "radius": 2.7
+    }
+   ]
+  },
+  {
+   "reload": 9.5,
+   "burst": 30,
+   "burst_gap": 0.14,
+   "aim_time": 1.4,
+   "dispersion": 0.5,
+   "gun_turn": 33,
+   "ammo": 1500,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      28,
+      17
+     ],
+     "damage": 2,
+     "module_damage": 1,
+     "velocity": 880,
+     "mass": 0.075,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 330,
+  "ammo": 300,
+  "fuel": 250,
+  "turret-ring": 300,
+  "gun": 280,
+  "optics": 140,
+  "track-l": 250,
+  "track-r": 250
+ }
+}

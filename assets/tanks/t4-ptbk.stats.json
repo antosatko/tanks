@@ -1,0 +1,74 @@
+{
+ "id": "t4-ptbk",
+ "tier": 4,
+ "class": "td",
+ "hp": 470,
+ "speed": 45,
+ "reverse": 14,
+ "power": 102,
+ "hull_turn": 36,
+ "turret_turn": 20,
+ "view_range": 314,
+ "concealment": {
+  "still": 0.38,
+  "moving": 0.19,
+  "fired": 0.12
+ },
+ "guns": [
+  {
+   "reload": 7.9,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 1,
+   "dispersion": 1.25,
+   "gun_turn": 16,
+   "ammo": 22,
+   "shells": [
+    {
+     "kind": "heat",
+     "pen": [
+      103,
+      103
+     ],
+     "damage": 159,
+     "module_damage": 104,
+     "velocity": 713,
+     "mass": 6.4,
+     "radius": 0
+    }
+   ]
+  },
+  {
+   "reload": 9.5,
+   "burst": 30,
+   "burst_gap": 0.14,
+   "aim_time": 1.4,
+   "dispersion": 0.5,
+   "gun_turn": 16,
+   "ammo": 1500,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      28,
+      17
+     ],
+     "damage": 2,
+     "module_damage": 1,
+     "velocity": 880,
+     "mass": 0.075,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 110,
+  "ammo": 100,
+  "fuel": 80,
+  "gun": 90,
+  "optics": 40,
+  "track-l": 80,
+  "track-r": 80
+ }
+}

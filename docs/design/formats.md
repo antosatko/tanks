@@ -1,0 +1,171 @@
+# Asset formats
+
+The contract between the asset tools (`tools/`), the simulation and the client.
+All files are UTF-8 JSON unless noted. Unknown keys are ignored; do not rename
+or drop a key without changing every reader.
+
+Units: metres, kilograms, seconds, degrees, millimetres for armour and calibre.
+Frame: right-handed, +X right, +Y up, **-Z forward** (Bevy's). Sprocket is
+left-handed with +Z forward, so a Sprocket point (x, y, z) becomes (x, y, -z)
+and every face's winding is reversed.
+
+Ids are lower case ASCII `[a-z0-9-]`, for example `t7-skoda-t-40`.
+
+## Tanks: `assets/tanks/`
+
+Three files per tank, and `index.json`: a sorted list of all tank ids.
+
+### `<id>.glb`: what is drawn
+
+Written by the exporter. The origin is on the ground under the hull's centre.
+Node names, each with its pivot at its own origin:
+
+- `hull` holds everything else.
+- `turret-<n>` turns about Y. A tank without a turret has none.
+- `gun-<n>` tilts about X; a child of its turret, or of `hull`. Its origin is
+  the trunnion axis. The barrel points to -Z.
+- `wheel-<l|r>-<n>` rolls about X. Sprockets, idlers and rollers count too.
+- `track-<l|r>`: the belt as one closed loop. Its U coordinate runs along the
+  belt in metres, so the client scrolls it by moving the UVs.
+
+At most 30,000 triangles and 4 materials: `paint`, `metal`, `rubber`, `glass`.
+
+### `<id>.json`: the shape the simulation uses
+
+Written by the exporter.
+
+```json
+{
+  "id": "t7-skoda-t-40", "name": "Skoda T-40", "tier": 7,
+  "mass": 32395,
+  "bounds": {"min": [-1.6, 0, -3.7], "max": [1.6, 2.7, 3.7]},
+  "tracks": {"gauge": 2.3, "width": 0.7, "length": 5.1},
+  "engine": {"litres": 35.4, "cylinders": 16, "tech": 1.0, "max_rpm": 2400},
+  "turrets": [{"parent": -1, "pos": [0, 1.7, 0.2], "yaw": [-180, 180]}],
+  "guns": [{
+    "turret": 0, "pos": [0, 0.3, -1.1], "pitch": [-8, 20], "yaw": [0, 0],
+    "muzzle": [0, 0, -4.2],
+    "caliber": 88, "propellant": 710, "barrel": 3.97, "kind": "cannon"
+  }],
+  "armor": [{
+    "node": "hull", "layer": "main",
+    "points": [[0, 0, 0]],
+    "tris": [[0, 1, 2, 80]]
+  }],
+  "modules": [{"kind": "engine", "node": "hull", "min": [0, 0, 0], "max": [1, 1, 1]}]
+}
+```
+
+- `turrets[].parent`: index of the turret it stands on, or -1 for the hull.
+  `pos` of turrets and guns is in the frame of the parent.
+- `yaw`/`pitch`: limits [min, max]; positive yaw turns left (about +Y),
+  positive pitch raises the gun.
+- Sprocket's ornamental roof machine guns are guns too: `mmg`, turning all round.
+- `guns[0]` is the main gun: the largest calibre. `muzzle` is in the gun's frame.
+  Rockets whose tubes stand far apart also have `tubes`: where each is from the muzzle, `[sideways, up]`.
+- `kind`: `cannon`, `lmg`, `mmg`, `hmg`, `flame` or `rocket`. The last two are named by
+  tank in `FLAMERS` and `LAUNCHERS` of `tools/sprocket/blueprint.py`. Sprocket has nothing below 20 mm, so
+  its 20 mm guns stand for machine guns by propellant length: up to 40 mm `lmg`
+  (7.92 mm), up to 80 `mmg` (7.92 mm), above that `hmg` (15 mm). `caliber`
+  holds the translated calibre. 24 mm and up stay cannons.
+- `armor`: one entry per group of plates. `node` is a glb node name (`hull`,
+  `turret-0`, `gun-0`) and points are in its frame. `tris` are three point
+  indices, counter-clockwise from outside, and the thickness in mm. `layer`:
+  - `main`: the tank's body. Going through it hurts the tank. It is closed, or
+    nearly so, seen from any side.
+  - `spaced`: skirts, mantlets over a turret's face, boxes and other parts
+    outside the body. They cost a shell penetration but take no health. A plate
+    of the body with another wall up to 0.4 m behind it counts as well (1.1 m
+    across a track), and so does a mudguard, as `tools/sprocket/layers.py` finds out.
+- `modules`: boxes in the frame of `node`. Never drawn. Kinds: `engine`,
+  `ammo`, `fuel`, `turret-ring`, `gun`, `optics`, `track-l`, `track-r`. No crew.
+  Each tank has at least engine, ammo, fuel, gun and both tracks.
+
+### `special.json`: which tanks are special
+
+A list of ids. Special tanks keep their class and stats, but play only where the rule
+`special` is on, for players and bots alike; it is off at first. The workbench changes the
+list with the tick "Special" on a tank's page.
+
+### `tree.json`: the tech tree
+
+`lines`, from left to right, each a `name` and the ids of its `tanks`; `links`, pairs of ids
+of a tank and one it leads to. The row is the tank's tier. A line holds one tank a tier; any
+more, and tanks in no line, stand apart at the right. It only shows: nothing is unlocked.
+The workbench edits it on the page "Tech tree".
+
+### `<id>.stats.json`: how it plays
+
+Written by `tools/balance.py` from the rules in `docs/tank-guidelines.md`, so
+that balance can change without exporting models again.
+
+```json
+{
+  "id": "t7-skoda-t-40", "tier": 7, "class": "medium", "hp": 1200,
+  "speed": 45, "reverse": 16, "power": 520, "hull_turn": 38, "turret_turn": 32,
+  "view_range": 370, "concealment": {"still": 0.19, "moving": 0.11, "fired": 0.06},
+  "guns": [{
+    "reload": 8.5, "burst": 1, "burst_gap": 0, "aim_time": 2.3,
+    "dispersion": 0.36, "gun_turn": 30, "ammo": 60,
+    "shells": [{"kind": "ap", "pen": [175, 135], "damage": 240,
+                "module_damage": 150, "velocity": 810, "mass": 10.2,
+                "radius": 0}]
+  }],
+  "modules": {"engine": 220, "ammo": 200, "fuel": 160, "turret-ring": 200,
+              "gun": 180, "optics": 90, "track-l": 160, "track-r": 160}
+}
+```
+
+- `class`: `light`, `medium`, `heavy`, `td` or `spg`.
+- `speed`/`reverse` in km/h, `power` in kW, turns in degrees per second.
+- `concealment`: shares of an enemy's view range that hide the tank in the open.
+- `guns` matches the exporter's list one to one and in order.
+- `reload` is the whole cycle; `burst` shells leave `burst_gap` s apart.
+- `dispersion`: metres of radius at 100 m, fully aimed.
+- `shells[].kind`: `ap`, `apcr`, `heat` or `he`. `pen` in mm at 100 m and at
+  500 m. `radius` is the blast radius in metres of `he`, else 0. The first
+  shell is the one loaded at the start.
+
+## Maps: `assets/maps/`
+
+`index.json` lists the map ids. A map is `<id>.json` and `<id>.height`.
+
+`<id>.height`: raw little-endian `f32`, `size * size` heights in metres, row by
+row from -Z to +Z, each row from -X to +X.
+
+```json
+{
+  "id": "village", "name": "Village", "about": "One sentence.",
+  "size": 513, "cell": 1.5,
+  "water": null,
+  "sun": {"yaw": 40, "pitch": 45}, "look": "summer",
+  "ground": {"file": "village.ground", "kinds": ["grass", "dirt", "road", "cobble", "field", "rock"]},
+  "teams": [
+    {"base": {"pos": [-300, 0], "radius": 40},
+     "spawns": [{"pos": [-320, 10], "yaw": -90}]}
+  ],
+  "objects": [{
+    "model": "props/farmhouse.glb", "pos": [10, 0, 5], "yaw": 90, "scale": 1,
+    "kind": "solid",
+    "boxes": [{"center": [0, 2, 0], "half": [4, 2, 3], "yaw": 0}]
+  }],
+  "routes": [{"name": "Main street", "points": [[-300, 0], [0, 0], [300, 0]]}]
+}
+```
+
+- The map is centred on the origin and `(size - 1) * cell` metres across.
+- `ground.file`: `size * size` bytes in the same order, each an index into `kinds`.
+- `look`: light, haze and colours of the ground (`crates/tanks-game/src/mood.rs`): `winter`, `mine`,
+  `evening`, `desert` or `night`, when street lamps burn; `summer`, `autumn` and others are plain day.
+  In `winter` the kind `rock` is ice.
+- `water`: height of the water's surface, or null. Deeper than 1.2 m drowns.
+- Two teams, 15 spawns each. `yaw` 0 faces -Z and positive turns left.
+- `objects[].model` is relative to `assets/`. `pos` has the real height.
+  `boxes` are in the object's own frame before `yaw` and `scale`. Kinds:
+  - `solid`: stops tanks and shells.
+  - `crush`: fences, hedges, small trees. A tank flattens it; shells pass.
+  - `decor`: no collision.
+- `objects[].hide`: `light`, `medium` or `dense` for foliage that hides tanks; its boxes are what
+  hides, and several boxes of one object count once. Left out for all else. `decor` has boxes only with it.
+- `routes`: lanes the bots choose between, from team 0's base to team 1's.
+  Every lane must be passable for a tank 3.6 m wide.

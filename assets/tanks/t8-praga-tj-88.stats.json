@@ -1,0 +1,76 @@
+{
+ "id": "t8-praga-tj-88",
+ "tier": 8,
+ "class": "td",
+ "hp": 1080,
+ "speed": 60,
+ "reverse": 15,
+ "power": 930,
+ "hull_turn": 37,
+ "turret_turn": 20,
+ "view_range": 430,
+ "concealment": {
+  "still": 0.37,
+  "moving": 0.19,
+  "fired": 0.11
+ },
+ "guns": [
+  {
+   "reload": 5.6,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 1,
+   "dispersion": 0.65,
+   "gun_turn": 18,
+   "ammo": 36,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      206,
+      193
+     ],
+     "damage": 251,
+     "module_damage": 163,
+     "velocity": 1004,
+     "mass": 9.88,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      248,
+      232
+     ],
+     "damage": 201,
+     "module_damage": 131,
+     "velocity": 1204,
+     "mass": 6.42,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      26,
+      26
+     ],
+     "damage": 327,
+     "module_damage": 212,
+     "velocity": 903,
+     "mass": 8.45,
+     "radius": 2.6
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 280,
+  "ammo": 250,
+  "fuel": 210,
+  "turret-ring": 250,
+  "gun": 230,
+  "optics": 120,
+  "track-l": 210,
+  "track-r": 210
+ }
+}

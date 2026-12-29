@@ -1,0 +1,99 @@
+{
+ "id": "t10-yavuz",
+ "tier": 8,
+ "class": "heavy",
+ "hp": 1330,
+ "speed": 39,
+ "reverse": 14,
+ "power": 981,
+ "hull_turn": 32,
+ "turret_turn": 28,
+ "view_range": 359,
+ "concealment": {
+  "still": 0.12,
+  "moving": 0.06,
+  "fired": 0.03
+ },
+ "guns": [
+  {
+   "reload": 11.5,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.8,
+   "dispersion": 0.42,
+   "gun_turn": 22,
+   "ammo": 30,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      177,
+      168
+     ],
+     "damage": 297,
+     "module_damage": 193,
+     "velocity": 740,
+     "mass": 16.8,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      212,
+      201
+     ],
+     "damage": 238,
+     "module_damage": 155,
+     "velocity": 888,
+     "mass": 10.9,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      32,
+      32
+     ],
+     "damage": 387,
+     "module_damage": 251,
+     "velocity": 666,
+     "mass": 14.4,
+     "radius": 3.1
+    }
+   ]
+  },
+  {
+   "reload": 12.0,
+   "burst": 60,
+   "burst_gap": 0.11,
+   "aim_time": 1.2,
+   "dispersion": 0.7,
+   "gun_turn": 22,
+   "ammo": 2400,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      9,
+      5
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 755,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 330,
+  "ammo": 300,
+  "fuel": 250,
+  "turret-ring": 300,
+  "gun": 280,
+  "optics": 140,
+  "track-l": 250,
+  "track-r": 250
+ }
+}

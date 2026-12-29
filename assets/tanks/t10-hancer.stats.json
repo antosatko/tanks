@@ -1,0 +1,99 @@
+{
+ "id": "t10-hancer",
+ "tier": 10,
+ "class": "light",
+ "hp": 2010,
+ "speed": 69,
+ "reverse": 28,
+ "power": 566,
+ "hull_turn": 58,
+ "turret_turn": 50,
+ "view_range": 413,
+ "concealment": {
+  "still": 0.42,
+  "moving": 0.35,
+  "fired": 0.11
+ },
+ "guns": [
+  {
+   "reload": 25.8,
+   "burst": 5,
+   "burst_gap": 1.3,
+   "aim_time": 2.0,
+   "dispersion": 0.37,
+   "gun_turn": 40,
+   "ammo": 46,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      206,
+      194
+     ],
+     "damage": 288,
+     "module_damage": 187,
+     "velocity": 822,
+     "mass": 14.5,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      247,
+      233
+     ],
+     "damage": 230,
+     "module_damage": 150,
+     "velocity": 987,
+     "mass": 9.43,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      30,
+      30
+     ],
+     "damage": 374,
+     "module_damage": 243,
+     "velocity": 740,
+     "mass": 12.4,
+     "radius": 3.0
+    }
+   ]
+  },
+  {
+   "reload": 9.5,
+   "burst": 30,
+   "burst_gap": 0.14,
+   "aim_time": 1.4,
+   "dispersion": 0.5,
+   "gun_turn": 40,
+   "ammo": 1500,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      28,
+      17
+     ],
+     "damage": 2,
+     "module_damage": 1,
+     "velocity": 880,
+     "mass": 0.075,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 360,
+  "ammo": 330,
+  "fuel": 270,
+  "turret-ring": 330,
+  "gun": 300,
+  "optics": 150,
+  "track-l": 270,
+  "track-r": 270
+ }
+}

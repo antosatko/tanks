@@ -1,0 +1,115 @@
+{
+ "id": "t9-bvp-78",
+ "tier": 9,
+ "class": "light",
+ "hp": 1720,
+ "speed": 70,
+ "reverse": 28,
+ "power": 375,
+ "hull_turn": 58,
+ "turret_turn": 49,
+ "view_range": 403,
+ "concealment": {
+  "still": 0.31,
+  "moving": 0.26,
+  "fired": 0.14
+ },
+ "guns": [
+  {
+   "reload": 2.0,
+   "burst": 5,
+   "burst_gap": 0.24,
+   "aim_time": 1.7,
+   "dispersion": 0.34,
+   "gun_turn": 39,
+   "ammo": 225,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      164,
+      136
+     ],
+     "damage": 21,
+     "module_damage": 14,
+     "velocity": 1090,
+     "mass": 0.392,
+     "radius": 0
+    }
+   ]
+  },
+  {
+   "reload": 12.0,
+   "burst": 60,
+   "burst_gap": 0.11,
+   "aim_time": 1.2,
+   "dispersion": 0.7,
+   "gun_turn": 39,
+   "ammo": 2400,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      9,
+      5
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 755,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  },
+  {
+   "reload": 55.0,
+   "burst": 4,
+   "burst_gap": 1.5,
+   "aim_time": 2.2,
+   "dispersion": 0.45,
+   "gun_turn": 39,
+   "ammo": 12,
+   "shells": [
+    {
+     "kind": "heat",
+     "pen": [
+      250,
+      250
+     ],
+     "damage": 260,
+     "module_damage": 169,
+     "velocity": 280,
+     "mass": 12.0,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 300,
+  "ammo": 270,
+  "fuel": 220,
+  "turret-ring": 270,
+  "gun": 250,
+  "optics": 120,
+  "track-l": 220,
+  "track-r": 220
+ },
+ "rocket": {
+  "shell": "heat",
+  "velocity": 280,
+  "mass": 12.0,
+  "pen": [
+   250,
+   250
+  ],
+  "damage": 260,
+  "burst": 4,
+  "gap": 1.5,
+  "reload": 55.0,
+  "ammo": 12,
+  "dispersion": 0.45,
+  "aim_time": 2.2,
+  "radius": 0
+ }
+}

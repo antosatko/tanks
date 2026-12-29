@@ -1,0 +1,52 @@
+{
+ "id": "t10-sturmkater-25-cm",
+ "tier": 10,
+ "class": "spg",
+ "hp": 1990,
+ "speed": 40,
+ "reverse": 12,
+ "power": 941,
+ "hull_turn": 31,
+ "turret_turn": 17,
+ "view_range": 343,
+ "concealment": {
+  "still": 0.21,
+  "moving": 0.08,
+  "fired": 0.02
+ },
+ "guns": [
+  {
+   "reload": 15.8,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 5.1,
+   "dispersion": 0.57,
+   "gun_turn": 13,
+   "ammo": 20,
+   "shells": [
+    {
+     "kind": "he",
+     "pen": [
+      75,
+      75
+     ],
+     "damage": 1175,
+     "module_damage": 764,
+     "velocity": 442,
+     "mass": 194,
+     "radius": 7.5
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 360,
+  "ammo": 330,
+  "fuel": 270,
+  "turret-ring": 330,
+  "gun": 300,
+  "optics": 150,
+  "track-l": 270,
+  "track-r": 270
+ }
+}

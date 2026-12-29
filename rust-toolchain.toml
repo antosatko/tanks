@@ -1,0 +1,3 @@
+# Nightly for the build flags in .cargo/config.toml.
+[toolchain]
+channel = "nightly"

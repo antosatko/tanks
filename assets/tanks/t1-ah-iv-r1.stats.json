@@ -1,0 +1,52 @@
+{
+ "id": "t1-ah-iv-r1",
+ "tier": 1,
+ "class": "light",
+ "hp": 160,
+ "speed": 55,
+ "reverse": 22,
+ "power": 57,
+ "hull_turn": 52,
+ "turret_turn": 43,
+ "view_range": 318,
+ "concealment": {
+  "still": 0.37,
+  "moving": 0.31,
+  "fired": 0.17
+ },
+ "guns": [
+  {
+   "reload": 8.6,
+   "burst": 30,
+   "burst_gap": 0.14,
+   "aim_time": 1.4,
+   "dispersion": 0.5,
+   "gun_turn": 35,
+   "ammo": 1500,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      28,
+      17
+     ],
+     "damage": 2,
+     "module_damage": 1,
+     "velocity": 880,
+     "mass": 0.075,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 20,
+  "ammo": 10,
+  "fuel": 10,
+  "turret-ring": 10,
+  "gun": 10,
+  "optics": 10,
+  "track-l": 10,
+  "track-r": 10
+ }
+}

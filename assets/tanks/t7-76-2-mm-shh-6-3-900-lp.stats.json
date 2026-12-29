@@ -1,0 +1,76 @@
+{
+ "id": "t7-76-2-mm-shh-6-3-900-lp",
+ "tier": 7,
+ "class": "td",
+ "hp": 1090,
+ "speed": 49,
+ "reverse": 16,
+ "power": 399,
+ "hull_turn": 38,
+ "turret_turn": 21,
+ "view_range": 342,
+ "concealment": {
+  "still": 0.38,
+  "moving": 0.19,
+  "fired": 0.13
+ },
+ "guns": [
+  {
+   "reload": 4.8,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.1,
+   "dispersion": 0.34,
+   "gun_turn": 17,
+   "ammo": 37,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      162,
+      150
+     ],
+     "damage": 195,
+     "module_damage": 127,
+     "velocity": 896,
+     "mass": 6.37,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      195,
+      180
+     ],
+     "damage": 156,
+     "module_damage": 101,
+     "velocity": 1075,
+     "mass": 4.14,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      23,
+      23
+     ],
+     "damage": 254,
+     "module_damage": 165,
+     "velocity": 806,
+     "mass": 5.44,
+     "radius": 2.3
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 220,
+  "ammo": 200,
+  "fuel": 170,
+  "turret-ring": 200,
+  "gun": 180,
+  "optics": 90,
+  "track-l": 170,
+  "track-r": 170
+ }
+}

@@ -1,0 +1,76 @@
+{
+ "id": "t3-pzkpfw-38t-ausf-g",
+ "tier": 3,
+ "class": "light",
+ "hp": 370,
+ "speed": 51,
+ "reverse": 21,
+ "power": 109,
+ "hull_turn": 47,
+ "turret_turn": 43,
+ "view_range": 339,
+ "concealment": {
+  "still": 0.31,
+  "moving": 0.26,
+  "fired": 0.14
+ },
+ "guns": [
+  {
+   "reload": 3.9,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 1.4,
+   "dispersion": 0.26,
+   "gun_turn": 35,
+   "ammo": 54,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      58,
+      50
+     ],
+     "damage": 48,
+     "module_damage": 31,
+     "velocity": 893,
+     "mass": 0.734,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      69,
+      60
+     ],
+     "damage": 38,
+     "module_damage": 25,
+     "velocity": 1072,
+     "mass": 0.477,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      11,
+      11
+     ],
+     "damage": 62,
+     "module_damage": 40,
+     "velocity": 804,
+     "mass": 0.628,
+     "radius": 1.1
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 70,
+  "ammo": 60,
+  "fuel": 50,
+  "turret-ring": 60,
+  "gun": 60,
+  "optics": 30,
+  "track-l": 50,
+  "track-r": 50
+ }
+}

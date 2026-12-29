@@ -1,0 +1,13 @@
+//! Data shared by every crate: the asset formats of `docs/design/formats.md`,
+//! read from disk, and the rules of a match.
+
+pub mod files;
+pub mod map;
+pub mod rules;
+pub mod tank;
+pub mod tree;
+
+pub use files::{Assets, LoadError};
+pub use map::{BoxDef, GroundKind, Hide, MapDef, ObjectDef, ObjectKind};
+pub use rules::{BotSkill, Rules};
+pub use tank::{Class, GunKind, Layer, ModuleKind, ShellKind, Tank, TankShape, TankStats};

@@ -1,0 +1,75 @@
+{
+ "id": "t4-katzchen-76",
+ "tier": 4,
+ "class": "td",
+ "hp": 410,
+ "speed": 42,
+ "reverse": 14,
+ "power": 210,
+ "hull_turn": 34,
+ "turret_turn": 20,
+ "view_range": 314,
+ "concealment": {
+  "still": 0.33,
+  "moving": 0.17,
+  "fired": 0.11
+ },
+ "guns": [
+  {
+   "reload": 15.4,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.2,
+   "dispersion": 0.38,
+   "gun_turn": 16,
+   "ammo": 23,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      104,
+      97
+     ],
+     "damage": 146,
+     "module_damage": 95,
+     "velocity": 772,
+     "mass": 6.37,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      125,
+      116
+     ],
+     "damage": 117,
+     "module_damage": 76,
+     "velocity": 927,
+     "mass": 4.14,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      23,
+      23
+     ],
+     "damage": 190,
+     "module_damage": 124,
+     "velocity": 695,
+     "mass": 5.44,
+     "radius": 2.3
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 110,
+  "ammo": 100,
+  "fuel": 80,
+  "gun": 90,
+  "optics": 40,
+  "track-l": 80,
+  "track-r": 80
+ }
+}

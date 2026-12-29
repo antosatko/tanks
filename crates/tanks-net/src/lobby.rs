@@ -1,0 +1,125 @@
+//! Making up the two teams of a match.
+
+use std::sync::Arc;
+
+use tanks_core::{Rules, Tank};
+use tanks_sim::{Entry, geom::Dice};
+
+/// Names of bots: Czech words for animals and trades.
+const NAMES: [&str; 30] = [
+    "Jezevec", "Kocour", "Vydra", "Tchor", "Rys", "Sokol", "Havran", "Kanec", "Bobr", "Krtek",
+    "Kovar", "Mlynar", "Tesar", "Sedlak", "Hajny", "Kominik", "Pekar", "Zednik", "Vorar", "Uhlir",
+    "Jestrab", "Vlk", "Lasicka", "Jelen", "Kuna", "Datel", "Sova", "Zubr", "Stika", "Kapr",
+];
+
+/// A player who takes part: who, and the tank they picked.
+pub struct Pick {
+    pub client: u64,
+    pub name: String,
+    pub tank: Option<Arc<Tank>>,
+}
+
+/// The entries of a match, and which client plays each.
+pub fn teams(
+    rules: &Rules,
+    tier: u8,
+    tanks: &[Arc<Tank>],
+    picks: &[Pick],
+    dice: &mut Dice,
+) -> (Vec<Entry>, Vec<Option<u64>>) {
+    let allowed: Vec<&Arc<Tank>> = tanks.iter().filter(|t| rules.allows(tier, t)).collect();
+    let (mut entries, mut clients) = (Vec::<Entry>::new(), Vec::new());
+    if allowed.is_empty() {
+        return (entries, clients);
+    }
+    let size = rules.team_size as usize;
+    // The highest tiers first, so that both sides get their like.
+    let mut order: Vec<&Pick> = picks.iter().collect();
+    order.sort_by_key(|p| std::cmp::Reverse(p.tank.as_ref().map_or(tier, |t| t.shape.tier)));
+    let flip = dice.below(2) as u8;
+    for (i, p) in order.into_iter().take(size * 2).enumerate() {
+        let tank = p.tank.clone().filter(|t| rules.allows(tier, t));
+        // 0 1 1 0: neither side always gets the better of a pair.
+        let team = [0, 1, 1, 0][i % 4] ^ flip;
+        let tank = tank.unwrap_or_else(|| allowed[dice.below(allowed.len())].clone());
+        entries.push(Entry {
+            name: p.name.clone(),
+            team,
+            tank,
+            bot: false,
+        });
+        clients.push(Some(p.client));
+    }
+    if rules.bots {
+        let first = dice.below(NAMES.len());
+        let count = |e: &[Entry], team: u8| e.iter().filter(|e| e.team == team).count();
+        while entries.len() < size * 2 {
+            let team = u8::from(count(&entries, 1) < count(&entries, 0));
+            // Matches the tier of the tank that faces it, if there is one.
+            let tiers = |team: u8| -> Vec<u8> {
+                let mut t: Vec<u8> = entries
+                    .iter()
+                    .filter(|e| e.team == team)
+                    .map(|e| e.tank.shape.tier)
+                    .collect();
+                t.sort_unstable();
+                t
+            };
+            let mine = tiers(team);
+            let mut wanted = tiers(1 - team);
+            for t in &mine {
+                if let Some(at) = wanted.iter().position(|w| w == t) {
+                    wanted.remove(at);
+                }
+            }
+            let like: Vec<_> = match wanted.last() {
+                Some(t) => allowed.iter().filter(|a| a.shape.tier == *t).collect(),
+                None => allowed.iter().collect(),
+            };
+            let tank = (**like[dice.below(like.len())]).clone();
+            let name = NAMES[(first + entries.len()) % NAMES.len()].to_string();
+            entries.push(Entry {
+                name,
+                team,
+                tank,
+                bot: true,
+            });
+            clients.push(None);
+        }
+    }
+    (entries, clients)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn special_tanks_play_only_where_they_are_allowed() {
+        let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets");
+        let tanks = tanks_core::Assets::load(root).unwrap().tanks;
+        let odd = tanks.iter().find(|t| t.special).expect("no special tank");
+        let ordinary = Rules {
+            tier_spread: 9,
+            team_size: 15,
+            ..Rules::default()
+        };
+        let run = |rules: &Rules, seed: u64| {
+            let pick = Pick {
+                client: 1,
+                name: "Ann".into(),
+                tank: Some(odd.clone()),
+            };
+            teams(rules, odd.shape.tier, &tanks, &[pick], &mut Dice::new(seed)).0
+        };
+        for seed in 0..20 {
+            assert!(run(&ordinary, seed).iter().all(|e| !e.tank.special));
+        }
+        let open = Rules {
+            special: true,
+            ..ordinary
+        };
+        assert_eq!(run(&open, 1)[0].tank.shape.id, odd.shape.id);
+        assert!((0..20).any(|seed| run(&open, seed).iter().any(|e| e.bot && e.tank.special)));
+    }
+}

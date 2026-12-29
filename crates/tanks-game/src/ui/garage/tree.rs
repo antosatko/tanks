@@ -1,0 +1,302 @@
+//! The tech tree: all tanks in lines from tier I down, over the lobby. A click
+//! chooses a tank as in the list.
+
+use bevy::{
+    input_focus::tab_navigation::TabIndex, picking::hover::Hovered, prelude::*, ui_widgets::Button,
+};
+use tanks_core::{Assets as Files, Tank, tree::Tree};
+
+use super::{Garage, picked};
+use crate::{
+    Screen,
+    session::Session,
+    ui::{Act, lobby::roman, theme::*},
+};
+
+/// A card, and from one card to the next.
+const CARD: Vec2 = Vec2::new(74.0, 80.0);
+const STEP: Vec2 = Vec2::new(79.0, 95.0);
+/// Room for the tiers at the left and for the names of the lines on top.
+const LEFT: f32 = 30.0;
+const TOP: f32 = 36.0;
+/// Cards beside each other among the tanks that stand apart.
+const APART: usize = 2;
+const LINE: Color = Color::srgb(0.5, 0.48, 0.36);
+
+pub fn plugin(app: &mut App) {
+    app.add_systems(
+        Update,
+        (close, show, mark).chain().run_if(in_state(Screen::Lobby)),
+    );
+}
+
+#[derive(Component, Clone, Copy, Debug, Default)]
+struct Page;
+
+/// The tank a card stands for, by its place among all.
+#[derive(Component, Clone, Copy, Debug, Default)]
+struct Card(usize);
+
+#[derive(Component, Clone, Copy, Debug, Default)]
+struct Picture(usize);
+
+/// Tells about the chosen tank.
+#[derive(Component, Clone, Copy, Debug, Default)]
+struct Remark;
+
+fn close(keys: Res<ButtonInput<KeyCode>>, mut garage: ResMut<Garage>) {
+    if garage.tree && keys.just_pressed(KeyCode::Escape) {
+        garage.tree = false;
+    }
+}
+
+fn show(
+    session: Res<Session>,
+    garage: Res<Garage>,
+    pages: Query<Entity, With<Page>>,
+    mut commands: Commands,
+) {
+    if garage.tree != pages.is_empty() {
+        return;
+    }
+    if !garage.tree {
+        for page in &pages {
+            commands.entity(page).despawn();
+        }
+        return;
+    }
+    let Some(files) = &session.files else { return };
+    let tree = files.tree().unwrap_or_else(|e| {
+        warn!("{e}");
+        Tree::default()
+    });
+    let (size, contents) = drawing(files, &tree);
+    let wide = size.x + 10.0;
+    commands.spawn_scene(bsn! {
+        Page
+        DespawnOnExit::<Screen>(Screen::Lobby)
+        Node {
+            position_type: PositionType::Absolute,
+            width: percent(100),
+            height: percent(100),
+            padding: UiRect::all(px(10)),
+            flex_direction: FlexDirection::Column,
+            align_items: AlignItems::Center,
+            row_gap: px(6),
+        }
+        GlobalZIndex(40)
+        BackgroundColor(BACK)
+        Children [
+            Node { width: percent(100), align_items: AlignItems::Center, column_gap: px(16) }
+            Children [
+                @words("Tech tree", 24.0, ACCENT)
+                --
+                @words("Experimental: every tank can be played at once.", 15.0, QUIET)
+                --
+                Node { flex_grow: 1.0 }
+                --
+                @words("", 16.0, INK)
+                Remark
+                --
+                @button("To the garage", Act::Tree(false), false)
+            ]
+            --
+            Node { flex_grow: 1.0, flex_basis: px(0), min_height: px(0), width: px(wide), max_width: percent(100) }
+            Children [
+                @scrolls(bsn_list! {
+                    Node { width: px(size.x), height: px(size.y), flex_shrink: 0.0 }
+                    Children [ {contents} ]
+                })
+            ]
+        ]
+    });
+}
+
+fn row(tank: &Tank) -> f32 {
+    TOP + f32::from(tank.shape.tier.max(1) - 1) * STEP.y
+}
+
+/// All that stands on the page, and how much room it takes.
+fn drawing(files: &Files, tree: &Tree) -> (Vec2, Vec<Box<dyn Scene>>) {
+    let shown = tree.layout(files.tanks.iter().map(|t| &**t));
+    let column = |n: usize| LEFT + n as f32 * STEP.x;
+    let mut out: Vec<Box<dyn Scene>> = Vec::new();
+    let tiers = files.tanks.iter().map(|t| t.shape.tier).max().unwrap_or(1);
+    let size = Vec2::new(
+        column(tree.lines.len() + APART) + 14.0,
+        TOP + f32::from(tiers) * STEP.y,
+    );
+    for tier in 1..=tiers {
+        let at = Vec2::new(0.0, TOP + f32::from(tier - 1) * STEP.y);
+        if tier % 2 == 1 {
+            let wide = Vec2::new(size.x - 10.0, STEP.y);
+            out.push(bar(at - Vec2::Y * 8.0, wide, PANEL));
+        }
+        out.push(label(roman(tier), at + Vec2::new(4.0, 24.0), LEFT, ACCENT));
+    }
+    for (n, line) in tree.lines.iter().enumerate() {
+        let at = Vec2::new(column(n), 3.0);
+        out.push(label(&line.name, at, CARD.x, INK));
+    }
+    let apart = Vec2::new(column(tree.lines.len()) + 4.0, 3.0);
+    out.push(label("Apart and special", apart, CARD.x * 2.0, INK));
+
+    // Down from the one, across right below it, and down to the other.
+    let line = |i: usize| shown.placed.iter().find(|p| p.0 == i).map_or(0, |p| p.1);
+    let foot = |i: usize| {
+        let x = column(line(i)) + CARD.x / 2.0;
+        Vec2::new(x, row(&files.tanks[i]))
+    };
+    for &(a, b) in &shown.links {
+        let (from, to) = (foot(a) + Vec2::Y * CARD.y, foot(b));
+        let turn = from.y + (STEP.y - CARD.y) / 2.0;
+        let (left, right) = (from.x.min(to.x), from.x.max(to.x));
+        out.push(bar(from, Vec2::new(2.0, turn - from.y), LINE));
+        out.push(bar(
+            Vec2::new(left, turn),
+            Vec2::new(right - left + 2.0, 2.0),
+            LINE,
+        ));
+        out.push(bar(
+            Vec2::new(to.x, turn),
+            Vec2::new(2.0, to.y - turn),
+            LINE,
+        ));
+    }
+    for &(i, n) in &shown.placed {
+        let at = Vec2::new(column(n), row(&files.tanks[i]));
+        out.push(card(i, &files.tanks[i], at, CARD));
+    }
+    for tier in 1..=tiers {
+        let here = shown
+            .apart
+            .iter()
+            .filter(|i| files.tanks[**i].shape.tier == tier);
+        let here: Vec<usize> = here.copied().collect();
+        // More than two share the room of two.
+        let wide = APART as f32 * STEP.x / here.len().max(APART) as f32;
+        for (k, i) in here.into_iter().enumerate() {
+            let tank = &files.tanks[i];
+            let at = Vec2::new(apart.x + k as f32 * wide, row(tank));
+            out.push(card(i, tank, at, Vec2::new(wide - STEP.x + CARD.x, CARD.y)));
+        }
+    }
+    (size, out)
+}
+
+fn bar(at: Vec2, size: Vec2, color: Color) -> Box<dyn Scene> {
+    Box::new(bsn! {
+        Node {
+            position_type: PositionType::Absolute,
+            left: px(at.x),
+            top: px(at.y),
+            width: px(size.x),
+            height: px(size.y),
+        }
+        BackgroundColor(color)
+        Pickable::IGNORE
+    })
+}
+
+fn label(text: &str, at: Vec2, wide: f32, color: Color) -> Box<dyn Scene> {
+    let text = text.to_string();
+    Box::new(bsn! {
+        Node {
+            position_type: PositionType::Absolute,
+            left: px(at.x),
+            top: px(at.y),
+            width: px(wide),
+        }
+        Pickable::IGNORE
+        Children [
+            @words(text, 14.0, color)
+            template(|_| Ok(bevy::text::LineHeight::Px(14.0)))
+        ]
+    })
+}
+
+fn card(i: usize, tank: &Tank, at: Vec2, size: Vec2) -> Box<dyn Scene> {
+    let id = tank.shape.id.clone();
+    let name = tank.shape.name.clone();
+    let file = format!("tanks/thumbs/{id}.webp");
+    let wide = (size.x - 6.0).min(58.0);
+    let picture = when(
+        Files::folder().join(&file).is_file(),
+        bsn_list! {
+            Picture(i)
+            Node { width: px(wide), height: px(wide * 0.62), flex_shrink: 0.0 }
+            template(move |ctx| Ok(ImageNode::new(ctx.resource::<AssetServer>().load(file.clone()))))
+            Pickable::IGNORE
+        },
+    );
+    Box::new(bsn! {
+        Card(i)
+        Button
+        Hovered(false)
+        TabIndex(0)
+        Chosen(false)
+        Weight::Usual
+        template(move |_| Ok(Act::View(id.clone())))
+        Node {
+            position_type: PositionType::Absolute,
+            left: px(at.x),
+            top: px(at.y),
+            width: px(size.x),
+            height: px(size.y),
+            padding: UiRect::all(px(3)),
+            flex_direction: FlexDirection::Column,
+            align_items: AlignItems::Center,
+            border_radius: BorderRadius::all(px(3)),
+            overflow: Overflow::clip(),
+        }
+        BackgroundColor(PANEL)
+        Children [
+            {picture}
+            --
+            @words(name, 12.0, INK)
+            template(|_| Ok(bevy::text::LineHeight::Px(12.5)))
+            template(|_| Ok(TextLayout::justify(Justify::Center)))
+        ]
+    })
+}
+
+/// Marks the chosen tank and pales those that cannot play in the next match.
+fn mark(
+    session: Res<Session>,
+    garage: Res<Garage>,
+    new: Query<(), Added<Card>>,
+    mut cards: Query<(&Card, &mut Chosen)>,
+    mut pictures: Query<(&Picture, &mut ImageNode)>,
+    mut remark: Query<(&mut Text, &mut TextColor), With<Remark>>,
+) {
+    if !garage.tree || !(session.is_changed() || garage.is_changed() || !new.is_empty()) {
+        return;
+    }
+    let (Some(files), Some(lobby)) = (&session.files, &session.lobby) else {
+        return;
+    };
+    for (Card(i), mut chosen) in &mut cards {
+        chosen.0 = garage.viewed.as_ref() == Some(&files.tanks[*i].shape.id);
+    }
+    for (Picture(i), mut image) in &mut pictures {
+        let fits = garage.misfit(&files.tanks[*i], lobby).is_none();
+        image.color = Color::WHITE.with_alpha(if fits { 1.0 } else { 0.35 });
+    }
+    let viewed = garage.viewed.as_ref().and_then(|id| files.tank(id));
+    for (mut text, mut color) in &mut remark {
+        let (now, paint) = match viewed {
+            None => (String::new(), INK),
+            Some(t) => match garage.misfit(t, lobby) {
+                Some(why) => (format!("{}: {why}", t.shape.name), BAD),
+                None if picked(&session) == Some(t.shape.id.as_str()) => {
+                    (format!("Your tank: {}", t.shape.name), ACCENT)
+                }
+                None => (t.shape.name.clone(), INK),
+            },
+        };
+        if text.0 != now {
+            text.0 = now;
+        }
+        color.set_if_neq(TextColor(paint));
+    }
+}

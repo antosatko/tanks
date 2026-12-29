@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Tanks game guide</title>
+<meta name="claude:search" content="Website and field guide of Tanks, a multiplayer tank battle game with 62 tanks in ten tiers, many of them Czechoslovak. Look up every tank with pictures, guns, shells, armour and duel times, turn a 3D armour viewer to see where a gun gets through, and read how battles, maps, controls and server rules work. Warm evening field look with camouflage colours. Also: tank wiki, tankopedia, armour inspector.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<nav aria-label="Main"><a href="#home">Tanks</a><a href="#tanks">All tanks</a><a href="#battle">Battle</a><a href="#maps">Maps</a><a href="#controls">Playing</a><a href="#server">Your server</a></nav>
+<main id="start">
+<header class="hero" id="home"><img src="img/hero.jpg" alt="Five tanks from the game in a wheat field at evening, with a village church behind them">
+<div><h1>Tanks</h1><p>Two teams, one life each, and armour that counts plate by plate. A multiplayer game with 62 tanks in ten tiers, from a Czechoslovak tankette of three and a half tonnes to a Turkish heavy of 63.</p><a href="#tanks">See all 62 tanks</a></div></header>
+
+<section class="band" id="tanks"><h2>All 62 tanks</h2>
+<p class="lead">The tier says how strong a tank is, from 1 to 10. The class says what it is good at. Open a tank for its guns, armour and duels.</p>
+<div class="tools" id="filters"></div>
+<div id="roster"><p>Loading the tanks…</p></div>
+<div id="numbers" class="scroll" hidden></div></section>
+
+<section class="band field" id="battle"><h2>How a battle works</h2>
+<p class="lead">Destroy the other team or take its base. Bots fill the places no player has, and a tank that is lost stays lost until the next match.</p>
+<div class="two" style="margin-top:32px"><div><h3>Try the armour rule</h3>
+<p>A slanted plate is a thicker plate. Past 70° a shell bounces, unless it is more than three times as wide as the plate is thick.</p>
+<label for="thick">Plate <output id="thickv"></output><input id="thick" type="range" min="5" max="200" step="5" value="60"></label>
+<label for="angle">Slope <output id="anglev"></output><input id="angle" type="range" min="0" max="85" value="55"></label>
+<label for="cal">Shell, armour-piercing <output id="calv"></output><input id="cal" type="range" min="15" max="120" value="75"></label></div>
+<div><svg class="plate" id="plate" viewBox="0 0 520 300" role="img" aria-label="A shell meeting the plate"></svg><p class="out" id="plateout" aria-live="polite"></p></div></div>
+<div class="two" style="margin-top:44px"><div><h3>Four kinds of shell</h3><table><tbody>
+<tr><th>Armour-piercing</th><td>The standard shell. Turns up to 5° into a slope and loses a little penetration with distance.</td></tr>
+<tr><th>Hard core</th><td>APCR. About 20% more penetration and speed for 20% less damage. Turns in only 2°.</td></tr>
+<tr><th>Shaped charge</th><td>HEAT. Goes through the same at any distance and bounces only past 85°, but skirts and tracks set it off early.</td></tr>
+<tr><th>High explosive</th><td>Little penetration, large blast. Hurts thin tanks even when it does not get through.</td></tr></tbody></table>
+<p class="soft">Penetration and damage vary by up to 20% from shot to shot.</p></div>
+<div><h3>What breaks inside</h3><table><tbody>
+<tr><th>Tracks</th><td>The tank stands still until they are mended, about 9 seconds.</td></tr>
+<tr><th>Engine</th><td>Damaged: half power. Broken: none, and sometimes a fire.</td></tr>
+<tr><th>Ammunition</th><td>Damaged: loading takes half as long again. Broken: the tank blows up.</td></tr>
+<tr><th>Fuel tank</th><td>Broken: a fire that takes about a fifth of the health.</td></tr>
+<tr><th>Turret ring</th><td>Damaged: the turret turns at half speed. Broken: it is stuck.</td></tr>
+<tr><th>Gun</th><td>Damaged: shots spread much wider. Broken: it cannot fire.</td></tr>
+<tr><th>Optics</th><td>Damaged or broken: you see 25% or 50% less far.</td></tr></tbody></table></div></div>
+<div class="two" style="margin-top:44px"><div><h3>Five classes</h3><table><tbody id="classes"></tbody></table></div>
+<div><h3>Seeing and staying hidden</h3><p>An enemy shows up when someone on your team is near enough and has a clear line to it, and stays marked for four seconds. Within 45 m nothing hides.</p><p>Standing still helps, and light tanks and tank destroyers hide best. Each tank's view range is on its page.</p><h3 style="margin-top:28px">Bases and water</h3><p>One tank takes a base in 100 seconds, three do it three times as fast. A hit on a tank loses what it had captured. Deep water drowns a tank after ten seconds.</p></div></div></section>
+
+<section class="band" id="maps"><h2>Four maps</h2><p class="lead">Each has several ways across, from open ground to narrow streets. Three are fair by symmetry; Sklepy is a test map where no two sides are alike. Blue and red circles are the two bases.</p><div class="three" id="maplist" style="margin-top:24px"></div></section>
+
+<section class="band field" id="controls"><h2>Playing</h2><p class="lead">On the start screen, host a game or join one by its address. Pick a tank in the lobby; the match starts by itself, or when the host says so. A host lets others in through UDP port 27020. Alone, you play with bots.</p><p>The cross is where you look. The ring and its dot show where shots will land, and their colour is your chance to get through: green good, yellow even, red poor.</p><div class="two" style="margin-top:20px"><table><tbody>
+<tr><td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td><td>Drive and turn, or use the arrow keys</td></tr>
+<tr><td><kbd>Mouse</kbd></td><td>Look and aim</td></tr>
+<tr><td><kbd>Left button</kbd></td><td>Fire the main gun</td></tr>
+<tr><td><kbd>Space</kbd></td><td>Fire machine guns and second guns</td></tr></tbody></table><table><tbody>
+<tr><td><kbd>Right button</kbd></td><td>Hold the turret where it is</td></tr>
+<tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td><td>Choose the shell</td></tr>
+<tr><td><kbd>R</kbd></td><td>Reload a partly used magazine</td></tr>
+<tr><td><kbd>Left Shift</kbd> <kbd>Wheel</kbd></td><td>Gun sight</td></tr>
+<tr><td><kbd>Tab</kbd> <kbd>Esc</kbd></td><td>Names and health of all while held; menu</td></tr></tbody></table></div></section>
+
+<section class="band" id="server"><h2>Your server, your rules</h2><p class="lead">The host, or whoever knows a server's admin password, sets the rules in the lobby. These are the settings and what they start as.</p>
+<div class="two" style="margin-top:20px"><table><tbody>
+<tr><th>Tanks per team</th><td>7, from 1 to 15</td></tr><tr><th>Tiers</th><td>Drawn for each match; tanks may be one tier away</td></tr><tr><th>Lowest and highest tier</th><td>1 and 10</td></tr><tr><th>Maps</th><td>All, in turn</td></tr><tr><th>Bots</th><td>On; easy, normal or hard</td></tr><tr><th>Friendly fire</th><td>Off</td></tr></tbody></table>
+<table><tbody><tr><th>Match length</th><td>15 minutes</td></tr><tr><th>Lobby and countdown</th><td>30 and 10 seconds</td></tr><tr><th>Capturing a base</th><td>100 seconds for one tank</td></tr><tr><th>Hidden enemies</th><td>On</td></tr><tr><th>Damage</th><td>Normal, from a tenth to ten times</td></tr><tr><th>Repair time</th><td>Normal, from a tenth to ten times</td></tr></tbody></table></div></section>
+</main>
+<main id="tank" hidden></main>
+<footer class="band field"><h3>About this guide</h3><p>Tanks is still being made, and there is no download yet. The pictures, armour and numbers come straight from the game's files as they are now and can change. Duel times are calculated, not measured in real matches.</p><p class="soft">Many tanks here are based on real vehicles and projects. Their guns, tiers and performance are made for the game, not a historical record.</p></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<script src="armour.js" defer></script><script src="site.js" defer></script>
+</body></html>

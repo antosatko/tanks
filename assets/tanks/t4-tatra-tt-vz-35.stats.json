@@ -1,0 +1,157 @@
+{
+ "id": "t4-tatra-tt-vz-35",
+ "tier": 4,
+ "class": "heavy",
+ "hp": 600,
+ "speed": 35,
+ "reverse": 12,
+ "power": 186,
+ "hull_turn": 30,
+ "turret_turn": 25,
+ "view_range": 320,
+ "concealment": {
+  "still": 0.09,
+  "moving": 0.05,
+  "fired": 0.04
+ },
+ "guns": [
+  {
+   "reload": 8.0,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.6,
+   "dispersion": 0.52,
+   "gun_turn": 20,
+   "ammo": 29,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      82,
+      75
+     ],
+     "damage": 120,
+     "module_damage": 78,
+     "velocity": 619,
+     "mass": 4.17,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      20,
+      20
+     ],
+     "damage": 157,
+     "module_damage": 102,
+     "velocity": 557,
+     "mass": 3.56,
+     "radius": 2.0
+    }
+   ]
+  },
+  {
+   "reload": 17.0,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.2,
+   "dispersion": 0.52,
+   "gun_turn": 20,
+   "ammo": 120,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      72,
+      62
+     ],
+     "damage": 76,
+     "module_damage": 50,
+     "velocity": 755,
+     "mass": 0.734,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      86,
+      74
+     ],
+     "damage": 61,
+     "module_damage": 40,
+     "velocity": 906,
+     "mass": 0.477,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      11,
+      11
+     ],
+     "damage": 99,
+     "module_damage": 65,
+     "velocity": 679,
+     "mass": 0.628,
+     "radius": 1.1
+    }
+   ]
+  },
+  {
+   "reload": 12.5,
+   "burst": 80,
+   "burst_gap": 0.09,
+   "aim_time": 1.2,
+   "dispersion": 0.6,
+   "gun_turn": 20,
+   "ammo": 3200,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      11,
+      6
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 800,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  },
+  {
+   "reload": 12.5,
+   "burst": 80,
+   "burst_gap": 0.09,
+   "aim_time": 1.2,
+   "dispersion": 0.6,
+   "gun_turn": 20,
+   "ammo": 3200,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      11,
+      6
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 800,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 130,
+  "ammo": 120,
+  "fuel": 100,
+  "turret-ring": 120,
+  "gun": 110,
+  "optics": 50,
+  "track-l": 100,
+  "track-r": 100
+ }
+}

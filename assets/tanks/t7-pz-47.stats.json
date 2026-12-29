@@ -1,0 +1,99 @@
+{
+ "id": "t7-pz-47",
+ "tier": 6,
+ "class": "light",
+ "hp": 860,
+ "speed": 56,
+ "reverse": 23,
+ "power": 277,
+ "hull_turn": 48,
+ "turret_turn": 46,
+ "view_range": 371,
+ "concealment": {
+  "still": 0.33,
+  "moving": 0.28,
+  "fired": 0.11
+ },
+ "guns": [
+  {
+   "reload": 5.6,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.0,
+   "dispersion": 0.41,
+   "gun_turn": 36,
+   "ammo": 38,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      118,
+      109
+     ],
+     "damage": 151,
+     "module_damage": 98,
+     "velocity": 802,
+     "mass": 6.12,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      142,
+      131
+     ],
+     "damage": 121,
+     "module_damage": 79,
+     "velocity": 962,
+     "mass": 3.98,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      22,
+      22
+     ],
+     "damage": 197,
+     "module_damage": 128,
+     "velocity": 721,
+     "mass": 5.23,
+     "radius": 2.2
+    }
+   ]
+  },
+  {
+   "reload": 9.5,
+   "burst": 30,
+   "burst_gap": 0.14,
+   "aim_time": 1.4,
+   "dispersion": 0.5,
+   "gun_turn": 36,
+   "ammo": 1500,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      28,
+      17
+     ],
+     "damage": 2,
+     "module_damage": 1,
+     "velocity": 880,
+     "mass": 0.075,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 160,
+  "ammo": 150,
+  "fuel": 120,
+  "turret-ring": 150,
+  "gun": 140,
+  "optics": 70,
+  "track-l": 120,
+  "track-r": 120
+ }
+}

@@ -1,0 +1,76 @@
+{
+ "id": "t9-tr-38",
+ "tier": 8,
+ "class": "medium",
+ "hp": 1500,
+ "speed": 39,
+ "reverse": 15,
+ "power": 941,
+ "hull_turn": 48,
+ "turret_turn": 41,
+ "view_range": 380,
+ "concealment": {
+  "still": 0.23,
+  "moving": 0.14,
+  "fired": 0.06
+ },
+ "guns": [
+  {
+   "reload": 8.0,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.8,
+   "dispersion": 0.38,
+   "gun_turn": 33,
+   "ammo": 36,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      168,
+      158
+     ],
+     "damage": 269,
+     "module_damage": 175,
+     "velocity": 770,
+     "mass": 12.2,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      202,
+      190
+     ],
+     "damage": 216,
+     "module_damage": 140,
+     "velocity": 924,
+     "mass": 7.95,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      28,
+      28
+     ],
+     "damage": 350,
+     "module_damage": 228,
+     "velocity": 693,
+     "mass": 10.5,
+     "radius": 2.8
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 330,
+  "ammo": 300,
+  "fuel": 250,
+  "turret-ring": 300,
+  "gun": 280,
+  "optics": 140,
+  "track-l": 250,
+  "track-r": 250
+ }
+}

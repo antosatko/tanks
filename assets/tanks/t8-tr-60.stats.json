@@ -1,0 +1,87 @@
+{
+ "id": "t8-tr-60",
+ "tier": 8,
+ "class": "heavy",
+ "hp": 1230,
+ "speed": 41,
+ "reverse": 15,
+ "power": 1065,
+ "hull_turn": 34,
+ "turret_turn": 28,
+ "view_range": 359,
+ "concealment": {
+  "still": 0.12,
+  "moving": 0.06,
+  "fired": 0.02
+ },
+ "guns": [
+  {
+   "reload": 14.3,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.9,
+   "dispersion": 0.42,
+   "gun_turn": 22,
+   "ammo": 26,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      191,
+      182
+     ],
+     "damage": 345,
+     "module_damage": 224,
+     "velocity": 741,
+     "mass": 28.3,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      38,
+      38
+     ],
+     "damage": 448,
+     "module_damage": 292,
+     "velocity": 667,
+     "mass": 24.2,
+     "radius": 3.8
+    }
+   ]
+  },
+  {
+   "reload": 9.5,
+   "burst": 30,
+   "burst_gap": 0.14,
+   "aim_time": 1.4,
+   "dispersion": 0.5,
+   "gun_turn": 22,
+   "ammo": 1500,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      28,
+      17
+     ],
+     "damage": 2,
+     "module_damage": 1,
+     "velocity": 880,
+     "mass": 0.075,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 330,
+  "ammo": 300,
+  "fuel": 250,
+  "turret-ring": 300,
+  "gun": 280,
+  "optics": 140,
+  "track-l": 250,
+  "track-r": 250
+ }
+}

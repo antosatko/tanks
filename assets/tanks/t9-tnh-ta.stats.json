@@ -1,0 +1,99 @@
+{
+ "id": "t9-tnh-ta",
+ "tier": 9,
+ "class": "medium",
+ "hp": 1660,
+ "speed": 56,
+ "reverse": 21,
+ "power": 940,
+ "hull_turn": 48,
+ "turret_turn": 41,
+ "view_range": 380,
+ "concealment": {
+  "still": 0.22,
+  "moving": 0.13,
+  "fired": 0.06
+ },
+ "guns": [
+  {
+   "reload": 28.8,
+   "burst": 4,
+   "burst_gap": 1.8,
+   "aim_time": 2.3,
+   "dispersion": 0.36,
+   "gun_turn": 33,
+   "ammo": 38,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      200,
+      189
+     ],
+     "damage": 286,
+     "module_damage": 186,
+     "velocity": 850,
+     "mass": 14.5,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      241,
+      227
+     ],
+     "damage": 229,
+     "module_damage": 149,
+     "velocity": 1020,
+     "mass": 9.43,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      30,
+      30
+     ],
+     "damage": 372,
+     "module_damage": 241,
+     "velocity": 765,
+     "mass": 12.4,
+     "radius": 3.0
+    }
+   ]
+  },
+  {
+   "reload": 9.5,
+   "burst": 30,
+   "burst_gap": 0.14,
+   "aim_time": 1.4,
+   "dispersion": 0.5,
+   "gun_turn": 33,
+   "ammo": 1500,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      28,
+      17
+     ],
+     "damage": 2,
+     "module_damage": 1,
+     "velocity": 880,
+     "mass": 0.075,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 330,
+  "ammo": 300,
+  "fuel": 250,
+  "turret-ring": 300,
+  "gun": 280,
+  "optics": 140,
+  "track-l": 250,
+  "track-r": 250
+ }
+}

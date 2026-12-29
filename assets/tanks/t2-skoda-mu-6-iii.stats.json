@@ -1,0 +1,133 @@
+{
+ "id": "t2-skoda-mu-6-iii",
+ "tier": 2,
+ "class": "light",
+ "hp": 300,
+ "speed": 50,
+ "reverse": 20,
+ "power": 44,
+ "hull_turn": 47,
+ "turret_turn": 43,
+ "view_range": 329,
+ "concealment": {
+  "still": 0.36,
+  "moving": 0.31,
+  "fired": 0.16
+ },
+ "guns": [
+  {
+   "reload": 4.6,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 1.8,
+   "dispersion": 0.54,
+   "gun_turn": 35,
+   "ammo": 34,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      41,
+      36
+     ],
+     "damage": 50,
+     "module_damage": 36,
+     "velocity": 628,
+     "mass": 1.51,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      14,
+      14
+     ],
+     "damage": 65,
+     "module_damage": 46,
+     "velocity": 565,
+     "mass": 1.29,
+     "radius": 1.4
+    }
+   ]
+  },
+  {
+   "reload": 12.5,
+   "burst": 80,
+   "burst_gap": 0.09,
+   "aim_time": 1.2,
+   "dispersion": 0.6,
+   "gun_turn": 35,
+   "ammo": 3200,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      11,
+      6
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 800,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  },
+  {
+   "reload": 12.5,
+   "burst": 80,
+   "burst_gap": 0.09,
+   "aim_time": 1.2,
+   "dispersion": 0.6,
+   "gun_turn": 35,
+   "ammo": 3200,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      11,
+      6
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 800,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  },
+  {
+   "reload": 12.5,
+   "burst": 80,
+   "burst_gap": 0.09,
+   "aim_time": 1.2,
+   "dispersion": 0.6,
+   "gun_turn": 35,
+   "ammo": 3200,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      11,
+      6
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 800,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 50,
+  "ammo": 40,
+  "fuel": 40,
+  "turret-ring": 40,
+  "gun": 40,
+  "optics": 20,
+  "track-l": 40,
+  "track-r": 40
+ }
+}

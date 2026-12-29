@@ -1,0 +1,99 @@
+{
+ "id": "t8-lt-62b-vydra",
+ "tier": 8,
+ "class": "light",
+ "hp": 1410,
+ "speed": 69,
+ "reverse": 27,
+ "power": 381,
+ "hull_turn": 57,
+ "turret_turn": 48,
+ "view_range": 392,
+ "concealment": {
+  "still": 0.28,
+  "moving": 0.24,
+  "fired": 0.08
+ },
+ "guns": [
+  {
+   "reload": 5.7,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.2,
+   "dispersion": 0.41,
+   "gun_turn": 38,
+   "ammo": 36,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      157,
+      148
+     ],
+     "damage": 249,
+     "module_damage": 162,
+     "velocity": 711,
+     "mass": 14.5,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      188,
+      177
+     ],
+     "damage": 199,
+     "module_damage": 130,
+     "velocity": 853,
+     "mass": 9.43,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      30,
+      30
+     ],
+     "damage": 324,
+     "module_damage": 211,
+     "velocity": 640,
+     "mass": 12.4,
+     "radius": 3.0
+    }
+   ]
+  },
+  {
+   "reload": 12.5,
+   "burst": 80,
+   "burst_gap": 0.09,
+   "aim_time": 1.2,
+   "dispersion": 0.6,
+   "gun_turn": 38,
+   "ammo": 3200,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      11,
+      6
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 800,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 250,
+  "ammo": 230,
+  "fuel": 190,
+  "turret-ring": 230,
+  "gun": 210,
+  "optics": 100,
+  "track-l": 190,
+  "track-r": 190
+ }
+}

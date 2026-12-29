@@ -1,0 +1,99 @@
+{
+ "id": "t9-tvp-vz-44-futura",
+ "tier": 8,
+ "class": "heavy",
+ "hp": 1240,
+ "speed": 39,
+ "reverse": 15,
+ "power": 545,
+ "hull_turn": 32,
+ "turret_turn": 28,
+ "view_range": 359,
+ "concealment": {
+  "still": 0.13,
+  "moving": 0.06,
+  "fired": 0.03
+ },
+ "guns": [
+  {
+   "reload": 11.2,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 3.1,
+   "dispersion": 0.43,
+   "gun_turn": 22,
+   "ammo": 30,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      184,
+      174
+     ],
+     "damage": 297,
+     "module_damage": 193,
+     "velocity": 789,
+     "mass": 16.8,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      220,
+      209
+     ],
+     "damage": 238,
+     "module_damage": 155,
+     "velocity": 947,
+     "mass": 10.9,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      32,
+      32
+     ],
+     "damage": 387,
+     "module_damage": 251,
+     "velocity": 710,
+     "mass": 14.4,
+     "radius": 3.1
+    }
+   ]
+  },
+  {
+   "reload": 12.5,
+   "burst": 80,
+   "burst_gap": 0.09,
+   "aim_time": 1.2,
+   "dispersion": 0.6,
+   "gun_turn": 22,
+   "ammo": 3200,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      11,
+      6
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 800,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 330,
+  "ammo": 300,
+  "fuel": 250,
+  "turret-ring": 300,
+  "gun": 280,
+  "optics": 140,
+  "track-l": 250,
+  "track-r": 250
+ }
+}

@@ -1,0 +1,76 @@
+{
+ "id": "t3-gazi",
+ "tier": 2,
+ "class": "heavy",
+ "hp": 260,
+ "speed": 30,
+ "reverse": 11,
+ "power": 95,
+ "hull_turn": 29,
+ "turret_turn": 25,
+ "view_range": 301,
+ "concealment": {
+  "still": 0.13,
+  "moving": 0.07,
+  "fired": 0.05
+ },
+ "guns": [
+  {
+   "reload": 10.1,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.4,
+   "dispersion": 0.54,
+   "gun_turn": 20,
+   "ammo": 29,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      46,
+      41
+     ],
+     "damage": 66,
+     "module_damage": 43,
+     "velocity": 708,
+     "mass": 1.81,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      55,
+      49
+     ],
+     "damage": 53,
+     "module_damage": 35,
+     "velocity": 850,
+     "mass": 1.18,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      15,
+      15
+     ],
+     "damage": 86,
+     "module_damage": 56,
+     "velocity": 638,
+     "mass": 1.55,
+     "radius": 1.5
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 60,
+  "ammo": 60,
+  "fuel": 50,
+  "turret-ring": 60,
+  "gun": 50,
+  "optics": 30,
+  "track-l": 50,
+  "track-r": 50
+ }
+}

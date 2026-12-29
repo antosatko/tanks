@@ -1,0 +1,98 @@
+{
+ "id": "t7-holub-2x75",
+ "tier": 7,
+ "class": "medium",
+ "hp": 1140,
+ "speed": 49,
+ "reverse": 19,
+ "power": 533,
+ "hull_turn": 43,
+ "turret_turn": 39,
+ "view_range": 360,
+ "concealment": {
+  "still": 0.21,
+  "moving": 0.13,
+  "fired": 0.07
+ },
+ "guns": [
+  {
+   "reload": 11.5,
+   "burst": 3,
+   "burst_gap": 0.3,
+   "aim_time": 2.2,
+   "dispersion": 0.44,
+   "gun_turn": 31,
+   "ammo": 21,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      90,
+      65
+     ],
+     "damage": 100,
+     "module_damage": 114,
+     "velocity": 673,
+     "mass": 6.12,
+     "radius": 0
+    }
+   ]
+  },
+  {
+   "reload": 11.5,
+   "burst": 3,
+   "burst_gap": 0.3,
+   "aim_time": 2.2,
+   "dispersion": 0.44,
+   "gun_turn": 31,
+   "ammo": 21,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      90,
+      65
+     ],
+     "damage": 100,
+     "module_damage": 114,
+     "velocity": 673,
+     "mass": 6.12,
+     "radius": 0
+    }
+   ]
+  },
+  {
+   "reload": 45.0,
+   "burst": 16,
+   "burst_gap": 0.2,
+   "aim_time": 2.5,
+   "dispersion": 1.3,
+   "gun_turn": 31,
+   "ammo": 64,
+   "shells": [
+    {
+     "kind": "he",
+     "pen": [
+      45,
+      45
+     ],
+     "damage": 55,
+     "module_damage": 36,
+     "velocity": 260,
+     "mass": 4.0,
+     "radius": 2.5
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 220,
+  "ammo": 200,
+  "fuel": 170,
+  "turret-ring": 200,
+  "gun": 180,
+  "optics": 90,
+  "track-l": 170,
+  "track-r": 170
+ }
+}

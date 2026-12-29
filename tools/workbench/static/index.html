@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tanks Workbench</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23f2b134'/><path d='M5 20h22l-3 6H8zM10 12h10v6H10zM20 14h9v2h-9z' fill='%231c211b'/></svg>">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header id="top">
+    <a class="brand" href="#/tanks">Workbench</a>
+    <nav>
+      <a href="#/tanks">Tanks</a>
+      <a href="#/tree">Tech tree</a>
+      <a href="#/compare">Compare</a>
+      <a href="#/battles">Battles</a>
+      <a href="#/maps">Maps</a>
+      <a href="#/tools">Tools</a>
+    </nav>
+    <button id="start" class="main" title="Opens the game in its menu, as usual">▶ Start game</button>
+    <label class="find"><input id="find" type="search" placeholder="Find a tank" autocomplete="off" aria-label="Find a tank"><kbd>/</kbd><div id="found" hidden></div></label>
+  </header>
+  <main id="page"></main>
+  <div id="jobs"></div>
+  <div id="bar" hidden></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="/static/vendor/three.min.js"></script>
+  <script src="/static/vendor/OrbitControls.js"></script>
+  <script src="/static/armour.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

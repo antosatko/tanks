@@ -1,0 +1,99 @@
+{
+ "id": "t3-m5-stuart",
+ "tier": 3,
+ "class": "light",
+ "hp": 360,
+ "speed": 64,
+ "reverse": 24,
+ "power": 180,
+ "hull_turn": 53,
+ "turret_turn": 43,
+ "view_range": 345,
+ "concealment": {
+  "still": 0.36,
+  "moving": 0.31,
+  "fired": 0.16
+ },
+ "guns": [
+  {
+   "reload": 4,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 1.6,
+   "dispersion": 0.46,
+   "gun_turn": 35,
+   "ammo": 54,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      54,
+      46
+     ],
+     "damage": 48,
+     "module_damage": 31,
+     "velocity": 792,
+     "mass": 0.734,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      65,
+      56
+     ],
+     "damage": 38,
+     "module_damage": 25,
+     "velocity": 950,
+     "mass": 0.477,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      11,
+      11
+     ],
+     "damage": 62,
+     "module_damage": 40,
+     "velocity": 712,
+     "mass": 0.628,
+     "radius": 1.1
+    }
+   ]
+  },
+  {
+   "reload": 9.5,
+   "burst": 30,
+   "burst_gap": 0.14,
+   "aim_time": 1.4,
+   "dispersion": 0.5,
+   "gun_turn": 35,
+   "ammo": 1500,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      28,
+      17
+     ],
+     "damage": 2,
+     "module_damage": 1,
+     "velocity": 880,
+     "mass": 0.075,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 70,
+  "ammo": 60,
+  "fuel": 50,
+  "turret-ring": 60,
+  "gun": 60,
+  "optics": 30,
+  "track-l": 50,
+  "track-r": 50
+ }
+}

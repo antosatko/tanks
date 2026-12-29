@@ -1,0 +1,63 @@
+{
+ "id": "t9-praga-sh-250",
+ "tier": 9,
+ "class": "spg",
+ "hp": 600,
+ "speed": 39,
+ "reverse": 12,
+ "power": 350,
+ "hull_turn": 30,
+ "turret_turn": 16,
+ "view_range": 334,
+ "concealment": {
+  "still": 0.25,
+  "moving": 0.1,
+  "fired": 0.03
+ },
+ "guns": [
+  {
+   "reload": 22.0,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 5.1,
+   "dispersion": 0.61,
+   "gun_turn": 13,
+   "ammo": 20,
+   "shells": [
+    {
+     "kind": "he",
+     "pen": [
+      75,
+      75
+     ],
+     "damage": 1500,
+     "module_damage": 634,
+     "velocity": 368,
+     "mass": 194.0,
+     "radius": 7.5
+    },
+    {
+     "kind": "heat",
+     "pen": [
+      172,
+      172
+     ],
+     "damage": 950,
+     "module_damage": 365,
+     "velocity": 331,
+     "mass": 181.0,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 300,
+  "ammo": 270,
+  "fuel": 220,
+  "gun": 250,
+  "optics": 120,
+  "track-l": 220,
+  "track-r": 220
+ }
+}

@@ -1,0 +1,20 @@
+[alias]
+# The client, linking Bevy dynamically: rebuilt in seconds after an edit.
+dev = "run"
+# Fully optimised, for playing. Slow to build.
+play = "run --release --no-default-features"
+# The dedicated server. It has no Bevy in it.
+server = "run --profile server -p tanks-server --"
+
+[build]
+# 8 of this machine's 12 threads.
+jobs = 8
+
+[target.x86_64-pc-windows-msvc]
+linker = "rust-lld.exe"
+rustflags = [
+    # Must be off while Bevy is linked dynamically on Windows.
+    "-Zshare-generics=n",
+    # Expands derives once and keeps the result between builds.
+    "-Zcache-proc-macros",
+]

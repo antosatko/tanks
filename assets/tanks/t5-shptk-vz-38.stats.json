@@ -1,0 +1,75 @@
+{
+ "id": "t5-shptk-vz-38",
+ "tier": 5,
+ "class": "td",
+ "hp": 600,
+ "speed": 41,
+ "reverse": 13,
+ "power": 159,
+ "hull_turn": 33,
+ "turret_turn": 20,
+ "view_range": 323,
+ "concealment": {
+  "still": 0.42,
+  "moving": 0.21,
+  "fired": 0.15
+ },
+ "guns": [
+  {
+   "reload": 8.0,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.1,
+   "dispersion": 0.4,
+   "gun_turn": 16,
+   "ammo": 28,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      113,
+      105
+     ],
+     "damage": 159,
+     "module_damage": 103,
+     "velocity": 710,
+     "mass": 6.12,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      135,
+      126
+     ],
+     "damage": 127,
+     "module_damage": 83,
+     "velocity": 852,
+     "mass": 3.98,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      22,
+      22
+     ],
+     "damage": 206,
+     "module_damage": 134,
+     "velocity": 639,
+     "mass": 5.23,
+     "radius": 2.2
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 140,
+  "ammo": 130,
+  "fuel": 100,
+  "gun": 120,
+  "optics": 60,
+  "track-l": 100,
+  "track-r": 100
+ }
+}

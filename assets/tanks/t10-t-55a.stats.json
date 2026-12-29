@@ -1,0 +1,99 @@
+{
+ "id": "t10-t-55a",
+ "tier": 10,
+ "class": "medium",
+ "hp": 2050,
+ "speed": 48,
+ "reverse": 18,
+ "power": 732,
+ "hull_turn": 43,
+ "turret_turn": 42,
+ "view_range": 390,
+ "concealment": {
+  "still": 0.23,
+  "moving": 0.14,
+  "fired": 0.06
+ },
+ "guns": [
+  {
+   "reload": 6.1,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.3,
+   "dispersion": 0.37,
+   "gun_turn": 34,
+   "ammo": 43,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      214,
+      202
+     ],
+     "damage": 307,
+     "module_damage": 200,
+     "velocity": 808,
+     "mass": 14.5,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      257,
+      243
+     ],
+     "damage": 246,
+     "module_damage": 160,
+     "velocity": 970,
+     "mass": 9.43,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      30,
+      30
+     ],
+     "damage": 400,
+     "module_damage": 260,
+     "velocity": 728,
+     "mass": 12.4,
+     "radius": 3.0
+    }
+   ]
+  },
+  {
+   "reload": 12.5,
+   "burst": 80,
+   "burst_gap": 0.09,
+   "aim_time": 1.2,
+   "dispersion": 0.6,
+   "gun_turn": 34,
+   "ammo": 3200,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      11,
+      6
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 800,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 400,
+  "ammo": 360,
+  "fuel": 300,
+  "turret-ring": 360,
+  "gun": 330,
+  "optics": 160,
+  "track-l": 300,
+  "track-r": 300
+ }
+}

@@ -1,0 +1,122 @@
+{
+ "id": "t8-bvp-64",
+ "tier": 8,
+ "class": "light",
+ "hp": 1330,
+ "speed": 56,
+ "reverse": 22,
+ "power": 389,
+ "hull_turn": 48,
+ "turret_turn": 48,
+ "view_range": 392,
+ "concealment": {
+  "still": 0.3,
+  "moving": 0.25,
+  "fired": 0.13
+ },
+ "guns": [
+  {
+   "reload": 11.3,
+   "burst": 3,
+   "burst_gap": 0.8,
+   "aim_time": 1.7,
+   "dispersion": 0.39,
+   "gun_turn": 38,
+   "ammo": 65,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      140,
+      121
+     ],
+     "damage": 138,
+     "module_damage": 90,
+     "velocity": 928,
+     "mass": 0.928,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      168,
+      146
+     ],
+     "damage": 110,
+     "module_damage": 72,
+     "velocity": 1113,
+     "mass": 0.603,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      12,
+      12
+     ],
+     "damage": 179,
+     "module_damage": 117,
+     "velocity": 835,
+     "mass": 0.794,
+     "radius": 1.2
+    }
+   ]
+  },
+  {
+   "reload": 12.5,
+   "burst": 80,
+   "burst_gap": 0.09,
+   "aim_time": 1.2,
+   "dispersion": 0.6,
+   "gun_turn": 38,
+   "ammo": 3200,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      11,
+      6
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 800,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  },
+  {
+   "reload": 12.5,
+   "burst": 80,
+   "burst_gap": 0.09,
+   "aim_time": 1.2,
+   "dispersion": 0.6,
+   "gun_turn": 38,
+   "ammo": 3200,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      11,
+      6
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 800,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 250,
+  "ammo": 230,
+  "fuel": 190,
+  "turret-ring": 230,
+  "gun": 210,
+  "optics": 100,
+  "track-l": 190,
+  "track-r": 190
+ }
+}

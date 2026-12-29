@@ -1,0 +1,99 @@
+{
+ "id": "t2-praga-mt-vz-30",
+ "tier": 1,
+ "class": "medium",
+ "hp": 150,
+ "speed": 43,
+ "reverse": 16,
+ "power": 76,
+ "hull_turn": 43,
+ "turret_turn": 36,
+ "view_range": 300,
+ "concealment": {
+  "still": 0.22,
+  "moving": 0.13,
+  "fired": 0.1
+ },
+ "guns": [
+  {
+   "reload": 3.3,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.1,
+   "dispersion": 0.53,
+   "gun_turn": 29,
+   "ammo": 63,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      29,
+      25
+     ],
+     "damage": 20,
+     "module_damage": 13,
+     "velocity": 737,
+     "mass": 0.734,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      34,
+      30
+     ],
+     "damage": 16,
+     "module_damage": 11,
+     "velocity": 885,
+     "mass": 0.477,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      11,
+      11
+     ],
+     "damage": 26,
+     "module_damage": 17,
+     "velocity": 664,
+     "mass": 0.628,
+     "radius": 1.1
+    }
+   ]
+  },
+  {
+   "reload": 9.5,
+   "burst": 30,
+   "burst_gap": 0.14,
+   "aim_time": 1.4,
+   "dispersion": 0.5,
+   "gun_turn": 29,
+   "ammo": 1500,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      28,
+      17
+     ],
+     "damage": 2,
+     "module_damage": 1,
+     "velocity": 880,
+     "mass": 0.075,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 20,
+  "ammo": 20,
+  "fuel": 10,
+  "turret-ring": 20,
+  "gun": 20,
+  "optics": 10,
+  "track-l": 10,
+  "track-r": 10
+ }
+}

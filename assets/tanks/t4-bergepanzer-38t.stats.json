@@ -1,0 +1,63 @@
+{
+ "id": "t4-bergepanzer-38t",
+ "tier": 4,
+ "class": "spg",
+ "hp": 410,
+ "speed": 36,
+ "reverse": 11,
+ "power": 123,
+ "hull_turn": 28,
+ "turret_turn": 14,
+ "view_range": 290,
+ "concealment": {
+  "still": 0.25,
+  "moving": 0.1,
+  "fired": 0.03
+ },
+ "guns": [
+  {
+   "reload": 18.1,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 4.6,
+   "dispersion": 0.73,
+   "gun_turn": 12,
+   "ammo": 20,
+   "shells": [
+    {
+     "kind": "he",
+     "pen": [
+      45,
+      45
+     ],
+     "damage": 306,
+     "module_damage": 199,
+     "velocity": 349,
+     "mass": 41.9,
+     "radius": 4.5
+    },
+    {
+     "kind": "heat",
+     "pen": [
+      77,
+      77
+     ],
+     "damage": 176,
+     "module_damage": 115,
+     "velocity": 315,
+     "mass": 39.2,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 100,
+  "ammo": 90,
+  "fuel": 70,
+  "gun": 80,
+  "optics": 40,
+  "track-l": 70,
+  "track-r": 70
+ }
+}

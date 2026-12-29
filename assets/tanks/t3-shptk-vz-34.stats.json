@@ -1,0 +1,75 @@
+{
+ "id": "t3-shptk-vz-34",
+ "tier": 3,
+ "class": "td",
+ "hp": 350,
+ "speed": 38,
+ "reverse": 12,
+ "power": 86,
+ "hull_turn": 33,
+ "turret_turn": 20,
+ "view_range": 304,
+ "concealment": {
+  "still": 0.4,
+  "moving": 0.2,
+  "fired": 0.17
+ },
+ "guns": [
+  {
+   "reload": 5.0,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 1.9,
+   "dispersion": 0.44,
+   "gun_turn": 16,
+   "ammo": 35,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      66,
+      58
+     ],
+     "damage": 73,
+     "module_damage": 47,
+     "velocity": 731,
+     "mass": 1.51,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      79,
+      70
+     ],
+     "damage": 58,
+     "module_damage": 38,
+     "velocity": 878,
+     "mass": 0.979,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      14,
+      14
+     ],
+     "damage": 95,
+     "module_damage": 62,
+     "velocity": 658,
+     "mass": 1.29,
+     "radius": 1.4
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 70,
+  "ammo": 70,
+  "fuel": 60,
+  "gun": 60,
+  "optics": 30,
+  "track-l": 60,
+  "track-r": 60
+ }
+}
