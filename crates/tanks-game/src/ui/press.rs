@@ -2,7 +2,15 @@
 //! `Esc` opens the battle menu or goes back, `key:Tab`, `key:PageDown` press keys, `find:<words>` types into the search and
 //! `tip:<words>` points at a term.
 
-use bevy::{prelude::*, ui_widgets::Activate};
+use bevy::{
+    input::{
+        ButtonState, InputSystems,
+        keyboard::{Key, KeyboardInput, NativeKey},
+    },
+    prelude::*,
+    ui_widgets::Activate,
+    window::PrimaryWindow,
+};
 
 use super::{
     Act, Typed,
@@ -11,7 +19,7 @@ use super::{
 use crate::{Screen, args::Args, controls::Paused};
 
 pub fn plugin(app: &mut App) {
-    app.add_systems(Update, press);
+    app.add_systems(PreUpdate, press.before(InputSystems));
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -26,7 +34,8 @@ fn press(
     children: Query<&Children>,
     mut typed: ResMut<Typed>,
     mut paused: ResMut<Paused>,
-    mut keys: ResMut<ButtonInput<KeyCode>>,
+    window: Single<Entity, With<PrimaryWindow>>,
+    mut keys: MessageWriter<KeyboardInput>,
     mut commands: Commands,
 ) {
     let Some(words) = args.press.get(done.0) else {
@@ -40,17 +49,26 @@ fn press(
             .iter_descendants(e)
             .any(|t| texts.get(t).is_ok_and(|t| t.0 == words))
     };
-    let found = if words == "Esc" && *screen.get() != Screen::Battle {
-        keys.press(KeyCode::Escape);
-        true
-    } else if let Some(key) = words.strip_prefix("key:") {
-        let key = match key {
-            "Tab" => KeyCode::Tab,
-            "Right" => KeyCode::ArrowRight,
-            "PageDown" => KeyCode::PageDown,
-            _ => KeyCode::Enter,
-        };
-        keys.press(key);
+    let key = match words.as_str() {
+        "Esc" if *screen.get() != Screen::Battle => Some(KeyCode::Escape),
+        "key:Tab" => Some(KeyCode::Tab),
+        "key:Enter" => Some(KeyCode::Enter),
+        "key:Right" => Some(KeyCode::ArrowRight),
+        "key:PageDown" => Some(KeyCode::PageDown),
+        _ => None,
+    };
+    let found = if let Some(key_code) = key {
+        // As if from the keyboard, down and up again.
+        for state in [ButtonState::Pressed, ButtonState::Released] {
+            keys.write(KeyboardInput {
+                key_code,
+                logical_key: Key::Unidentified(NativeKey::Unidentified),
+                state,
+                text: None,
+                repeat: false,
+                window: *window,
+            });
+        }
         true
     } else if words == "Esc" {
         paused.0 = *screen.get() == Screen::Battle;

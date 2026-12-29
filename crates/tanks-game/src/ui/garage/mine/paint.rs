@@ -728,6 +728,34 @@ mod tests {
     }
 
     #[test]
+    fn sliders_change_the_chosen_colour() {
+        let (mut garage, mut setups) = painted();
+        perform(Change::Ready(0, 0), &mut garage, &mut setups);
+        garage.slot = 1;
+        let mut app = App::new();
+        app.insert_resource(garage)
+            .insert_resource(setups)
+            .init_resource::<Mixed>()
+            .add_observer(slide);
+        for (knob, value) in [
+            (Knob::Strength, 0.0f32),
+            (Knob::Light, 0.4),
+            (Knob::Dirt, 7.0),
+        ] {
+            let source = app.world_mut().spawn(knob).id();
+            app.world_mut().trigger(ValueChange {
+                source,
+                value,
+                is_final: true,
+            });
+        }
+        let look = app.world().resource::<Setups>().of("a").look.unwrap();
+        let ready = GROUPS[0].1[0].colors;
+        assert_eq!(look.colors, [ready[0], [102; 3], ready[2]]);
+        assert_eq!(look.dirt, 1.0);
+    }
+
+    #[test]
     fn a_pattern_brings_a_second_colour() {
         let (mut garage, mut setups) = painted();
         for change in [Change::Begin, Change::Pattern(Pattern::Winter)] {

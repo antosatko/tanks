@@ -213,7 +213,7 @@ pub fn figures(before: &Tank, after: &Tank) -> Vec<Figure> {
         if v < 20.0 {
             format!("{v:.2}")
         } else {
-            format!("{v:.0}")
+            format!("{v:.1}")
         }
     };
     Effect::ALL

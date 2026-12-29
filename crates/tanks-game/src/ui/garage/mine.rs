@@ -8,7 +8,7 @@ pub mod paint;
 use bevy::{
     input_focus::{
         FocusCause, InputFocus,
-        tab_navigation::{NavAction, TabGroup, TabIndex, TabNavigation},
+        tab_navigation::{NavAction, TabGroup, TabIndex, TabNavigation, TabNavigationError},
     },
     prelude::*,
     ui::UiGlobalTransform,
@@ -387,7 +387,7 @@ fn foot(favourite: bool, lobby: bool) -> Vec<Box<dyn Scene>> {
             {status}
             --
             @row(bsn_list! {
-                @button("Last tank", Act::Step(-1), false)
+                @button("Previous tank", Act::Step(-1), false)
                 --
                 @button(star, Act::Favourite, favourite)
                 --
@@ -436,7 +436,12 @@ fn focus(
         } else {
             NavAction::Next
         };
-        if let Ok(next) = nav.navigate(&focus, way) {
+        // From outside, such as from the window itself, the way leads in here.
+        let next = match nav.navigate(&focus, way) {
+            Err(TabNavigationError::NoTabGroupForCurrentFocus { new_focus, .. }) => Some(new_focus),
+            next => next.ok(),
+        };
+        if let Some(next) = next {
             focus.set(next, FocusCause::Navigated);
             visible.0 = true;
         }
