@@ -7,16 +7,24 @@ use bevy::{
     image::{ImageAddressMode, ImageFilterMode, ImageSampler, ImageSamplerDescriptor},
     prelude::*,
     render::render_resource::{TextureDimension, TextureFormat},
+    tasks::{AsyncComputeTaskPool, Task, block_on, poll_once},
 };
+
+use crate::paint::TankMaterial;
 
 pub fn plugin(app: &mut App) {
     app.add_systems(Update, add);
 }
 
+/// A tank's texture being filled in the background: they are large.
+type Work = (AssetId<Image>, Task<Image>);
+
 fn add(
     mut events: MessageReader<AssetEvent<Image>>,
     mut images: ResMut<Assets<Image>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
+    mut skins: ResMut<Assets<TankMaterial>>,
+    mut work: Local<Vec<Work>>,
     mut waiting: Local<VecDeque<AssetId<Image>>>,
     mut filled: Local<HashSet<AssetId<Image>>>,
     server: Res<AssetServer>,
@@ -30,16 +38,39 @@ fn add(
     while done < 2
         && let Some(id) = waiting.pop_front()
     {
+        let path = server.get_path(id);
+        let below = |folder: &str| (path.as_ref()).is_some_and(|p| p.path().starts_with(folder));
+        if below("tanks") {
+            if let Some(image) = images.get(id).filter(|i| wanted(i, true)) {
+                let mut image = image.clone();
+                let task = AsyncComputeTaskPool::get().spawn(async move {
+                    fill(&mut image, false);
+                    image
+                });
+                work.push((id, task));
+            }
+            continue;
+        }
         // Pictures of the interface are drawn as they are.
-        let model = (server.get_path(id)).is_some_and(|p| p.path().starts_with("props"));
+        let model = below("props");
         if images.get(id).is_some_and(|i| wanted(i, model))
             && let Some(mut image) = images.get_mut(id)
         {
-            fill(&mut image);
+            fill(&mut image, true);
             filled.insert(id);
             done += 1;
         }
     }
+    work.retain_mut(|(id, task)| {
+        let Some(image) = block_on(poll_once(task)) else {
+            return true;
+        };
+        if let Some(mut old) = images.get_mut(*id) {
+            *old = image;
+            filled.insert(*id);
+        }
+        false
+    });
     // A material already on the graphics card still shows the picture as it was.
     if waiting.is_empty() && !filled.is_empty() {
         let shown: Vec<_> = (materials.iter())
@@ -50,6 +81,15 @@ fn add(
             if let Some(mut material) = materials.get_mut(id) {
                 // Writing to it has it sent anew.
                 let _ = &mut *material;
+            }
+        }
+        let shown: Vec<_> = (skins.iter())
+            .filter(|(_, m)| textures(&m.base).any(|t| filled.contains(&t.id())))
+            .map(|(id, _)| id)
+            .collect();
+        for id in shown {
+            if let Some(mut skin) = skins.get_mut(id) {
+                let _ = &mut *skin;
             }
         }
         filled.clear();
@@ -102,13 +142,14 @@ fn thicken(level: &mut [u8], share: f32) {
     }
 }
 
-fn fill(image: &mut Image) {
+/// Gives a picture its smaller levels; it may have holes if `leaves`.
+fn fill(image: &mut Image, leaves: bool) {
     let Some(level) = image.data.take() else {
         return;
     };
     let size = image.texture_descriptor.size;
     let srgb = image.texture_descriptor.format.is_srgb();
-    let leaves = !solid(&level);
+    let leaves = leaves && !solid(&level);
     let (all, levels) = shrink(
         level,
         size.width as usize,

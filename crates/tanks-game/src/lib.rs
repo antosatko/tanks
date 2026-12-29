@@ -10,6 +10,7 @@ mod mine;
 mod mips;
 mod mood;
 mod pace;
+mod paint;
 pub(crate) mod preferences;
 mod session;
 mod sounds;
@@ -129,6 +130,7 @@ pub fn run() {
             pace::plugin,
             land::plugin,
             world::plugin,
+            paint::plugin,
             tanks::plugin,
             camera::plugin,
             aim::plugin,

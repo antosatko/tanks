@@ -9,7 +9,7 @@ use bevy::{
 };
 
 use super::Garage;
-use crate::{Screen, session::Session, ui::saved::Saved};
+use crate::{Screen, paint::Coat, session::Session, ui::saved::Saved};
 
 const BACKDROP: Color = Color::srgb(0.13, 0.137, 0.125);
 const FOV: f32 = 0.6;
@@ -148,6 +148,7 @@ fn show(
         .spawn((
             Prop,
             Exhibit,
+            Coat::default(),
             WorldAssetRoot(server.load(GltfAssetLabel::Scene(0).from_asset(path))),
             Visibility::Hidden,
         ))

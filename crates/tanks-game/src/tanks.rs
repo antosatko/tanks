@@ -6,6 +6,7 @@ use std::collections::VecDeque;
 use bevy::{
     gltf::GltfAssetLabel,
     math::Affine3A,
+    mesh::MeshTag,
     prelude::*,
     world_serialization::{WorldAssetRoot, WorldInstanceReady},
 };
@@ -23,6 +24,7 @@ use crate::{
     Screen, Step,
     controls::Wishes,
     mine::Mine,
+    paint::{Burnt, Coat},
     session::{Arrived, Battlefield, Session},
 };
 
@@ -109,15 +111,11 @@ const STEERS: f32 = 1.5;
 struct Belt {
     seat: usize,
     side: f32,
-    material: Handle<StandardMaterial>,
 }
 
 /// How far each track has run, in metres: left, right.
 #[derive(Component, Default)]
 struct Run([f32; 2]);
-
-#[derive(Component)]
-struct Burnt;
 
 fn spawn(
     field: Res<Battlefield>,
@@ -152,6 +150,7 @@ fn spawn(
             .spawn((
                 Model(i),
                 Run::default(),
+                Coat::default(),
                 WorldAssetRoot(server.load(GltfAssetLabel::Scene(0).from_asset(path))),
                 Transform::default(),
                 Visibility::Hidden,
@@ -168,8 +167,7 @@ fn fit(
     models: Query<&Model>,
     children: Query<&Children>,
     names: Query<(&Name, &Transform)>,
-    mut painted: Query<&mut MeshMaterial3d<StandardMaterial>>,
-    mut materials: ResMut<Assets<StandardMaterial>>,
+    meshes: Query<(), With<Mesh3d>>,
     mut commands: Commands,
 ) {
     let Ok(Model(seat)) = models.get(ready.entity) else {
@@ -197,17 +195,12 @@ fn fit(
             }
             ["track", s] => {
                 for mesh in children.iter_descendants(part).chain([part]) {
-                    if let Ok(mut worn) = painted.get_mut(mesh)
-                        && let Some(own) = materials.get(&worn.0).cloned()
-                    {
-                        // Its own copy, as every belt runs at its own speed.
-                        let material = materials.add(own);
-                        worn.0 = material.clone();
-                        commands.entity(mesh).insert(Belt {
+                    if meshes.contains(mesh) {
+                        let belt = Belt {
                             seat: *seat,
                             side: side(s),
-                            material,
-                        });
+                        };
+                        commands.entity(mesh).insert((belt, MeshTag::default()));
                     }
                 }
                 None
@@ -352,10 +345,7 @@ fn place(
         Has<Burnt>,
     )>,
     mut parts: Query<(&Part, &mut Transform), Without<Model>>,
-    belts: Query<&Belt>,
-    children: Query<&Children>,
-    mut painted: Query<&mut MeshMaterial3d<StandardMaterial>>,
-    mut materials: ResMut<Assets<StandardMaterial>>,
+    mut belts: Query<(&Belt, &mut MeshTag)>,
     mut commands: Commands,
 ) {
     let mut runs = vec![[0.0; 2]; tanks.list.len()];
@@ -378,7 +368,6 @@ fn place(
         runs[*seat] = run.0;
         if t.hp == 0 && t.known && !burnt {
             commands.entity(entity).insert(Burnt);
-            char(entity, &children, &mut painted, &mut materials);
         }
     }
     for (part, mut at) in &mut parts {
@@ -414,35 +403,13 @@ fn place(
         };
         at.rotation = part.rest.rotation * rotation;
     }
-    for belt in &belts {
+    for (belt, mut tag) in &mut belts {
         if !tanks.list[belt.seat].known || tanks.list[belt.seat].pose.body.speed == 0.0 {
             continue;
         }
-        if let Some(mut material) = materials.get_mut(&belt.material) {
-            let run = runs[belt.seat][usize::from(belt.side > 0.0)];
-            material.uv_transform.translation.x = run.rem_euclid(1.0);
-        }
-    }
-}
-
-/// Paints a wreck black.
-fn char(
-    model: Entity,
-    children: &Query<&Children>,
-    painted: &mut Query<&mut MeshMaterial3d<StandardMaterial>>,
-    materials: &mut Assets<StandardMaterial>,
-) {
-    for part in children.iter_descendants(model) {
-        let Ok(mut worn) = painted.get_mut(part) else {
-            continue;
-        };
-        let Some(mut black) = materials.get(&worn.0).cloned() else {
-            continue;
-        };
-        black.base_color = Color::srgb(0.1, 0.09, 0.085);
-        black.perceptual_roughness = 1.0;
-        black.metallic = 0.0;
-        worn.0 = materials.add(black);
+        // `paint.wesl` moves the belt's texture by its tag, in metres.
+        let run = runs[belt.seat][usize::from(belt.side > 0.0)];
+        tag.value = run.rem_euclid(1.0).to_bits();
     }
 }
 
