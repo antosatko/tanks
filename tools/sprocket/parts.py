@@ -12,6 +12,7 @@ from shapes import box, drum, flat, join, lathe, move, panel, pipe, rod, turned
 
 PAINT = None
 STEEL, DARK, RUST = (0.33, 0.32, 0.30), (0.12, 0.12, 0.12), (0.34, 0.22, 0.15)
+LINK = (0.21, 0.165, 0.135)  # Spare links, rusty and dirty.
 WOOD, CANVAS, CREAM = (0.48, 0.33, 0.19), (0.42, 0.39, 0.27), (0.62, 0.55, 0.40)
 LAMP, RED, HOLE = (0.75, 0.75, 0.68), (0.45, 0.05, 0.03), (0.03, 0.03, 0.03)
 GLASS = (0.10, 0.14, 0.16)

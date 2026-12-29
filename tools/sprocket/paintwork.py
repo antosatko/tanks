@@ -1,39 +1,17 @@
-"""Colours: the tank's paint with its camouflage, dust and wear, all kept in the
-vertices, and the one small texture, for the tracks."""
+"""A tank's paint: its colours and pattern at any point, and the maps of its tracks."""
 
-import io
 import zlib
 
 import numpy as np
 from numba import njit
-from PIL import Image
+from scipy.ndimage import gaussian_filter
 
-SAND, GREEN, BROWN = (0.66, 0.53, 0.37), (0.31, 0.32, 0.19), (0.31, 0.215, 0.15)
-COARSE = 1.6  # The longest edge in metres of a plate in one colour.
-DUST = np.array((0.42, 0.35, 0.26))
-# By the end of the address of the paint's colour map: the colours, how wide the
-# patches are in metres, and how far they are pulled out along a slant, or None
-# for bands across the tank.
-# The patterns are our own, in the colours the tanks have in the game.
-CAMOUFLAGE = {
-    "czech_interwar_3_color.png": ((SAND, GREEN, BROWN), 1.15, 1.0),
-    "12d10d36-6160-4a40-a117-1822762ae1db": ((SAND, GREEN, BROWN), 0.62, 1.6),
-    "12d10d36-6160-4a40-a117-1822762ae5db": ((SAND, BROWN, GREEN), 1.4, None),
-    "german.jpg": (((0.55, 0.48, 0.32), (0.32, 0.34, 0.22), (0.36, 0.25, 0.17)), 0.60, 2.2),
-    "412fecf9-0c82-48b0-aa03-5d2dd983e0df": (((0.68, 0.68, 0.63), (0.30, 0.34, 0.26), (0.36, 0.30, 0.24)), 0.65, 1.6),
-    "mlok2.jpg": (((0.25, 0.27, 0.17), (0.50, 0.48, 0.33), (0.14, 0.14, 0.10)), 0.70, 2.0),
-    "a5fd8413-00e1-4c74-bbed-3db3ff9802ad": (((0.29, 0.29, 0.19), (0.11, 0.11, 0.09), (0.55, 0.50, 0.34)), 0.60, 2.2),
-    "e6fdb71f-ba79-4e1b-89d0-96a7ed3a0bd0": (((0.36, 0.38, 0.27), (0.18, 0.19, 0.14), (0.48, 0.49, 0.37)), 0.75, 2.0),
-    "e82bb927-26a8-4ee5-88bf-8124c44e43ed": (((0.32, 0.34, 0.24), (0.16, 0.17, 0.12), (0.44, 0.42, 0.31)), 0.65, 2.0),
-    "5c3f3725-ac59-4d0c-8836-6552e227a5ed": (((0.60, 0.50, 0.35), (0.25, 0.19, 0.13), (0.42, 0.33, 0.22)), 0.95, 2.4),
-    "22330b9b-5dce-4a29-9064-f6fd3179836d": (((0.20, 0.23, 0.19), (0.12, 0.14, 0.12), (0.30, 0.32, 0.27)), 0.55, 1.4),
-    "01354676-5b79-4964-bb37-61bc479487ca": (((0.42, 0.33, 0.20), (0.17, 0.15, 0.10), (0.29, 0.25, 0.15)), 0.60, 1.6),
-    "24a90130-a786-4f06-af68-a06aead47263": (((0.36, 0.27, 0.20), (0.18, 0.26, 0.25), (0.62, 0.47, 0.32)), 0.90, 1.6),
-}
-# Patterns that take on the tint a tank is given.
-TINTED = {"412fecf9-0c82-48b0-aa03-5d2dd983e0df"}
-# Tanks the game shows in bare metal wear this.
-UNPAINTED = (0.25, 0.28, 0.17)
+from looks import LOOKS
+
+
+def linear(colour):
+    colour = np.asarray(colour, float)
+    return np.where(colour <= 0.04045, colour / 12.92, ((np.maximum(colour, 0.04045) + 0.055) / 1.055) ** 2.4)
 
 
 @njit(cache=True)
@@ -64,153 +42,127 @@ def noise(points, seed):
     return _noise(points.reshape(-1, 3), seed).reshape(points.shape[:-1])
 
 
+@njit(cache=True)
+def _cells(points, seed):
+    """For each point the two nearest seeds of a jittered grid: the first one's
+    number, 0 to 1, and how much further the second is."""
+    pick, edge = np.empty(len(points)), np.empty(len(points))
+    for i in range(len(points)):
+        x, y, z = np.floor(points[i, 0]), np.floor(points[i, 1]), np.floor(points[i, 2])
+        one, two, best = 1e9, 1e9, 0
+        for a in range(-1, 2):
+            for b in range(-1, 2):
+                for c in range(-1, 2):
+                    h = (int(x + a) * 73856093 ^ int(y + b) * 19349663 ^ int(z + c) * 83492791 ^ seed * 2654435) & 0x7FFFFFFF
+                    h = (h ^ h >> 13) * 1274126177 & 0x7FFFFFFF
+                    p, q, r = (h & 1023) / 1023, (h >> 10 & 1023) / 1023, (h >> 20 & 1023) / 1023
+                    d = np.sqrt((x + a + p - points[i, 0]) ** 2 + (y + b + q - points[i, 1]) ** 2 + (z + c + r - points[i, 2]) ** 2)
+                    if d < one:
+                        one, two, best = d, one, h
+                    elif d < two:
+                        two = d
+        pick[i], edge[i] = (best * 7919 & 0xFFFF) / 65535, two - one
+    return pick, edge
+
+
+def cells(points, seed):
+    return _cells(np.ascontiguousarray(points, float), seed)
+
+
+def step(low, high, value):
+    t = np.clip((value - low) / (high - low), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
 class Paint:
-    def __init__(self, blueprint, name):
+    """What `looks.py` says of a tank, worked out for points in the vehicle's frame."""
+
+    def __init__(self, name):
         self.seed = zlib.crc32(name.encode()) % 100000
-        self.grime = max(0.0, blueprint["grime"])
-        self.wear = 1 - np.clip(blueprint["condition"], 0, 1)
-        key = blueprint["colourMapUrl"].replace("\\", "/").split("/")[-1]
-        self.camouflage = CAMOUFLAGE.get(key)
-        rgb = np.array([blueprint[c] for c in "rgb"]) ** 0.6
-        grey = rgb @ (0.3, 0.6, 0.1)
-        self.colours = (grey + (rgb - grey) * blueprint["saturation"])[None] if key else np.array([UNPAINTED])
-        if key and not self.camouflage and grey > 0.5:
-            self.colours *= 0.5 / grey  # Light paints would glare in the sun.
-        if self.camouflage:
-            self.colours = np.array(self.camouflage[0])
-            if key in TINTED:
-                self.colours = self.colours * rgb
-        self.wheels = self.colours[1 if self.camouflage else 0]
+        self.look = look = LOOKS[name]
+        self.colours = np.array(look.colours, float)
+        self.wheels = self.colours[look.wheels]
 
-    def fields(self, points):
-        """Two values per point: above 0 the first is the second colour, and failing
-        that the second is the third."""
-        _, wide, pull = self.camouflage
-        if pull is None:
-            bend = 0.12 * noise(points * 1.5, self.seed)
-            along = (points[..., 2] + 0.5 * points[..., 1]) / wide + bend
-            return np.stack([np.sin(along * 2 * np.pi) + 0.15, np.full(along.shape, -1.0)], axis=-1)
+    def at(self, points):
+        """The colour in sRGB of each point."""
+        look, points = self.look, np.asarray(points, float).reshape(-1, 3)
+        out = np.repeat(self.colours[:1], len(points), axis=0)
+        # A brush leaves a hard edge, a spray gun one some centimetres wide.
+        soft = look.soft / look.size
         slant = np.array([[1, 0, 0], [0, np.cos(0.9), -np.sin(0.9)], [0, np.sin(0.9), np.cos(0.9)]])
-        p = points @ slant.T / wide * [1, 1 / pull, 1]
-        one = noise(p, self.seed) + 0.35 * noise(p * 2.3, self.seed + 1)
-        two = noise(p, self.seed + 2) + 0.35 * noise(p * 2.3, self.seed + 3)
-        return np.stack([one - 0.13, two - 0.03], axis=-1)
+        p = points @ slant.T / look.size
 
-    def mixed(self, tris):
-        """Which triangles the edge of a patch runs through, by a grid of samples."""
-        if not self.camouflage:
-            return np.zeros(len(tris), bool)
-        grid = np.array([(i, j, 6 - i - j) for i in range(7) for j in range(7 - i)]) / 6
-        value = self.fields(np.einsum("gc,tck->tgk", grid, tris))
-        kind = np.where(value[..., 0] > 0, 1, np.where(value[..., 1] > 0, 2, 0))
-        return (kind != kind[:, :1]).any(axis=1)
+        def lay(k, field):
+            nonlocal out
+            share = step(-soft, soft, field)[:, None]
+            out = out * (1 - share) + self.colours[k] * share
 
-    def coat(self, tris):
-        """The colour of each triangle, which `split` has cut along the patches."""
-        if not self.camouflage:
-            return np.repeat(self.colours, len(tris), axis=0)
-        value = self.fields(tris).mean(axis=1)
-        return self.colours[np.where(value[:, 0] > 0, 1, np.where(value[:, 1] > 0, 2, 0))]
-
-    def weather(self, points, normals, colours, ground):
-        """Dust from the ground up, darker undersides and a little unevenness."""
-        high = points[..., 1] - ground
-        patch = noise(points * 2.5, self.seed + 7)
-        dust = np.clip(1.15 - high * 0.85 + patch * 0.35, 0, 1) * (0.25 + 0.45 * self.grime)
-        dust += np.clip(normals[..., 1], 0, 1) * np.clip(patch, 0, 1) * 0.22 * (0.4 + self.grime)
-        colours = colours + (DUST - colours) * np.clip(dust, 0, 0.7)[..., None]
-        shade = 1 + 0.05 * patch - 0.22 * np.clip(-normals[..., 1], 0, 1)
-        return np.clip(colours * shade[..., None], 0, 1)
+        if look.pattern == "patches":
+            for k in range(len(self.colours) - 1, 0, -1):
+                q = p * [1, 1 / look.pull, 1]
+                lay(k, noise(q, self.seed + 2 * k) + 0.35 * noise(q * 2.3, self.seed + 2 * k + 1) - look.rare)
+        elif look.pattern == "splinter":
+            pick, edge = cells(p * [1, 1 / look.pull, 1] * 0.8, self.seed)
+            which = np.minimum((pick * len(self.colours)).astype(int), len(self.colours) - 1)
+            out = self.colours[which]
+        elif look.pattern == "stripes":
+            bend = 0.35 * noise(points * 0.9, self.seed) + 0.12 * noise(points * 3.1, self.seed + 1)
+            along = (points[:, 2] + 0.45 * points[:, 1]) / look.size + bend
+            for k in range(1, len(self.colours)):
+                lay(k, (np.sin((along + (k - 1) / 2) * 2 * np.pi) - 0.35 - look.rare) * 0.4)
+        elif look.pattern == "spots":
+            for k in range(1, len(self.colours)):
+                pick, _ = cells(p * 1.6 + 7.7 * k, self.seed + k)
+                lay(k, noise(p * 2.6, self.seed + k) - 0.25 - look.rare)
+        elif look.pattern == "winter":
+            lay(1, 0.55 + 0.5 * noise(points * 1.7, self.seed) + 0.45 * noise(points * 7, self.seed + 1) + 0.25 * noise(points * [30, 5, 30], self.seed + 2) - look.rare)
+        return out
 
 
-def refine(tris, normals, longest, paint):
-    """Halves edges longer than `longest` where the camouflage changes, and all that
-    are too long for dust to show on."""
-    done = []
-    for _ in range(8):
-        length = np.linalg.norm(tris - np.roll(tris, -1, axis=1), axis=2)  # Edge i goes to corner i + 1.
-        cut = length > np.where(paint.mixed(tris), longest, max(longest, COARSE))[:, None]
-        some = cut.any(axis=1)
-        done.append((tris[~some], normals[~some]))
-        tris, normals, cut = tris[some], normals[some], cut[some]
-        if not len(tris):
-            break
-        count, parts = cut.sum(axis=1), []
-        # Turn each triangle so that its cut edges come first.
-        start = np.where(count == 1, cut.argmax(axis=1), np.where(count == 2, ((~cut).argmax(axis=1) + 1) % 3, 0))
-        order = (start[:, None] + np.arange(3)) % 3
-        row = np.arange(len(tris))[:, None]
-        both = np.concatenate([tris, normals], axis=2)[row, order]
-        a, b, c = both[:, 0], both[:, 1], both[:, 2]
-        ab, bc, ca = (a + b) / 2, (b + c) / 2, (c + a) / 2
-        for want, pieces in ((1, ((a, ab, c), (ab, b, c))), (2, ((a, ab, c), (ab, b, bc), (ab, bc, c))), (3, ((a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca)))):
-            pick = count == want
-            parts += [np.stack([q[pick] for q in piece], axis=1) for piece in pieces]
-        both = np.concatenate(parts)
-        tris, normals = both[..., :3], both[..., 3:]
-    done.append((tris, normals))
-    return np.concatenate([d[0] for d in done]), np.concatenate([d[1] for d in done])
+# --- tracks -------------------------------------------------------------------
+
+TRACK = 512
 
 
-def _crossing(paint, field, a, b, over):
-    """Where on each line from `a` to `b` a patch ends, by halving."""
-    low, high = np.zeros((len(a), 1)), np.ones((len(a), 1))
-    for _ in range(7):
-        middle = (low + high) / 2
-        same = ((paint.fields((a + (b - a) * middle)[:, :3])[..., field] > 0) == over)[:, None]
-        low, high = np.where(same, middle, low), np.where(same, high, middle)
-    return a + (b - a) * np.clip((low + high) / 2, 0.02, 0.98)
-
-
-def split(tris, normals, paint):
-    """Cuts the triangles along the edges of the camouflage's patches."""
-    if not paint.camouflage:
-        return tris, normals
-    for field in range(2):
-        value = paint.fields(tris)
-        value = np.where(np.abs(value) < 0.02, 0.02, value)
-        over = value[..., field] > 0
-        # The second field matters only where the first leaves the paint bare.
-        mixed = over.any(axis=1) & ~over.all(axis=1) & ((field == 0) | (value[..., 0].mean(axis=1) < 0))
-        both, v = np.concatenate([tris, normals], axis=2)[mixed], value[mixed][..., field]
-        lone = np.where((over[mixed].sum(axis=1) == 1)[:, None], over[mixed], ~over[mixed]).argmax(axis=1)
-        order = (lone[:, None] + np.arange(3)) % 3
-        row = np.arange(len(both))[:, None]
-        both, v = both[row, order], v[row, order]
-        a, b, c = both[:, 0], both[:, 1], both[:, 2]
-        ab, ac = (_crossing(paint, field, a, to, v[:, 0] > 0) for to in (b, c))
-        new = np.concatenate([np.stack(t, axis=1) for t in ((a, ab, ac), (ab, b, c), (ab, c, ac))])
-        area = np.linalg.norm(np.cross(new[:, 1, :3] - new[:, 0, :3], new[:, 2, :3] - new[:, 0, :3]), axis=1)
-        new = new[area > 1e-7]
-        tris, normals = np.concatenate([tris[~mixed], new[..., :3]]), np.concatenate([normals[~mixed], new[..., 3:]])
-    size = np.maximum(np.linalg.norm(normals, axis=2, keepdims=True), 1e-9)
-    return tris, normals / size
-
-
-def track_texture(links):
-    """One metre of track by 1 in V: the outer face of the links, the inner face
-    with its guide teeth, their edge, and a plain strip for all other metal."""
-    wide, high = 256, 256
-    u = (np.arange(wide) + 0.5) / wide * links % 1
-    v = (np.arange(high) + 0.5) / high
+def track_maps(links, seed, mud):
+    """One metre of track by 1 in V as (colour in linear light, height in metres,
+    roughness, metal, wear, dirt): the outer face of the links, the inner face with
+    its guide teeth, and their edge."""
+    n = TRACK
+    u = (np.arange(n) + 0.5) / n * links % 1
+    v = (np.arange(n) + 0.5) / n
     U, V = np.meshgrid(u, v)
-    rough = np.random.default_rng(5).normal(0, 0.03, (high, wide))
-    grey = np.full((high, wide), 0.62)
-    outer, inner, edge = V < 0.44, (V >= 0.44) & (V < 0.885), (V >= 0.885) & (V < 0.945)
-    gap = (U < 0.07) | (U > 0.93)
+    turn = np.meshgrid((np.arange(n) + 0.5) / n * 2 * np.pi, v)[0]
+    # Points on a cylinder, so that the noise closes after a metre.
+    ring = np.stack([np.cos(turn) / 2 / np.pi, np.sin(turn) / 2 / np.pi, V], axis=-1)
+    rough, fine = noise(ring * 24, seed), noise(ring * 90, seed + 1)
+    outer, inner = V < 0.44, (V >= 0.44) & (V < 0.885)
     across = np.where(outer, V / 0.44, (V - 0.44) / 0.445)
-    grey[outer & (np.abs(U - 0.5) < 0.13)] = 0.95  # The grouser, worn bright.
-    grey[outer & (np.abs(U - 0.5) >= 0.13) & (np.abs(U - 0.5) < 0.19)] = 0.38
-    grey[outer & (np.abs(U - 0.5) > 0.27) & (np.abs(np.abs(across - 0.5) - 0.22) < 0.07)] = 0.33
-    path = inner & (np.abs(np.abs(across - 0.5) - 0.27) < 0.14)
-    grey[path] = 0.85  # Where the wheels run.
-    grey[inner & (np.abs(across - 0.5) < 0.06) & (np.abs(U - 0.5) < 0.28)] = 1.0
-    grey[inner & (np.abs(across - 0.5) >= 0.06) & (np.abs(across - 0.5) < 0.09)] = 0.35
-    grey[gap & (outer | inner)] = 0.12
-    grey[edge & gap] = 0.2
-    plain = V >= 0.945
-    grey = np.where(plain, 1.0, np.clip(grey + rough, 0, 1))
-    rgb = grey[..., None] * np.where(plain[..., None], 1.0, np.array([1.0, 0.90, 0.80]))
-    file = io.BytesIO()
-    Image.fromarray((rgb * 255).round().astype(np.uint8)).save(file, "PNG", optimize=True)
-    return file.getvalue()
+    mid, off = np.abs(U - 0.5), np.abs(across - 0.5)
+    bump = lambda d, half, slope: np.clip((half - d) / slope, 0, 1)  # noqa: E731
+    high = np.full((n, n), 0.010)
+    # Outside: a broad grouser, a pad on either side of it and rims.
+    high += outer * 0.016 * bump(mid, 0.13, 0.05) * bump(off, 0.47, 0.03)
+    high += outer * 0.007 * bump(np.abs(mid - 0.30), 0.06, 0.04) * bump(np.abs(off - 0.24), 0.12, 0.04)
+    # Inside: two smooth paths for the wheels, a tooth between them.
+    path = inner * bump(np.abs(off - 0.27), 0.15, 0.03)
+    high += 0.006 * path + inner * 0.022 * bump(off, 0.075, 0.03) * bump(mid, 0.28, 0.14)
+    # The joint between two links with the ends of its pin.
+    gap = bump(0.5 - mid, 0.085, 0.03)
+    pins = bump(np.hypot((0.5 - mid) * 1.0, np.abs((off * 8) % 1 - 0.5) * 0.5), 0.10, 0.05) * (off < 0.48)
+    high = high * (1 - gap) + gap * (0.001 + 0.007 * pins)
+    high += 0.0011 * rough + 0.0004 * fine
+    top = np.clip((high - 0.018) / 0.008, 0, 1)
+    worn = np.clip(np.maximum(top * outer, 0.85 * path) * (0.75 + 0.6 * rough), 0, 1)
+    steel, rust = np.array([0.26, 0.255, 0.25]), np.array([0.075, 0.048, 0.032])
+    base = np.array([0.055, 0.050, 0.046])
+    colour = base + (rust - base) * np.clip(0.45 + 0.9 * rough, 0, 1)[..., None]
+    colour += (steel - colour) * (worn * 0.8)[..., None]
+    low = gaussian_filter(high, 9, mode="wrap") - high
+    dirt = np.clip(0.42 + low * 45 + 0.35 * rough + 0.2 * fine - 0.55 * worn, 0, 1)
+    cover = np.clip((dirt - 0.85 + 0.85 * mud) / 0.45, 0, 1) * 0.85
+    colour += (np.array([0.135, 0.100, 0.066]) - colour) * cover[..., None]
+    shade = np.clip(1 - np.clip(low * 60, 0, 0.75), 0.25, 1)
+    roughness = 0.80 - 0.42 * worn + (0.95 - 0.80 + 0.42 * worn) * cover
+    metal = (0.35 + 0.55 * worn) * (1 - cover)
+    return colour * (0.55 + 0.45 * shade)[..., None], high, roughness, metal, shade, worn, dirt

@@ -4,6 +4,10 @@ names, so this table gives each its tier, by docs/tank-guidelines.md, and its na
 (faction, file): (tier, name)
 """
 
+# Tanks that were resized in the workbench, which changes only the exported files:
+# each export has to do it again.
+SIZES = {"t9-tr-38": 0.9}
+
 ROSTER = {
     ("robin", "Tančík vz.33"): (1, "Tančík vz. 33"),
     ("murica", "M5"): (3, "M5 Stuart"),

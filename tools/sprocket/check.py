@@ -18,11 +18,11 @@ from glb import Model
 from rays import around, cast
 
 TANKS = Path(__file__).resolve().parents[2] / "assets/tanks"
-MATERIALS = {"paint", "metal", "rubber", "glass"}
+MATERIALS = {"paint", "metal", "glass"}
 KINDS = {"engine", "ammo", "fuel", "turret-ring", "gun", "optics", "track-l", "track-r"}
 NEEDED = KINDS - {"turret-ring", "optics"}
 KEYS = {"id": str, "name": str, "tier": int, "mass": (int, float), "bounds": dict, "tracks": dict, "engine": dict, "turrets": list, "guns": list, "armor": list, "modules": list}
-NODE = re.compile(r"hull|turret-\d+|gun-\d+|wheel-[lr]-\d+|track-[lr]")
+NODE = re.compile(r"hull|turret-\d+|gun-\d+|wheel-[lr]-\d+|track-[lr]|mark-(number|emblem)-[01]")
 OPEN = 0.012  # The share of rays at the body's middle that may find a way in.
 THIN = 0.10  # Mudguards are single sheets, whose underside shows from below.
 # The crew stands in the open, behind low walls. The SMK's wide mudguards let rays

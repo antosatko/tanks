@@ -58,14 +58,17 @@ class Model:
         out = np.frombuffer(self.blob, KINDS[about["componentType"]], about["count"] * wide, view["byteOffset"])
         return out.reshape(-1, wide) if wide > 1 else out
 
-    def texture(self, material):
-        """The picture on a material, or None."""
-        look = next((m["pbrMetallicRoughness"] for m in self.data["materials"] if m["name"] == material), {})
+    def textures(self, material):
+        """The colour, normals, material and masks of a material, or None."""
+        about = next((m for m in self.data["materials"] if m["name"] == material), {})
+        look = about.get("pbrMetallicRoughness", {})
         if "baseColorTexture" not in look:
             return None
-        source = self.data["textures"][look["baseColorTexture"]["index"]]["source"]
-        view = self.data["bufferViews"][self.data["images"][source]["bufferView"]]
-        return Image.open(io.BytesIO(self.blob[view["byteOffset"] : view["byteOffset"] + view["byteLength"]])).convert("RGB")
+        out = []
+        for use in (look["baseColorTexture"], about["normalTexture"], look["metallicRoughnessTexture"], about["occlusionTexture"]):
+            view = self.data["bufferViews"][self.data["images"][self.data["textures"][use["index"]]["source"]]["bufferView"]]
+            out.append(Image.open(io.BytesIO(self.blob[view["byteOffset"] : view["byteOffset"] + view["byteLength"]])).convert("RGB"))
+        return out
 
     def world(self, surface):
         """A surface's points and normals where the tank stands at rest."""
