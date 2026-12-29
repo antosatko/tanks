@@ -221,12 +221,19 @@ fn place(
             .filter(|_| field.start.rules.spotting)
             .map(|(i, hides)| {
                 if !seen {
-                    return field.tanks[i].0.stats.view_range;
+                    return mine
+                        .view_range()
+                        .unwrap_or(field.tanks[i].0.stats.view_range);
                 }
                 let foes = (0..tanks.list.len())
                     .filter(|j| field.seat(*j).team != field.team && tanks.list[*j].hp > 0);
                 let view = foes
-                    .map(|j| field.tanks[j].0.stats.view_range)
+                    .map(|j| {
+                        let tank = &field.tanks[j].0;
+                        // Whether they stand is not told: the farther of the two.
+                        let perks = &tank.perks;
+                        tank.stats.view_range * perks.view_still.max(perks.view_moving)
+                    })
                     .fold(0.0, f32::max);
                 (view * (1.0 - hides)).max(TOUCH)
             });

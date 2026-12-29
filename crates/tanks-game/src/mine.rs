@@ -74,6 +74,11 @@ impl Mine {
         self.tank.as_ref().map(|v| v.camouflage())
     }
 
+    /// How far the own tank sees now.
+    pub fn view_range(&self) -> Option<f32> {
+        self.tank.as_ref().map(|v| v.view_range())
+    }
+
     /// Acts on an input at once. Returns the shots it fired, and what to send.
     pub fn predict(&mut self, input: Input, field: &Battlefield) -> (Vec<Event>, Vec<InputMsg>) {
         self.number += 1;
