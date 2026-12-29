@@ -60,7 +60,7 @@ def files(r, w):
                 continue
             bounds[o["model"]] = glb.bounds(path)
             low, high = bounds[o["model"]]
-            for b in o["boxes"]:
+            for b in o["boxes"] + o.get("crown", []):
                 c, h = np.array(b["center"]), np.array(b["half"])
                 if (c - h < low - 0.35).any() or (c + h > high + 0.35).any():
                     wrong.append(f"a box of {o['model']} sticks out of it")

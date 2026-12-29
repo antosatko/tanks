@@ -88,7 +88,8 @@ def foot(path):
 
 def write(path, prims, images):
     """Writes one mesh. `prims`: material name -> dict of pos, normal, uv, colour (linear
-    rgb), tris. `images`: material name -> (colour, normal, surface) paths beside the glb, or None."""
+    rgb), tris. `images`: material name -> (colour, normal, surface) paths beside the glb, the
+    last of which may be missing, or None."""
     doc = {
         "asset": {"version": "2.0", "generator": "tools/maps/glb.py"},
         "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0, "name": Path(path).stem}],
@@ -128,8 +129,10 @@ def write(path, prims, images):
         if name.startswith("leaves") or name == "thicket":
             look["pbrMetallicRoughness"] = {"baseColorTexture": texture(images[name][0]), "metallicFactor": 0, "roughnessFactor": 0.9}
         elif images.get(name):
-            colour_file, normal_file, surface_file = images[name]
-            look["pbrMetallicRoughness"] = {"baseColorTexture": texture(colour_file), "metallicRoughnessTexture": texture(surface_file), "metallicFactor": 0}
+            colour_file, normal_file, *surface = images[name]
+            look["pbrMetallicRoughness"] = {"baseColorTexture": texture(colour_file), "metallicFactor": 0}
+            if surface:
+                look["pbrMetallicRoughness"]["metallicRoughnessTexture"] = texture(surface[0])
             look["normalTexture"] = texture(normal_file)
         else:
             look["pbrMetallicRoughness"] = {"metallicFactor": 0, "roughnessFactor": 0.25}

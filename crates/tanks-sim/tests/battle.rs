@@ -145,6 +145,7 @@ fn map() -> MapDef {
             yaw: 0.0,
             scale: 1.0,
             kind: ObjectKind::Solid,
+            crown: Vec::new(),
             hide: None,
             boxes: vec![BoxDef {
                 center: Vec3::Y * 4.0,

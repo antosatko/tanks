@@ -106,18 +106,16 @@ pub struct ObjectDef {
     pub hide: Option<Hide>,
     #[serde(default)]
     pub boxes: Vec<BoxDef>,
+    /// What of a tree hides tanks in place of `boxes`. It stops nothing, and lies
+    /// down with the tree. These boxes have no yaw of their own.
+    #[serde(default)]
+    pub crown: Vec<BoxDef>,
 }
 
 impl ObjectDef {
-    /// The corners of all its boxes together, in its own frame before `scale`.
-    pub fn span(&self) -> Option<(Vec3, Vec3)> {
-        let ends = self.boxes.iter().map(|b| {
-            let (sin, cos) = b.yaw.to_radians().sin_cos();
-            let (sin, cos) = (sin.abs(), cos.abs());
-            let h = b.half;
-            let reach = Vec3::new(h.x * cos + h.z * sin, h.y, h.x * sin + h.z * cos);
-            (b.center - reach, b.center + reach)
-        });
+    /// The corners of all these boxes together, which have no yaw of their own.
+    pub fn around(boxes: &[BoxDef]) -> Option<(Vec3, Vec3)> {
+        let ends = boxes.iter().map(|b| (b.center - b.half, b.center + b.half));
         ends.reduce(|a, b| (a.0.min(b.0), a.1.max(b.1)))
     }
 }

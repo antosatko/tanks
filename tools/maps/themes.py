@@ -7,6 +7,7 @@ import numpy as np
 
 import foliage
 import houses
+import rocks
 from houses import BRICK, DARK_BRICK, GREY_WOOD, IRON, OCHRE, STONE, WHITE, WOOD, boards
 from shapes import Model, linear
 
@@ -15,7 +16,7 @@ CONCRETE = ("plaster", (0.6, 0.59, 0.56))
 STEEL, RUSTY, YELLOW = ("iron", (0.36, 0.38, 0.4)), ("iron", (0.42, 0.24, 0.15)), ("iron", (0.72, 0.52, 0.12))
 WALL = ("ashlar", (0.66, 0.6, 0.5))
 MUD, MUD_DARK = ("plaster", (0.76, 0.6, 0.42)), ("plaster", (0.66, 0.5, 0.34))
-CRUSH = ("spruce-1", "spruce-2", "palm")  # felled by a tank
+CRUSH = ("palm",)  # felled by a tank
 DECOR = ("rails",)
 
 
@@ -283,8 +284,12 @@ def palm(kit):
     pipe(m, ("paint", (0.45, 0.33, 0.21)), (0, -0.4, 0), (0.3, 3.6, 0), 0.26, 0.2, 7)
     pipe(m, ("paint", (0.42, 0.31, 0.2)), (0.3, 3.6, 0), (0.9, 7.2, 0), 0.2, 0.16, 7)
     top = np.array([0.9, 7.2, 0])
-    for i in range(15):
-        a, rise = i * 2.4, rng.uniform(-0.1, 1.1)
+    d, tris = rocks.sphere(1)
+    m.add("paint", d * (1.5, 0.8, 1.5) + top - (0, 0.35, 0), d, d[:, :2], linear((0.16, 0.24, 0.09)), tris)
+    m.crown_box(top - (0, 0.4, 0), (2.3, 1.1, 2.3))
+    for i in range(34):
+        # The oldest hang down the lowest.
+        a, rise = i * 2.4, 1.3 - 2.0 * i / 34 + rng.uniform(-0.2, 0.2)
         out, side = np.array([math.cos(a), 0, math.sin(a)]), np.array([-math.sin(a), 0, math.cos(a)])
         rib = [top, top + out * 1.3 + (0, rise, 0), top + out * 2.6 + (0, rise * 0.8 - 0.5, 0), top + out * 3.5 + (0, rise * 0.4 - 1.7, 0)]
         shade = rng.uniform(0.85, 1.15)
@@ -533,8 +538,6 @@ def make(kit):
         "snow-barn": snowed(houses.barn(kit, ("paint", (0.4, 0.3, 0.22)), tiles)),
         "snow-chapel": snowed(houses.chapel(kit)),
         "snow-hotel": snowed(houses.town_house(kit, houses.CREAM, tiles, green, 3, 22, "window-shutters", shop=False, hip=4)),
-        "spruce-1": foliage.spruce(kit, 9.0, 1),
-        "spruce-2": foliage.spruce(kit, 6.5, 2),
         "ice": ice(kit),
         "castle-wall": curtain(kit),
         "castle-rubble": rubble(kit),

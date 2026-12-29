@@ -219,7 +219,7 @@ fn scan(
         .collect();
     // Behind each bush around, as seen from the enemy.
     let mut last = u32::MAX;
-    ground.near_leaves(here, far + BEHIND, |leaf, _| {
+    ground.near_bushes(here, far + BEHIND, |leaf| {
         let at = Vec2::new(leaf.center.x, leaf.center.z);
         if leaf.object != last && spots.len() < tries * 2 {
             last = leaf.object;

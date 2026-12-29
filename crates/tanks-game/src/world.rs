@@ -1,13 +1,20 @@
 //! The map: light, houses and trees. `land.rs` draws the land itself.
 
-use std::{collections::HashMap, f32::consts::FRAC_PI_2};
+use std::collections::HashMap;
 
 use bevy::{
-    gltf::GltfAssetLabel, light::CascadeShadowConfigBuilder, prelude::*,
+    gltf::{GltfAssetLabel, GltfMaterialName},
+    light::CascadeShadowConfigBuilder,
+    prelude::*,
     world_serialization::WorldAssetRoot,
 };
 use tanks_core::{GroundKind, ObjectKind};
-use tanks_sim::{Event, battle::BESIDE, geom::Block};
+use tanks_sim::{
+    Event,
+    battle::BESIDE,
+    geom::{Block, unturn},
+    ground::{Foliage, Ground},
+};
 
 use crate::{
     Screen, Step,
@@ -58,8 +65,11 @@ fn outline(args: Res<crate::args::Args>, field: Res<Battlefield>, mut gizmos: Gi
         .blocks
         .iter()
         .for_each(|b| draw(b, Color::srgb(1.0, 0.1, 0.1)));
-    for leaves in ground.sprays.iter().flatten() {
-        draw(leaves, Color::srgb(1.0, 0.9, 0.1));
+    for leaves in &ground.leaves {
+        if leaves.lying == field.start.crushed.contains(&leaves.whole.object) {
+            let paint = |b| draw(b, Color::srgb(1.0, 0.9, 0.1));
+            leaves.parts.iter().for_each(paint);
+        }
     }
 }
 
@@ -116,9 +126,21 @@ fn clear(mut commands: Commands) {
 #[derive(Component)]
 struct Thing(u32);
 
-/// Foliage, which one looks through from right beside it. Whether it is thin now.
-#[derive(Component, Default)]
-struct Leaves(bool);
+/// Foliage, which one looks through from right beside it.
+#[derive(Component)]
+struct Leaves {
+    /// Its number among the ground's.
+    at: usize,
+    /// Whether it is thin now.
+    thin: bool,
+}
+
+/// The foliage of an object as it stands or, once felled, lies.
+fn leaves(ground: &Ground, object: u32, lying: bool) -> Option<Leaves> {
+    let mine = |l: &Foliage| l.whole.object == object && l.lying == lying;
+    let at = ground.leaves.iter().position(mine)?;
+    Some(Leaves { at, thin: false })
+}
 
 /// The see-through twin of each material of the foliage.
 #[derive(Resource, Default)]
@@ -133,16 +155,24 @@ struct Solid(Handle<StandardMaterial>);
 struct Falling {
     done: f32,
     axis: Vec3,
+    angle: f32,
     rest: Quat,
 }
 
 fn build(
-    field: Res<Battlefield>,
+    args: Res<crate::args::Args>,
+    mut field: ResMut<Battlefield>,
     server: Res<AssetServer>,
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
+    if args.felled {
+        let ground = field.ground.clone();
+        let trees = ground.leaves.iter().filter(|l| l.lying);
+        let trees = trees.map(|l| l.whole.object);
+        field.start.crushed.extend(trees);
+    }
     let ground = &*field.ground;
     let map = &ground.map;
     let here = DespawnOnExit(Screen::Battle);
@@ -184,20 +214,24 @@ fn build(
         (meshes.add(Sphere::new(0.2)), materials.add(light))
     });
     for (i, o) in map.objects.iter().enumerate() {
-        if field.start.crushed.contains(&(i as u32)) {
-            continue;
+        let mut rotation = Quat::from_rotation_y(o.yaw.to_radians());
+        // Who comes later finds what has been run over lying there.
+        let down = field.start.crushed.contains(&(i as u32));
+        if down {
+            let (axis, angle) = ground.fall(i as u32);
+            rotation = Quat::from_axis_angle(axis, angle) * rotation;
         }
         let scene = GltfAssetLabel::Scene(0).from_asset(o.model.clone());
         let mut thing = commands.spawn((
             Thing(i as u32),
             WorldAssetRoot(server.load(scene)),
             Transform::from_translation(o.pos)
-                .with_rotation(Quat::from_rotation_y(o.yaw.to_radians()))
+                .with_rotation(rotation)
                 .with_scale(Vec3::splat(o.scale)),
             here.clone(),
         ));
-        if o.hide.is_some() {
-            thing.insert(Leaves::default());
+        if let Some(leaves) = o.hide.and_then(|_| leaves(ground, i as u32, down)) {
+            thing.insert(leaves);
         }
         if let Some((mesh, light)) = bulb
             .as_ref()
@@ -251,26 +285,32 @@ pub fn team_color(friend: bool) -> Color {
 
 fn crush(
     mut events: MessageReader<Happened>,
-    field: Res<Battlefield>,
-    things: Query<(Entity, &Thing, &Transform), Without<Falling>>,
+    mut field: ResMut<Battlefield>,
+    things: Query<(Entity, &Thing, &Transform, Option<&Leaves>), Without<Falling>>,
     mut commands: Commands,
 ) {
     for Happened(event) in events.read() {
         let Event::Crushed { object } = event else {
             continue;
         };
-        let Some((entity, _, place)) = things.iter().find(|t| t.1.0 == *object) else {
+        let Some((entity, _, place, hiding)) = things.iter().find(|t| t.1.0 == *object) else {
             continue;
         };
         if field.ground.map.objects[*object as usize].kind != ObjectKind::Crush {
             continue;
         }
-        let axis = Quat::from_rotation_y(*object as f32) * Vec3::X;
+        let (axis, angle) = field.ground.fall(*object);
         commands.entity(entity).insert(Falling {
             done: 0.0,
             axis,
+            angle,
             rest: place.rotation,
         });
+        if let (Some(now), Some(down)) = (hiding, leaves(&field.ground, *object, true)) {
+            let thin = now.thin;
+            commands.entity(entity).insert(Leaves { thin, ..down });
+        }
+        field.start.crushed.push(*object);
     }
 }
 
@@ -281,9 +321,13 @@ fn thin(
     field: Res<Battlefield>,
     tanks: Res<Tanks>,
     eye: Single<&Transform, (With<Eye>, Without<Leaves>)>,
-    mut leaves: Query<(Entity, &Thing, &mut Leaves)>,
+    mut leaves: Query<(Entity, &mut Leaves)>,
     children: Query<&Children>,
-    parts: Query<(&MeshMaterial3d<StandardMaterial>, Option<&Solid>)>,
+    parts: Query<(
+        &MeshMaterial3d<StandardMaterial>,
+        Option<&Solid>,
+        Option<&GltfMaterialName>,
+    )>,
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut glass: ResMut<Glass>,
     mut commands: Commands,
@@ -293,26 +337,30 @@ fn thin(
         .and_then(|i| tanks.list.get(i))
         .filter(|t| t.hp > 0);
     let own = own.map(|t| t.pose.body.pos);
-    for (entity, thing, mut now) in &mut leaves {
-        let o = &field.ground.map.objects[thing.0 as usize];
-        let reach = o.span().map_or(1.0, |(_, high)| high.x * o.scale);
+    for (entity, mut now) in &mut leaves {
+        let foliage = &field.ground.leaves[now.at];
+        let whole = &foliage.whole;
         // A little late to come back, so that it does not flicker.
-        let late = if now.0 { 1.0 } else { 0.0 };
+        let late = if now.thin { 1.0 } else { 0.0 };
         let near = |p: Vec3, d: f32| {
-            let turn = Quat::from_rotation_y(-o.yaw.to_radians());
-            let to = turn * (p - o.pos);
-            Vec2::new((to.x.abs() - reach).max(0.0), to.z).length() < d + late
+            let to = unturn((p - whole.center).xz(), whole.turn).abs() - whole.half.xz();
+            to.max(Vec2::ZERO).length() < d + late
         };
         let want = own.is_some_and(|p| near(p, BESIDE)) || near(eye.translation, 3.0);
-        if want == now.0 {
+        if want == now.thin {
             continue;
         }
         for part in children.iter_descendants(entity) {
-            let Ok((material, solid)) = parts.get(part) else {
+            let Ok((material, solid, name)) = parts.get(part) else {
                 continue;
             };
+            // Of a tree the stem stays.
+            let leafy = |n: &GltfMaterialName| n.0.starts_with("leaves") || n.0 == "thicket";
+            if foliage.crown && !name.is_some_and(leafy) {
+                continue;
+            }
             // The scene may still be loading: then it is tried again.
-            now.0 = want;
+            now.thin = want;
             if !want {
                 if let Some(Solid(handle)) = solid {
                     commands
@@ -343,7 +391,7 @@ fn topple(time: Res<Time>, mut falling: Query<(&mut Falling, &mut Transform)>) {
     for (mut f, mut place) in &mut falling {
         if f.done < 1.0 {
             f.done = (f.done + time.delta_secs() * 1.4).min(1.0);
-            let angle = f.done * f.done * FRAC_PI_2 * 0.96;
+            let angle = f.done * f.done * f.angle;
             place.rotation = Quat::from_axis_angle(f.axis, angle) * f.rest;
         }
     }

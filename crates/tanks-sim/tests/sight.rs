@@ -3,7 +3,7 @@
 use glam::Vec3;
 use tanks_core::{Assets, Hide, Rules, map::ObjectKind};
 use tanks_sim::{
-    Battle, DT, Entry,
+    Battle, DT, Entry, Ground,
     vehicle::{FLASH, Vehicle},
 };
 
@@ -123,5 +123,46 @@ fn who_sits_in_a_bush_sees_out_of_it() {
     assert!(
         !b.sees(&b.vehicles[0], &b.vehicles[1]),
         "from farther back it is in the way"
+    );
+}
+
+#[test]
+fn a_felled_tree_hides_where_it_lies() {
+    let assets = Assets::load(concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets")).unwrap();
+    let mut map = assets.map(&assets.maps[0]).unwrap();
+    map.heights.fill(0.0);
+    let mut tree = map.objects.iter().find(|o| !o.crown.is_empty());
+    let mut tree = tree.take().unwrap().clone();
+    (tree.pos, tree.yaw, tree.scale) = (Vec3::ZERO, 30.0, 1.0);
+    map.objects = vec![tree];
+    let ground = Ground::new(map);
+    let [standing, lying] = &ground.leaves[..] else {
+        panic!("one crown, standing and lying")
+    };
+    let (up, down) = (standing.whole.center, lying.whole.center);
+    // It lies as far away as it was high, and still on the ground.
+    assert!(
+        (down.with_y(0.0).length() - up.y).abs() < 1.5,
+        "{up} {down}"
+    );
+    assert!((0.5..up.y).contains(&down.y));
+    let through = |p: Vec3, crushed: &[u32]| {
+        let far = p
+            .with_y(0.0)
+            .any_orthonormal_vector()
+            .with_y(0.0)
+            .normalize_or(Vec3::X)
+            * 60.0;
+        ground.veil(p - far, p + far, [0.0, 0.0], crushed)
+    };
+    let hides = standing.share;
+    assert_eq!([through(up, &[]), through(up, &[0])], [hides, 1.0]);
+    assert_eq!(through(down, &[0]), hides);
+    // Tanks fell the stem, not the crown.
+    assert!(
+        ground
+            .crush
+            .iter()
+            .all(|b| b.half.x < 0.5 && b.half.z < 0.5)
     );
 }

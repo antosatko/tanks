@@ -79,13 +79,19 @@ through is enough. So there is no fixed concealment: it depends on who looks fro
 | Foliage | Distance left | Which |
 |---|---|---|
 | light | 70% | pale bushes with white blossom |
-| medium | 50% | green bushes, hedges, vines |
+| medium | 50% | green bushes, hedges, vines, crowns of trees |
 | dense | 35% | dark bushes with red berries, hop rows |
 
-- Foliage within 15 m of the viewer does not hinder it. The game draws it see-through.
+- Foliage within 15 m of the viewer does not hinder it. The game draws it see-through, of trees the leaves.
 - Foliage within 15 m of a tank that fired in the last 4 s does not hide it. Farther off it still does.
 - Its boxes are what hides. They follow its shape, and its leaves fill them. Bushes stop nothing and stay; hedges, vines
-  and hop rows fall when run over and then no longer hide. Grass, reeds, fences and trees never hide.
+  and hop rows fall when run over and then no longer hide. Grass, reeds and fences never hide.
+- **Trees** hide with their crowns, not their stems. Oaks, ashes, willows and conifers have leaves down to
+  a tank's hull; birches and palms are bare below, so that standing ones hide little on level ground.
+  A tank fells any of them by its stem, and then the crown **hides on where it lies**. Which way a tree
+  falls follows from the map alone (`Ground::fall`): the server, the players and who joins later
+  all have it in the same place, knowing only that it was felled. It does not fall into a house
+  if another way is free, and it lies along the slope.
 
 On the map, the white circle is the own view range. The yellow one is the distance from which the
 enemy with the longest view sees the tank in the open at this moment.

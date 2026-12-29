@@ -8,6 +8,7 @@
 //! - `--view <x>,<z>,<up>,<yaw>,<pitch>` takes the next screenshot from there, metres above the ground and
 //!   in degrees; may be repeated, one for each screenshot
 //! - `--boxes` draws what stops shells and what hides tanks
+//! - `--felled` shows every tree lying as it would once run over
 //! - `--shots <folder> <seconds>...` saves a screenshot at each time, driving
 //!   ahead in a battle, and then quits. With `--now` time starts with the battle. The window stays hidden
 //!   and silent
@@ -38,6 +39,7 @@ const HELP: &str = "Options:
   --view <x>,<z>,<up>,<yaw>,<pitch>
                     look from there on the next screenshot; may be repeated
   --boxes           draw the boxes that stop shells and those that hide tanks
+  --felled          show every tree as if it had been run over
   --shots <folder> <seconds>...
                     save screenshots of the battle without showing a window";
 
@@ -59,6 +61,7 @@ pub struct Args {
     /// Where the camera stands for each screenshot: x, z, metres above ground, yaw, pitch.
     pub views: Vec<[f32; 5]>,
     pub boxes: bool,
+    pub felled: bool,
     pub shots: Option<(PathBuf, Vec<f32>)>,
     /// How many screenshots are taken.
     pub taken: usize,
@@ -94,6 +97,7 @@ impl Args {
                     args.views.extend(<[f32; 5]>::try_from(numbers));
                 }
                 "--boxes" => args.boxes = true,
+                "--felled" => args.felled = true,
                 "--shots" => {
                     let folder = words.next().unwrap_or_else(|| "shots".into()).into();
                     let mut times = Vec::new();

@@ -64,13 +64,18 @@ ground that commands others, below 0 for open crossings. `cargo run -p tanks-sim
 
 ## Foliage
 
-Bushes and hedges come from `tools/maps/foliage.py`, in three densities (`docs/design/combat.md`).
+Bushes, hedges and the crowns of trees come from `tools/maps/foliage.py`, in three densities
+(`docs/design/combat.md`).
 
 - What looks covered must be covered: boxes follow the shape of a bush, and nothing else that is
   green hides.
+- **Trees hide too**, standing or felled, as medium bushes do. Two of them in a line leave a quarter
+  of the distance, so a wood is a wall to the eye, though not to shells. Birches are bare up to 2 to
+  3.5 m: a wood of them can be looked through until tanks fell some.
 - `m.hides()` comes last in a map's script, so that it leaves the rest of the map as it is. It plants
   the places of `tools/maps/vision.json` and takes away scattered bushes that serve nothing: on
-  steep slopes, on lanes, before doors, in the view of a place, in clumps, or with no lane to see.
+  steep slopes, on lanes, before doors, in the view of a place, in clumps, or with no lane to see. It also cuts
+  the trees that stand between a place and its lane or its answer.
 - **One ray gives a tank away**, and rays go to its top and its sides. A lone bush lower than the
   turret hides nothing. So a place has a closed row of four medium bushes, half as large again as
   the scattered ones. Behind a row of dense ones a gun could fire unseen until one stood next to it.
@@ -102,13 +107,13 @@ and 329 / 348 / 359 / 318 after firing, everywhere. Within 45 m all tanks are se
 | Map | Place | Team | Spot | Answer | Drive | Seen still from | Seen firing from |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Chmelnice | Village street scout, west | 1 | -64, -8 | 102, -206 | 311 / 347 | 62 / 150 / 163 / 54 | as in the open |
-| Chmelnice | Orchard hill scout, northeast | 2 | 88, -80 | -94, -86 | 305 / 300 | 62 / 150 / 163 / 54 | as in the open |
+| Chmelnice | Orchard hill scout, northeast | 2 | 88, -80 | -94, -86 | 305 / 300 | 124 / 150 / 163 / 107 | as in the open |
 | Chmelnice | Village street gun, north | 1 | -48, -232 | -98, -193 | 407 / 519 | 62 / 150 / 163 / 54 | 82 / 174 / 180 / 80 |
 | Chmelnice | South street gun, north | 2 | 64, -236 | -2, -217 | 396 / 436 | 124 / 150 / 163 / 107 | 165 / 174 / 180 / 159 |
 | Cihelna | Clay pit gun, northwest | 1 | -72, -80 | -108, 175 | 262 / 179 | 124 / 150 / 163 / 107 | 165 / 174 / 180 / 159 |
 | Cihelna | Works street gun, south | 2 | 0, 80 | -9, -178 | 255 / 154 | 124 / 150 / 163 / 107 | 165 / 174 / 180 / 159 |
 | Cihelna | Terraces scout, northeast | 1 | 368, -176 | 177, -16 | 424 / 408 | 62 / 150 / 163 / 54 | as in the open |
-| Cihelna | Pit rim scout, west | 2 | -368, 72 | -209, -131 | 439 / 276 | 62 / 150 / 163 / 54 | as in the open |
+| Cihelna | Pit rim scout, west | 2 | -368, 72 | -209, -131 | 439 / 276 | 124 / 150 / 163 / 107 | as in the open |
 | Cihelna | Pit rim gun, northwest | 1 | -344, -184 | -158, -5 | 358 / 367 | 62 / 150 / 163 / 54 | 82 / 174 / 180 / 80 |
 | Cihelna | Pit rim gun, southwest | 2 | -336, 216 | -215, -12 | 343 / 376 | 62 / 150 / 163 / 54 | 82 / 174 / 180 / 80 |
 | Hradby | Breach gun, south | 1 | -8, 128 | 79, -1 | 342 / 218 | 124 / 150 / 163 / 107 | 165 / 174 / 180 / 159 |
@@ -116,7 +121,7 @@ and 329 / 348 / 359 / 318 after firing, everywhere. Within 45 m all tanks are se
 | Hradby | Breach scout, southwest | 1 | -40, 24 | 97, 43 | 311 / 217 | 62 / 150 / 163 / 54 | as in the open |
 | Hradby | Mill stream scout, southeast | 2 | 192, 248 | 54, 59 | 334 / 402 | 62 / 150 / 163 / 54 | as in the open |
 | Hradby | Mill stream gun, southwest | 1 | -104, 248 | -24, 3 | 293 / 322 | 124 / 150 / 163 / 107 | 165 / 174 / 180 / 159 |
-| Hradby | Mill stream gun, southeast | 2 | 136, 192 | -119, 183 | 299 / 245 | 124 / 150 / 163 / 54 | 165 / 174 / 180 / 80 |
+| Hradby | Mill stream gun, southeast | 2 | 136, 192 | -119, 183 | 299 / 245 | 124 / 150 / 163 / 107 | 165 / 174 / 180 / 159 |
 | Sklepy | Meadows scout, south | 1 | -96, 360 | 63, 157 | 430 / 384 | 62 / 150 / 163 / 54 | as in the open |
 | Sklepy | Vineyards scout, north | 2 | 32, -312 | -200, -199 | 429 / 301 | 62 / 150 / 163 / 54 | as in the open |
 | Sklepy | Village gun, south | 1 | 32, 224 | 86, -28 | 453 / 294 | 124 / 150 / 163 / 107 | 165 / 174 / 180 / 159 |
@@ -124,8 +129,8 @@ and 329 / 348 / 359 / 318 after firing, everywhere. Within 45 m all tanks are se
 | Sklepy | Village gun, southwest | 1 | -96, 40 | 152, -31 | 282 / 227 | 124 / 150 / 163 / 107 | 165 / 174 / 180 / 159 |
 | Sklepy | Cellar lane gun, east | 2 | 120, 0 | -135, 0 | 266 / 251 | 62 / 150 / 163 / 54 | 82 / 174 / 180 / 80 |
 | Uhelná | Haul road gun, northwest | 1 | -128, -208 | 66, -57 | 322 / 312 | 124 / 150 / 163 / 107 | 165 / 174 / 180 / 159 |
-| Uhelná | Haul road gun, southeast | 2 | 40, 48 | -199, 145 | 345 / 198 | 62 / 150 / 81 / 54 | 82 / 174 / 90 / 80 |
-| Uhelná | Spoil heaps scout, southwest | 1 | -192, 304 | 58, 242 | 328 / 417 | 62 / 150 / 163 / 54 | as in the open |
+| Uhelná | Haul road gun, southeast | 2 | 40, 48 | -199, 145 | 345 / 198 | 62 / 150 / 163 / 107 | 82 / 174 / 180 / 159 |
+| Uhelná | Spoil heaps scout, southwest | 1 | -192, 304 | 58, 242 | 328 / 417 | 124 / 150 / 163 / 107 | as in the open |
 | Uhelná | Coal face scout, northeast | 2 | 48, -88 | -209, -115 | 332 / 198 | 62 / 150 / 81 / 54 | as in the open |
 | Uhelná | Spoil heaps gun, south | 1 | -40, 256 | 150, 110 | 396 / 263 | 124 / 150 / 163 / 107 | 165 / 174 / 180 / 159 |
 | Uhelná | Spoil heaps gun, south | 2 | 104, 288 | -148, 234 | 420 / 299 | 124 / 150 / 163 / 54 | 165 / 174 / 180 / 80 |
@@ -134,14 +139,14 @@ and 329 / 348 / 359 / 318 after firing, everywhere. Within 45 m all tanks are se
 | Vrty | Oil road scout, south | 1 | -32, 176 | -17, -42 | 325 / 415 | 62 / 150 / 163 / 54 | as in the open |
 | Vrty | Dry river bed scout, east | 2 | 192, 16 | -47, 113 | 303 / 324 | 62 / 150 / 163 / 54 | as in the open |
 | Vrty | Dunes scout, northwest | 1 | -280, -192 | -181, -125 | 452 / 549 | 124 / 150 / 163 / 107 | as in the open |
-| Vrty | Dunes scout, north | 2 | -72, -280 | -76, -217 | 420 / 538 | 62 / 150 / 163 / 54 | as in the open |
+| Vrty | Dunes scout, north | 2 | -72, -280 | -76, -217 | 420 / 538 | 124 / 150 / 163 / 107 | as in the open |
 | Výlov | Hamlet scout, southeast | 1 | 152, 272 | 109, 203 | 461 / 551 | 124 / 150 / 163 / 107 | as in the open |
-| Výlov | Hamlet scout, southeast | 2 | 248, 160 | 146, 153 | 478 / 483 | 62 / 150 / 163 / 54 | as in the open |
+| Výlov | Hamlet scout, southeast | 2 | 248, 160 | 146, 153 | 478 / 483 | 124 / 150 / 163 / 107 | as in the open |
 | Výlov | Quarry gun, northwest | 1 | -248, -136 | -3, -56 | 451 / 403 | 124 / 150 / 163 / 107 | 165 / 174 / 180 / 159 |
 | Výlov | Forest gun, east | 2 | 440, 152 | 269, 152 | 487 / 613 | 62 / 150 / 163 / 54 | 82 / 174 / 180 / 80 |
 | Výlov | Forest gun, south | 1 | 152, 472 | 140, 307 | 494 / 650 | 124 / 150 / 163 / 107 | 165 / 174 / 180 / 159 |
-| Výlov | Lower dam gun, north | 2 | -128, -400 | -146, -143 | 453 / 481 | 124 / 150 / 163 / 54 | 165 / 174 / 180 / 80 |
-| Zimník | Sanatorium road scout, northeast | 1 | 136, -296 | 109, -39 | 435 / 300 | 62 / 150 / 81 / 54 | as in the open |
+| Výlov | Lower dam gun, north | 2 | -128, -400 | -146, -143 | 453 / 481 | 124 / 150 / 163 / 107 | 165 / 174 / 180 / 159 |
+| Zimník | Sanatorium road scout, northeast | 1 | 136, -296 | 109, -39 | 435 / 300 | 124 / 150 / 163 / 107 | as in the open |
 | Zimník | Sanatorium road scout, northeast | 2 | 224, -232 | 107, -232 | 411 / 398 | 124 / 150 / 163 / 107 | as in the open |
 | Zimník | Village gun, north | 1 | 32, -160 | 218, 19 | 339 / 176 | 62 / 150 / 163 / 54 | 82 / 174 / 180 / 80 |
 | Zimník | Ice gun, south | 2 | 8, 128 | -247, 92 | 328 / 351 | 124 / 150 / 163 / 107 | 165 / 174 / 180 / 159 |
@@ -154,7 +159,7 @@ A script places `rock`; `land.py` picks one of the four shapes of `tools/maps/ro
 that suits the map's look. Boxes are fitted to each shape in layers, so that a shell that seems to
 pass a rock does pass it.
 
-- `python tools/maps/props.py --nature` makes rocks, bushes and their textures anew. Build the maps
+- `python tools/maps/props.py --nature` makes rocks, bushes, trees and their textures anew. Build the maps
   after it: they hold copies of the boxes.
 - `python tools/maps/rocks.py` measures how well the boxes fit the rocks and bushes.
 - `tanks --host --now --map <id> --boxes --view <x>,<z>,<up>,<yaw>,<pitch> --shots <folder> 8` takes

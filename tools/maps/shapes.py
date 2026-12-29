@@ -46,6 +46,7 @@ class Model:
         self.roles.update(roles or {})
         self.prims = {}
         self.boxes = []
+        self.crown = []  # what hides tanks but stops nothing
 
     # Meshes
 
@@ -112,6 +113,9 @@ class Model:
 
     def box(self, centre, half, yaw=0):
         self.boxes.append({"center": [round(float(v), 2) for v in centre], "half": [round(float(v), 2) for v in half], "yaw": yaw})
+
+    def crown_box(self, centre, half):
+        self.crown.append({"center": [round(float(v), 2) for v in centre], "half": [round(float(v), 2) for v in half]})
 
     # Buildings
 

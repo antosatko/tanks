@@ -340,8 +340,9 @@ class Land:
                 most = max(most, int((at(top, line) < eye + (foot - eye) * t).all(0).sum()))
             return most
 
-        def bars(x, z):
-            """Whether a bush there spoils a place: stands about it or in its view."""
+        def bars(x, z, tree=False):
+            """Whether a bush there spoils a place: stands about it or in its view. Trees may stand
+            about it, but not in all of its view nor between it and its answer."""
             for q in places:
                 (sx, sz), (tx, tz) = q["spot"], q["target"]
                 far = math.dist(q["spot"], q["target"])
@@ -350,7 +351,12 @@ class Land:
                 # From its answer one must see it.
                 ax, az = q["answer"]
                 t = min(max(((x - sx) * (ax - sx) + (z - sz) * (az - sz)) / math.dist(q["spot"], q["answer"]) ** 2, 0), 1)
-                if math.dist((x, z), q["spot"]) < 30 or math.dist((x, z), (sx + (ax - sx) * t, sz + (az - sz) * t)) < 9 or 0 < along < min(far, 75) and across < 6 + along * 0.23:
+                aside = math.dist((x, z), (sx + (ax - sx) * t, sz + (az - sz) * t))
+                if tree:
+                    if aside < 5.5 or 0 < along < far and across < 5 + along * 0.16:
+                        return True
+                    continue
+                if math.dist((x, z), q["spot"]) < 30 or aside < 9 or 0 < along < min(far, 75) and across < 6 + along * 0.23:
                     return True
             return False
 
@@ -365,7 +371,11 @@ class Land:
             kept.append(o)
         gone = {id(o) for o in loose} - {id(o) for o in kept}
         self.objects = [o for o in self.objects if id(o) not in gone]
-        print(f"{self.id}: {len(kept)} of {len(loose)} scattered bushes stay, {len(places)} places")
+        # Cuttings through the woods, where crowns reach down to a tank.
+        low = [o for o in self.objects if min((b["center"][1] - b["half"][1] for b in BOXES[o["model"]].get("crown", [])), default=9) < 2]
+        felled = {id(o) for o in low if bars(o["x"], o["z"], tree=True)}
+        self.objects = [o for o in self.objects if id(o) not in felled]
+        print(f"{self.id}: {len(kept)} of {len(loose)} scattered bushes stay, {len(felled)} of {len(low)} trees cut, {len(places)} places")
 
     # Teams
 
@@ -396,7 +406,7 @@ class Land:
             if o["kind"] == "crush":  # but no fence or vine may vanish
                 deep = min(deep, 1.2, 0.35 * entry["high"][1] * o["scale"])
             y = self.height(o["x"], o["z"]) - max(o["sink"], deep)
-            objects.append({"model": f"props/{o['model']}.glb", "pos": [round(float(o["x"]), 2), round(y, 2), round(float(o["z"]), 2)], "yaw": round(o["yaw"], 1), "scale": o["scale"], "kind": o["kind"], **({"hide": entry["hide"]} if "hide" in entry else {}), "boxes": boxes})
+            objects.append({"model": f"props/{o['model']}.glb", "pos": [round(float(o["x"]), 2), round(y, 2), round(float(o["z"]), 2)], "yaw": round(o["yaw"], 1), "scale": o["scale"], "kind": o["kind"], **{key: entry[key] for key in ("hide", "crown") if key in entry}, "boxes": boxes})
         head = {
             "id": self.id, "name": self.name, "about": self.about, "size": self.size, "cell": self.cell, "water": self.water,
             "sun": {"yaw": self.sun[0], "pitch": self.sun[1]}, "look": self.look,

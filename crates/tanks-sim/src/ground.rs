@@ -1,12 +1,14 @@
 //! The map as the simulation sees it: heights, blocks and what a ray meets.
 
-use glam::{Vec2, Vec3};
+use std::f32::consts::FRAC_PI_2;
+
+use glam::{Quat, Vec2, Vec3, Vec3Swizzles};
 use tanks_core::{
-    MapDef,
-    map::{GroundKind, ObjectKind},
+    BoxDef, MapDef,
+    map::{GroundKind, ObjectDef, ObjectKind},
 };
 
-use crate::geom::{Block, turn};
+use crate::geom::{Block, turn, unturn};
 
 /// Metres across one bucket of blocks.
 const BUCKET: f32 = 16.0;
@@ -21,17 +23,57 @@ pub struct Ground {
     pub blocks: Vec<Block>,
     /// What a tank flattens. `object` tells which are gone.
     pub crush: Vec<Block>,
-    /// Bushes, hedges and the like, each as the box round all of it, with the
-    /// share of the view it leaves.
-    pub leaves: Vec<(Block, f32)>,
-    /// The boxes that each of them really fills.
-    pub sprays: Vec<Vec<Block>>,
+    /// Bushes, hedges and the crowns of trees, these as they stand and as they lie.
+    pub leaves: Vec<Foliage>,
     leaf_buckets: Vec<Vec<u32>>,
     buckets: Vec<Vec<u32>>,
     crush_buckets: Vec<Vec<u32>>,
     across: usize,
     /// The highest a ray must look for something.
     top: f32,
+}
+
+/// Something that hides tanks.
+pub struct Foliage {
+    /// The box round all of it.
+    pub whole: Block,
+    /// The boxes that it really fills.
+    pub parts: Vec<Block>,
+    /// The share of the view it leaves.
+    pub share: f32,
+    /// The crown of a tree, which hides on when the tree is felled.
+    pub crown: bool,
+    /// Whether this is how it lies once it is felled.
+    pub lying: bool,
+}
+
+impl Foliage {
+    fn new(parts: Vec<Block>, turn: Vec2, share: f32) -> Option<Self> {
+        let ends = parts.iter().map(|b| {
+            let c = unturn(Vec2::new(b.center.x, b.center.z), turn);
+            let own = unturn(b.turn, turn).abs();
+            let h = b.half;
+            let reach = Vec3::new(h.x * own.x + h.z * own.y, h.y, h.x * own.y + h.z * own.x);
+            let c = Vec3::new(c.x, b.center.y, c.y);
+            (c - reach, c + reach)
+        });
+        let (low, high) = ends.reduce(|a, b| (a.0.min(b.0), a.1.max(b.1)))?;
+        let c = (low + high) / 2.0;
+        let flat = self::turn(Vec2::new(c.x, c.z), turn);
+        let whole = Block {
+            center: Vec3::new(flat.x, c.y, flat.y),
+            half: (high - low) / 2.0,
+            turn,
+            object: parts[0].object,
+        };
+        Some(Self {
+            whole,
+            parts,
+            share,
+            crown: false,
+            lying: false,
+        })
+    }
 }
 
 /// What a ray met first.
@@ -46,38 +88,31 @@ pub struct Met {
 impl Ground {
     pub fn new(map: MapDef) -> Self {
         let (mut blocks, mut crush, mut leaves) = (Vec::new(), Vec::new(), Vec::new());
-        let mut sprays = Vec::new();
         for (i, o) in map.objects.iter().enumerate() {
             let own = Vec2::from_angle(o.yaw.to_radians());
-            let mut spray = Vec::new();
-            for b in &o.boxes {
+            let place = |b: &BoxDef| {
                 let c = turn(Vec2::new(b.center.x, b.center.z), own) * o.scale;
-                let block = Block {
+                Block {
                     center: o.pos + Vec3::new(c.x, b.center.y * o.scale, c.y),
                     half: b.half * o.scale,
                     turn: Vec2::from_angle((o.yaw + b.yaw).to_radians()),
                     object: i as u32,
-                };
-                spray.push(block);
+                }
+            };
+            for block in o.boxes.iter().map(place) {
                 match o.kind {
                     ObjectKind::Solid => blocks.push(block),
                     ObjectKind::Crush => crush.push(block),
                     ObjectKind::Decor => {}
                 }
             }
+            let crown = !o.crown.is_empty();
+            let parts = if crown { &o.crown } else { &o.boxes };
             if let Some(hide) = o.hide
-                && let Some((low, high)) = o.span()
+                && let Some(all) =
+                    Foliage::new(parts.iter().map(place).collect(), own, hide.share())
             {
-                let c = (low + high) / 2.0 * o.scale;
-                let flat = turn(Vec2::new(c.x, c.z), own);
-                let whole = Block {
-                    center: o.pos + Vec3::new(flat.x, c.y, flat.y),
-                    half: (high - low) / 2.0 * o.scale,
-                    turn: own,
-                    object: i as u32,
-                };
-                leaves.push((whole, hide.share()));
-                sprays.push(spray);
+                leaves.push(Foliage { crown, ..all });
             }
         }
         let across = (map.half() * 2.0 / BUCKET).ceil() as usize + 1;
@@ -91,7 +126,6 @@ impl Ground {
             blocks,
             crush,
             leaves,
-            sprays,
             leaf_buckets: Vec::new(),
             buckets: Vec::new(),
             crush_buckets: Vec::new(),
@@ -100,9 +134,69 @@ impl Ground {
         };
         ground.buckets = ground.sort(&ground.blocks);
         ground.crush_buckets = ground.sort(&ground.crush);
-        let leaves: Vec<Block> = ground.leaves.iter().map(|l| l.0).collect();
+        // Where a tree falls depends on what else is there.
+        let felled = ground.leaves.iter().filter(|l| l.crown);
+        let felled: Vec<Foliage> = felled.filter_map(|l| ground.lay(l)).collect();
+        ground.leaves.extend(felled);
+        let leaves: Vec<Block> = ground.leaves.iter().map(|l| l.whole).collect();
         ground.leaf_buckets = ground.sort(&leaves);
         ground
+    }
+
+    /// The crown of a tree as it lies when felled.
+    fn lay(&self, standing: &Foliage) -> Option<Foliage> {
+        let object = standing.whole.object;
+        let pos = self.map.objects[object as usize].pos;
+        let (axis, angle) = self.fall(object);
+        let tip = Quat::from_axis_angle(axis, angle);
+        // It falls along its own X or Z, so that its boxes stay as upright as they were.
+        let own = standing.whole.turn;
+        let over_x = unturn(Vec2::new(axis.x, axis.z), own).x.abs() < 0.5;
+        let parts = standing.parts.iter().map(|b| Block {
+            center: pos + tip * (b.center - pos),
+            half: if over_x { b.half.yxz() } else { b.half.xzy() },
+            ..*b
+        });
+        let down = Foliage::new(parts.collect(), own, standing.share)?;
+        Some(Foliage {
+            crown: true,
+            lying: true,
+            ..down
+        })
+    }
+
+    /// How a felled thing lies down: about which axis it tips and how far. The same for
+    /// everyone who knows the map, so that nobody has to be told.
+    pub fn fall(&self, object: u32) -> (Vec3, f32) {
+        let o = &self.map.objects[object as usize];
+        let Some((low, high)) = ObjectDef::around(&o.crown) else {
+            let axis = Quat::from_rotation_y(object as f32) * Vec3::X;
+            return (axis, FRAC_PI_2 * 0.96);
+        };
+        let middle = (low + high) / 2.0 * o.scale;
+        let thick = (high - low).xz().min_element() / 2.0 * o.scale;
+        let base = Vec2::new(o.pos.x, o.pos.z);
+        let own = Vec2::from_angle(o.yaw.to_radians());
+        let ways = [Vec2::X, Vec2::Y, -Vec2::X, -Vec2::Y].map(|w| turn(w, own));
+        let tried = (0..4).map(|k| {
+            let way = ways[(object as usize + k) % 4];
+            // The crown is pressed flat a little, and holds up the stem.
+            let rise = self.height(base + way * middle.y) + thick * 0.4 - o.pos.y;
+            let up = (rise / middle.y).clamp(-0.7, 0.7).asin();
+            let mut bad = (up.abs() - 0.45).max(0.0);
+            for at in [middle.y, middle.y * 0.5].map(|far| base + way * far) {
+                self.near(at, 1.0, |b| {
+                    let off = unturn(at - Vec2::new(b.center.x, b.center.z), b.turn).abs();
+                    let inside = off.cmplt(Vec2::new(b.half.x, b.half.z) + 1.0).all();
+                    if inside && b.center.y + b.half.y > self.height(at) + 1.0 {
+                        bad += 1.0;
+                    }
+                });
+            }
+            (bad, Vec3::new(way.y, 0.0, -way.x), FRAC_PI_2 - up)
+        });
+        let best = tried.min_by(|a, b| a.0.total_cmp(&b.0));
+        best.map_or((Vec3::X, FRAC_PI_2), |(_, axis, angle)| (axis, angle))
     }
 
     fn sort(&self, blocks: &[Block]) -> Vec<Vec<u32>> {
@@ -212,20 +306,20 @@ impl Ground {
         long < 0.01 || self.ray(a, d / long, long).is_none()
     }
 
-    /// Foliage near a place, with the share of the view it leaves. One may come
-    /// more than once.
-    pub fn near_leaves(&self, at: Vec2, reach: f32, mut f: impl FnMut(&Block, f32)) {
+    /// Bushes and hedges near a place, but no trees. One may come more than once.
+    pub fn near_bushes(&self, at: Vec2, reach: f32, mut f: impl FnMut(&Block)) {
         self.over(at, reach, |k| {
-            for i in &self.leaf_buckets[k] {
-                let (block, share) = &self.leaves[*i as usize];
-                f(block, *share);
-            }
+            let leaves = self.leaf_buckets[k]
+                .iter()
+                .map(|i| &self.leaves[*i as usize]);
+            leaves.filter(|l| !l.crown).for_each(|l| f(&l.whole));
         });
     }
 
     /// What foliage between two places leaves of the distance from which one
     /// sees the other: 1 if there is none. What stands within `skip` metres of
-    /// either place, in this order, does not count.
+    /// either place, in this order, does not count. `crushed` things are gone, but
+    /// felled trees hide where they lie.
     pub fn veil(&self, a: Vec3, b: Vec3, skip: [f32; 2], crushed: &[u32]) -> f32 {
         let d = b - a;
         let long = d.length();
@@ -246,11 +340,12 @@ impl Ground {
             }
             before = k;
             for i in &self.leaf_buckets[k] {
-                let (block, share) = &self.leaves[*i as usize];
+                let leaves = &self.leaves[*i as usize];
+                let block = &leaves.whole;
                 if block.ray(a, dir).is_none() {
                     continue;
                 }
-                let parts = self.sprays[*i as usize].iter();
+                let parts = leaves.parts.iter();
                 let entered = parts.filter_map(|b| b.ray(a, dir)).map(|r| r.0);
                 let Some(at) = entered.min_by(f32::total_cmp) else {
                     continue;
@@ -258,14 +353,14 @@ impl Ground {
                 if at < skip[0]
                     || at > long - skip[1]
                     || met.contains(&block.object)
-                    || crushed.contains(&block.object)
+                    || crushed.contains(&block.object) != leaves.lying
                 {
                     continue;
                 }
                 if n < met.len() {
                     met[n] = block.object;
                     n += 1;
-                    left *= share;
+                    left *= leaves.share;
                 }
             }
         }

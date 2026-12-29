@@ -3,7 +3,7 @@ measures collision boxes into `tools/maps/boxes.json`.
 
 Usage: python tools/maps/props.py [mrow folder] [--nature | --themes]
 
-`--nature` writes only the boulders, bushes and hedges anew, with their textures and those of
+`--nature` writes only the boulders, bushes, hedges and trees anew, with their textures and those of
 the ground, `--themes` only the models of themes.py.
 """
 
@@ -28,14 +28,12 @@ OUT = ROOT / "assets" / "props"
 BOXES = Path(__file__).with_name("boxes.json")
 SOIL = Path(__file__).with_name("soil")
 SURFACES = ["plaster", "brick", "ashlar", "tiles", "slate", "paint", "iron"]
-# Sprigs of leaves, from the trees that use them.
-LEAVES = {"leaves-ash": "tree-9", "leaves-oak": "tree-5", "leaves-pine": "tree-2"}
+# Sprigs of leaves and bark, from mrow's trees that use them.
+LEAVES = {"leaves-ash": "tree-9", "leaves-oak": "tree-5", "leaves-pine": "tree-2", "leaves-birch": "tree-3", "leaves-willow": "tree-10"}
+BARK = {"bark-oak": "tree", "bark-birch": "tree-3"}
 
-# Borrowed models and how they collide. `solid` ones are measured into a few boxes, `trunk`
-# is a tree that a tank fells: one box round its stem.
+# Borrowed models and how they collide. `solid` ones are measured into a few boxes.
 BORROWED = {
-    "tree": "trunk", "tree-2": "trunk", "tree-3": "trunk", "tree-4": "trunk", "tree-5": "trunk", "tree-6": "trunk",
-    "tree-8": "trunk", "tree-9": "trunk", "tree-10": "trunk", "tree-11": "trunk",
     "reeds": "decor", "reeds-1": "decor",
     "tall-silo": "solid", "haystack": "solid",
     "hay-wagon": "crush", "trailer": "crush", "tractor": "crush", "field-fence": "crush",
@@ -103,11 +101,12 @@ def main():
     kit = Kit(mrow / "assets/props/town-kit.glb")
     files = {name: tuple(f"textures/{name}_{kind}.jpg" for kind in ("color", "normal", "surface")) for name in [*SURFACES, "rock", "snow"]}
     files |= {name + snow: (f"textures/{name}{snow}.png",) for name in LEAVES for snow in ("", "-snow")}
+    files |= {name: (f"textures/{name}_color.jpg", f"textures/{name}_normal.jpg") for name in BARK}
     files["thicket"] = ("textures/thicket.jpg",)
     if "--nature" in sys.argv:
         table = json.loads(BOXES.read_text(encoding="utf-8"))
         nature(mrow)
-        plants(kit, files, table)
+        plants(kit, files, table, mrow)
         return write(table)
     if "--themes" in sys.argv:
         table = json.loads(BOXES.read_text(encoding="utf-8"))
@@ -129,15 +128,13 @@ def main():
         low, high = glb.bounds(OUT / f"{name}.glb")
         if how == "decor":
             boxes = []
-        elif how == "trunk":
-            boxes = [{"center": [0, round(float(high[1]) * 0.3, 2), 0], "half": [0.3, round(float(high[1]) * 0.3, 2), 0.3], "yaw": 0}]
         elif how == "crush":
             c, h = (low + high) / 2, (high - low) / 2
             boxes = [{"center": [round(float(v), 2) for v in c], "half": [round(float(v), 2) for v in h], "yaw": 0}]
         else:
             boxes = measure(OUT / f"{name}.glb")
-        table[name] = {"kind": "crush" if how == "trunk" else how, "boxes": boxes}
-    plants(kit, files, table)
+        table[name] = {"kind": how, "boxes": boxes}
+    plants(kit, files, table, mrow)
     themed(kit, files, table)
     write(table)
 
@@ -170,11 +167,24 @@ def nature(mrow):
         surface = np.stack([np.full(x.shape, 255), 190 + n[..., 2] * 0.25, np.zeros(x.shape)], -1)
         for kind, rows in (("color", colour), ("normal", np.stack([n[..., 0], n[..., 1], up], -1)), ("surface", surface)):
             Image.fromarray(rows.clip(0, 255).astype(np.uint8)).save(OUT / f"textures/{name}_{kind}.jpg", quality=90, subsampling=0)
-    for name, tree in LEAVES.items():
-        doc, blob = glb.load(OUT / f"{tree}.glb")
-        view = doc["bufferViews"][next(i for i in doc["images"] if i["mimeType"] == "image/png")["bufferView"]]
+    pictures(mrow)
+
+
+def images(path):
+    """The pictures inside a glb: of a tree its bark, the bark's normals and its leaves."""
+    doc, blob = glb.load(path)
+    for image in doc["images"]:
+        view = doc["bufferViews"][image["bufferView"]]
         start = view.get("byteOffset", 0)
-        leaves = np.asarray(Image.open(io.BytesIO(blob[start : start + view["byteLength"]])).convert("RGBA")).copy()
+        yield Image.open(io.BytesIO(blob[start : start + view["byteLength"]]))
+
+
+def pictures(mrow):
+    for name, tree in BARK.items():
+        for kind, image in zip(("color", "normal"), images(mrow / f"assets/props/{tree}.glb")):
+            image.convert("RGB").resize((512, 512), Image.LANCZOS).save(OUT / f"textures/{name}_{kind}.jpg", quality=88, subsampling=0)
+    for name, tree in LEAVES.items():
+        leaves = np.asarray(list(images(mrow / f"assets/props/{tree}.glb"))[2].convert("RGBA")).copy()
         Image.fromarray(leaves).save(OUT / f"textures/{name}.png")
         leaves[..., :3] = 205 + leaves[..., :3].mean(2, keepdims=True) * 0.2
         Image.fromarray(leaves).save(OUT / f"textures/{name}-snow.png")
@@ -195,16 +205,25 @@ def nature(mrow):
     inside.save(OUT / "textures/thicket.jpg", quality=88)
 
 
-def plants(kit, files, table):
+def stem(path):
+    """What a tank must run into to fell a tree."""
+    high = float(glb.bounds(path)[1][1])
+    return [{"center": [0, round(high * 0.3, 2), 0], "half": [0.3, round(high * 0.3, 2), 0.3], "yaw": 0}]
+
+
+def plants(kit, files, table, mrow):
     for name in ("rock", *[stone + name for name in rocks.SHAPES for stone in rocks.STONES]):
         table.pop(name, None)
     for name, model in rocks.make(kit).items():
         model.save(OUT / f"{name}.glb", files)
         table[name] = {"kind": "solid", "boxes": model.boxes}
     (OUT / "rock.glb").unlink(missing_ok=True)
-    for name, model in foliage.make(kit).items():
+    for name, model in foliage.make(kit, mrow / "assets/props").items():
         model.save(OUT / f"{name}.glb", files)
-        table[name] = {"kind": "crush" if name == "hedge" else "decor", "boxes": model.boxes}
+        if model.crown:
+            table[name] = {"kind": "crush", "boxes": stem(OUT / f"{name}.glb"), "crown": model.crown}
+        else:
+            table[name] = {"kind": "crush" if name == "hedge" else "decor", "boxes": model.boxes}
 
 
 def themed(kit, files, table):
@@ -214,9 +233,8 @@ def themed(kit, files, table):
         if name in themes.DECOR:
             kind = "decor"
         elif name in themes.CRUSH:
-            high = float(glb.bounds(OUT / f"{name}.glb")[1][1])
-            kind, boxes = "crush", [{"center": [0, round(high * 0.3, 2), 0], "half": [0.3, round(high * 0.3, 2), 0.3], "yaw": 0}]
-        table[name] = {"kind": kind, "boxes": boxes}
+            kind, boxes = "crush", stem(OUT / f"{name}.glb")
+        table[name] = {"kind": kind, "boxes": boxes, **({"crown": model.crown} if model.crown else {})}
 
 
 def write(table):
