@@ -212,6 +212,8 @@ def sheet(ids, scene_of, path, across, note, cell=(440, 270)):
         for k, view in enumerate((FRONT, REAR)):
             out.paste(studio.shoot(scene, *view).resize(cell, Image.LANCZOS), (x + k * cell[0], y + 24))
     pen.text((6, out.height - 20), note, (235, 235, 230), font)
+    if len(ids) > 20:  # Else the file is very large.
+        out = out.quantize(256, dither=Image.Dither.FLOYDSTEINBERG)
     out.save(path, optimize=True)
     print(path)
 
