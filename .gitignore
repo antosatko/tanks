@@ -5,3 +5,4 @@ __pycache__/
 /records
 # Their licence forbids handing them out as sound files.
 /assets/audio/*.ogg
+/trials/*/target

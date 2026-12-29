@@ -1,0 +1,20 @@
+# A trial of a physics engine beside the game's own driving. Not part of the game.
+[workspace]
+
+[package]
+name = "physics-trial"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+rapier3d = "0.36.1"
+glam = { version = "0.33", features = ["serde"] }
+tanks-core = { path = "../../crates/tanks-core" }
+tanks-net = { path = "../../crates/tanks-net" }
+tanks-sim = { path = "../../crates/tanks-sim" }
+serde = { version = "1", features = ["derive"] }
+postcard = { version = "1.1", features = ["use-std"] }
+
+[profile.release]
+debug = false
