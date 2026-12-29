@@ -1,9 +1,12 @@
 //! From how far tanks see each other, and what foliage does about it.
 
-use glam::Vec3;
-use tanks_core::{Assets, Hide, Rules, map::ObjectKind};
+use glam::{Quat, Vec2, Vec3, Vec3Swizzles};
+use tanks_core::{
+    Assets, Hide, Rules,
+    map::{ObjectDef, ObjectKind},
+};
 use tanks_sim::{
-    Battle, DT, Entry, Ground,
+    Battle, DT, Down, Entry, Felled, Ground,
     vehicle::{FLASH, Vehicle},
 };
 
@@ -136,9 +139,12 @@ fn a_felled_tree_hides_where_it_lies() {
     (tree.pos, tree.yaw, tree.scale) = (Vec3::ZERO, 30.0, 1.0);
     map.objects = vec![tree];
     let ground = Ground::new(map);
-    let [standing, lying] = &ground.leaves[..] else {
-        panic!("one crown, standing and lying")
+    let [standing] = &ground.leaves[..] else {
+        panic!("one crown")
     };
+    let mut felled = Down::default();
+    felled.add(&ground, Felled::pushed(&ground, 0, Vec2::new(0.6, 0.8)));
+    let lying = &felled.crowns[0];
     let (up, down) = (standing.whole.center, lying.whole.center);
     // It lies as far away as it was high, and still on the ground.
     assert!(
@@ -146,18 +152,20 @@ fn a_felled_tree_hides_where_it_lies() {
         "{up} {down}"
     );
     assert!((0.5..up.y).contains(&down.y));
-    let through = |p: Vec3, crushed: &[u32]| {
-        let far = p
-            .with_y(0.0)
-            .any_orthonormal_vector()
-            .with_y(0.0)
-            .normalize_or(Vec3::X)
-            * 60.0;
+    // It falls the way it was pushed.
+    let way = down.with_y(0.0).normalize();
+    assert!(way.dot(Vec3::new(0.6, 0.0, 0.8)) > 0.99, "{way}");
+    let through = |p: Vec3, crushed: &Down| {
+        // Across the way it fell.
+        let far = Vec3::new(-0.8, 0.0, 0.6) * 60.0;
         ground.veil(p - far, p + far, [0.0, 0.0], crushed)
     };
     let hides = standing.share;
-    assert_eq!([through(up, &[]), through(up, &[0])], [hides, 1.0]);
-    assert_eq!(through(down, &[0]), hides);
+    assert_eq!(
+        [through(up, &Down::default()), through(up, &felled)],
+        [hides, 1.0]
+    );
+    assert_eq!(through(down, &felled), hides);
     // Tanks fell the stem, not the crown.
     assert!(
         ground
@@ -165,4 +173,47 @@ fn a_felled_tree_hides_where_it_lies() {
             .iter()
             .all(|b| b.half.x < 0.5 && b.half.z < 0.5)
     );
+}
+
+#[test]
+fn what_is_run_over_lies_flat_and_away_from_the_tank() {
+    let assets = Assets::load(concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets")).unwrap();
+    let mut map = assets.map("chmelnice").unwrap();
+    map.heights.fill(0.0);
+    let mut kinds: Vec<_> = Vec::new();
+    for o in map.objects.iter().filter(|o| o.kind == ObjectKind::Crush) {
+        if o.crown.is_empty() && kinds.iter().all(|k: &ObjectDef| k.model != o.model) {
+            kinds.push(o.clone());
+        }
+    }
+    assert!(kinds.len() >= 3);
+    for (k, o) in kinds.iter_mut().enumerate() {
+        (o.pos, o.yaw) = (Vec3::X * k as f32 * 40.0, k as f32 * 35.0);
+    }
+    map.objects = kinds;
+    let ground = Ground::new(map);
+    for (k, b) in ground.crush.iter().enumerate() {
+        let o = &ground.map.objects[k];
+        for push in (0..8).map(|i| Vec2::from_angle(i as f32 * 0.8 + 0.1)) {
+            let felled = Felled::pushed(&ground, k as u32, push);
+            assert!(felled.way().dot(push) > -0.01, "{}: {push}", o.model);
+            let fall = felled.fall(&ground);
+            let rest = Quat::from_rotation_y(b.turn.to_angle());
+            let (pos, turned) = fall.at(b.center, rest, fall.angle);
+            let half = [Vec3::X, Vec3::Y, Vec3::Z]
+                .map(|a| (turned * (a * b.half)).y.abs())
+                .iter()
+                .sum::<f32>();
+            // It lies on the land, on its broad side.
+            assert!((pos.y - half).abs() < 0.2, "{}: {} {half}", o.model, pos.y);
+            // Posts may roll on any side.
+            let slim = b.half.xz().max_element() * 2.0 < b.half.y;
+            let low = if slim {
+                b.half.xz().length()
+            } else {
+                b.half.min_element()
+            };
+            assert!(half < low + 0.2, "{}: {half} high, {:?}", o.model, b.half);
+        }
+    }
 }

@@ -7,6 +7,7 @@ pub mod bots;
 pub mod combat;
 pub mod cover;
 pub mod drive;
+pub mod felled;
 pub mod geom;
 pub mod ground;
 pub mod gunnery;
@@ -15,6 +16,7 @@ pub mod record;
 pub mod vehicle;
 
 pub use battle::{Battle, Entry, Event, Hit, Reason, Winner};
+pub use felled::{Down, Felled};
 pub use ground::Ground;
 pub use vehicle::{Input, Vehicle};
 

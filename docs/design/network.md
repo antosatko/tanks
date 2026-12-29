@@ -28,6 +28,12 @@ and how far corrections moved the tank.
   so predictions hold. A client whose files give another result leaves with a notice.
 - The server ignores messages of more than 4096 bytes from a client.
 
+## What is run over
+
+`Crushed` names the object and the way it falls, in one byte (`felled.rs`): the way the tank moved where it struck
+it, or beside what stands there. Fences, hedges and wagons tip over their long side. How it lies follows from the
+map, so server and clients agree on where a felled crown hides tanks. `--felled` shows a map with all of it down.
+
 ## After the battle
 
 - `Report` tells a player about their own tank only: when it is destroyed, and before `Over`. It lists the last

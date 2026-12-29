@@ -10,6 +10,7 @@ use crate::{
     armor::Armor,
     bots::{Bots, Hunch},
     combat::Shell,
+    felled::{Down, Felled},
     geom::{Dice, Rect2, facing},
     ground::Ground,
     vehicle::{Input, Shape, Vehicle},
@@ -107,9 +108,7 @@ pub enum Event {
         by: u8,
         reason: Reason,
     },
-    Crushed {
-        object: u32,
-    },
+    Crushed(Felled),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -142,7 +141,7 @@ pub struct Battle {
     pub winner: Option<Winner>,
     pub events: Vec<Event>,
     /// Objects flattened so far.
-    pub crushed: Vec<u32>,
+    pub crushed: Down,
     /// Pairs of tanks that touch or just did, and when last.
     touching: Vec<(usize, usize, f32)>,
     pub(crate) dice: Dice,
@@ -199,7 +198,7 @@ impl Battle {
             time: 0.0,
             winner: None,
             events: Vec::new(),
-            crushed: Vec::new(),
+            crushed: Down::default(),
             touching: Vec::new(),
             dice: Dice::new(seed),
             next_shell: 0,
@@ -394,7 +393,7 @@ impl Battle {
     fn crush(&mut self) {
         let ground = self.ground.clone();
         for v in &self.vehicles {
-            if v.body.speed.abs() < 0.3 {
+            if v.body.speed.abs() < 0.3 && v.body.spin.abs() < 0.05 {
                 continue;
             }
             let mine = v.body.outline(&v.tank);
@@ -404,10 +403,23 @@ impl Battle {
                     half: Vec2::new(b.half.x, b.half.z),
                     turn: b.turn,
                 };
-                if mine.push_out(&block).is_some() && !self.crushed.contains(&b.object) {
-                    self.crushed.push(b.object);
-                    self.events.push(Event::Crushed { object: b.object });
+                let Some(out) = mine.push_out(&block) else {
+                    return;
+                };
+                if self.crushed.has(b.object) {
+                    return;
                 }
+                // The way the tank moves where it strikes, and a little away from it.
+                let arm = block.center - mine.center;
+                let ahead = facing(v.body.yaw) * v.body.speed;
+                let push = ahead + Vec2::new(arm.y, -arm.x) * v.body.spin;
+                if push.length() < 0.3 {
+                    return;
+                }
+                let push = push.normalize() - out.normalize_or_zero() * 0.4;
+                let felled = Felled::pushed(&ground, b.object, push);
+                self.crushed.add(&ground, felled);
+                self.events.push(Event::Crushed(felled));
             });
         }
     }

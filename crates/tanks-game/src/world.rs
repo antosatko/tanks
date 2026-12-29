@@ -12,8 +12,10 @@ use tanks_core::{GroundKind, ObjectKind};
 use tanks_sim::{
     Event,
     battle::BESIDE,
+    felled::{Fall, Felled},
     geom::{Block, unturn},
     ground::{Foliage, Ground},
+    gunnery::GRAVITY,
 };
 
 use crate::{
@@ -65,12 +67,17 @@ fn outline(args: Res<crate::args::Args>, field: Res<Battlefield>, mut gizmos: Gi
         .blocks
         .iter()
         .for_each(|b| draw(b, Color::srgb(1.0, 0.1, 0.1)));
-    for leaves in &ground.leaves {
-        if leaves.lying == field.start.crushed.contains(&leaves.whole.object) {
-            let paint = |b| draw(b, Color::srgb(1.0, 0.9, 0.1));
-            leaves.parts.iter().for_each(paint);
-        }
-    }
+    let down = |l: &&Foliage| {
+        let object = l.whole.object;
+        !field.start.crushed.iter().any(|f| f.object == object)
+    };
+    let mut paint = |l: &Foliage| {
+        let paint = |b| draw(b, Color::srgb(1.0, 0.9, 0.1));
+        l.parts.iter().for_each(paint);
+    };
+    ground.leaves.iter().filter(down).for_each(&mut paint);
+    let lying = field.start.crushed.iter().filter_map(|f| f.crown(ground));
+    lying.for_each(|l| paint(&l));
 }
 
 /// How the light of the sky compares to a mood's `brightness`; what is left of
@@ -129,17 +136,27 @@ struct Thing(u32);
 /// Foliage, which one looks through from right beside it.
 #[derive(Component)]
 struct Leaves {
-    /// Its number among the ground's.
-    at: usize,
+    /// The box round it.
+    whole: Block,
+    /// Whether it is a tree's, whose stem stays to be seen.
+    crown: bool,
     /// Whether it is thin now.
     thin: bool,
 }
 
 /// The foliage of an object as it stands or, once felled, lies.
-fn leaves(ground: &Ground, object: u32, lying: bool) -> Option<Leaves> {
-    let mine = |l: &Foliage| l.whole.object == object && l.lying == lying;
-    let at = ground.leaves.iter().position(mine)?;
-    Some(Leaves { at, thin: false })
+fn leaves(ground: &Ground, object: u32, felled: Option<Felled>) -> Option<Leaves> {
+    let of = |l: &Foliage| Leaves {
+        whole: l.whole,
+        crown: l.crown,
+        thin: false,
+    };
+    match felled.and_then(|f| f.crown(ground)) {
+        Some(lying) => Some(of(&lying)),
+        None => (ground.leaves.iter())
+            .find(|l| l.whole.object == object)
+            .map(of),
+    }
 }
 
 /// The see-through twin of each material of the foliage.
@@ -153,9 +170,12 @@ struct Solid(Handle<StandardMaterial>);
 /// A thing that a tank has run over.
 #[derive(Component)]
 struct Falling {
-    done: f32,
-    axis: Vec3,
+    fall: Fall,
+    /// How far it has tipped, and how fast it does.
     angle: f32,
+    spin: f32,
+    /// Where it stood.
+    pos: Vec3,
     rest: Quat,
 }
 
@@ -169,9 +189,9 @@ fn build(
 ) {
     if args.felled {
         let ground = field.ground.clone();
-        let trees = ground.leaves.iter().filter(|l| l.lying);
-        let trees = trees.map(|l| l.whole.object);
-        field.start.crushed.extend(trees);
+        let things = ground.crush.iter().map(|b| b.object);
+        let all = things.map(|o| Felled::pushed(&ground, o, Vec2::from_angle(o as f32)));
+        field.start.crushed.extend(all);
     }
     let ground = &*field.ground;
     let map = &ground.map;
@@ -216,16 +236,18 @@ fn build(
     for (i, o) in map.objects.iter().enumerate() {
         let mut rotation = Quat::from_rotation_y(o.yaw.to_radians());
         // Who comes later finds what has been run over lying there.
-        let down = field.start.crushed.contains(&(i as u32));
-        if down {
-            let (axis, angle) = ground.fall(i as u32);
-            rotation = Quat::from_axis_angle(axis, angle) * rotation;
+        let mut pos = o.pos;
+        let mut crushed = field.start.crushed.iter();
+        let down = crushed.find(|f| f.object == i as u32).copied();
+        if let Some(felled) = down {
+            let fall = felled.fall(ground);
+            (pos, rotation) = fall.at(pos, rotation, fall.angle);
         }
         let scene = GltfAssetLabel::Scene(0).from_asset(o.model.clone());
         let mut thing = commands.spawn((
             Thing(i as u32),
             WorldAssetRoot(server.load(scene)),
-            Transform::from_translation(o.pos)
+            Transform::from_translation(pos)
                 .with_rotation(rotation)
                 .with_scale(Vec3::splat(o.scale)),
             here.clone(),
@@ -290,27 +312,32 @@ fn crush(
     mut commands: Commands,
 ) {
     for Happened(event) in events.read() {
-        let Event::Crushed { object } = event else {
+        let Event::Crushed(felled) = event else {
             continue;
         };
-        let Some((entity, _, place, hiding)) = things.iter().find(|t| t.1.0 == *object) else {
+        let Some((entity, _, place, hiding)) = things.iter().find(|t| t.1.0 == felled.object)
+        else {
             continue;
         };
-        if field.ground.map.objects[*object as usize].kind != ObjectKind::Crush {
+        if field.ground.map.objects[felled.object as usize].kind != ObjectKind::Crush {
             continue;
         }
-        let (axis, angle) = field.ground.fall(*object);
+        let fall = felled.fall(&field.ground);
         commands.entity(entity).insert(Falling {
-            done: 0.0,
-            axis,
-            angle,
+            fall,
+            angle: 0.0,
+            // The knock of the tank.
+            spin: 0.5 + 1.5 / fall.tall,
+            pos: place.translation,
             rest: place.rotation,
         });
-        if let (Some(now), Some(down)) = (hiding, leaves(&field.ground, *object, true)) {
+        if let (Some(now), Some(down)) =
+            (hiding, leaves(&field.ground, felled.object, Some(*felled)))
+        {
             let thin = now.thin;
             commands.entity(entity).insert(Leaves { thin, ..down });
         }
-        field.start.crushed.push(*object);
+        field.start.crushed.push(*felled);
     }
 }
 
@@ -338,8 +365,7 @@ fn thin(
         .filter(|t| t.hp > 0);
     let own = own.map(|t| t.pose.body.pos);
     for (entity, mut now) in &mut leaves {
-        let foliage = &field.ground.leaves[now.at];
-        let whole = &foliage.whole;
+        let (whole, crown) = (now.whole, now.crown);
         // A little late to come back, so that it does not flicker.
         let late = if now.thin { 1.0 } else { 0.0 };
         let near = |p: Vec3, d: f32| {
@@ -356,7 +382,7 @@ fn thin(
             };
             // Of a tree the stem stays.
             let leafy = |n: &GltfMaterialName| n.0.starts_with("leaves") || n.0 == "thicket";
-            if foliage.crown && !name.is_some_and(leafy) {
+            if crown && !name.is_some_and(leafy) {
                 continue;
             }
             // The scene may still be loading: then it is tried again.
@@ -389,10 +415,20 @@ fn thin(
 
 fn topple(time: Res<Time>, mut falling: Query<(&mut Falling, &mut Transform)>) {
     for (mut f, mut place) in &mut falling {
-        if f.done < 1.0 {
-            f.done = (f.done + time.delta_secs() * 1.4).min(1.0);
-            let angle = f.done * f.done * f.angle;
-            place.rotation = Quat::from_axis_angle(f.axis, angle) * f.rest;
+        if f.spin == 0.0 {
+            continue;
         }
+        // As a rod falls that stands on its end.
+        let dt = time.delta_secs().min(0.05);
+        f.spin += 1.5 * GRAVITY / f.fall.tall * f.angle.sin() * dt;
+        f.angle += f.spin * dt;
+        if f.angle >= f.fall.angle {
+            f.angle = f.fall.angle;
+            // It bounces once or twice, less each time.
+            let back = -f.spin * 0.2;
+            f.spin = if back < -0.12 { back } else { 0.0 };
+        }
+        let (pos, rotation) = f.fall.at(f.pos, f.rest, f.angle);
+        (place.translation, place.rotation) = (pos, rotation);
     }
 }

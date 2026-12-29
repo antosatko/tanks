@@ -372,7 +372,7 @@ impl Server {
         player.seat = seat;
         let mut start = start.clone();
         start.you = seat.map(|s| s as u8);
-        start.crushed = battle.crushed.clone();
+        start.crushed = battle.crushed.list.clone();
         self.send(id, &ServerMsg::Start(Box::new(start)));
     }
 

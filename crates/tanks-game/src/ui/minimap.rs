@@ -149,8 +149,7 @@ fn draw(ground: &Ground) -> Image {
     }
     // Foliage, the darker the better it hides; then houses and walls, as the
     // shells meet them.
-    let standing = ground.leaves.iter().filter(|l| !l.lying);
-    let leaves = standing.map(|l| {
+    let leaves = ground.leaves.iter().map(|l| {
         let paint = match l.share {
             s if s > 0.6 => [142, 168, 84],
             s if s > 0.4 => [74, 122, 48],

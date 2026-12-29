@@ -6,9 +6,9 @@ use glam::{Vec2, Vec3};
 use renet::{ChannelConfig, ConnectionConfig, SendType};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use tanks_core::{Rules, Setup};
-use tanks_sim::{Event, Input, Vehicle, Winner, drive::Body, record::Blow, vehicle::Shape};
+use tanks_sim::{Event, Felled, Input, Vehicle, Winner, drive::Body, record::Blow, vehicle::Shape};
 
-pub const VERSION: u32 = 9;
+pub const VERSION: u32 = 10;
 /// Tells this game's packets from others, and one version's from another's.
 pub const PROTOCOL: u64 = 0x7A4E_4B53_0000_0000 | VERSION as u64;
 pub const DEFAULT_PORT: u16 = 27020;
@@ -136,7 +136,7 @@ pub struct MatchStart {
     /// The receiver's place in the roster, or none for a spectator.
     pub you: Option<u8>,
     /// Objects already flattened when joining late.
-    pub crushed: Vec<u32>,
+    pub crushed: Vec<Felled>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
