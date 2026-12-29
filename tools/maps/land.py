@@ -8,6 +8,9 @@ from pathlib import Path
 import numpy as np
 from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates
 
+import vision
+from glb import foot
+
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "assets" / "maps"
 BOXES = json.loads(Path(__file__).with_name("boxes.json").read_text(encoding="utf-8"))
@@ -69,7 +72,20 @@ class Land:
         i, j = int(v), int(u)
         v, u = v - i, u - j
         h = self.h
-        return float((h[i, j] * (1 - u) + h[i, j + 1] * u) * (1 - v) + (h[i + 1, j] * (1 - u) + h[i + 1, j + 1] * u) * v)
+        # Two triangles a cell, as the game draws it.
+        if u + v <= 1:
+            return float(h[i, j] + (h[i, j + 1] - h[i, j]) * u + (h[i + 1, j] - h[i, j]) * v)
+        return float(h[i + 1, j + 1] + (h[i + 1, j] - h[i + 1, j + 1]) * (1 - u) + (h[i, j + 1] - h[i + 1, j + 1]) * (1 - v))
+
+    def air(self, o):
+        """How far a thing must sink for all its foot to be in the ground. A tree has a thin stem."""
+        c, s = math.cos(math.radians(o["yaw"])), math.sin(math.radians(o["yaw"]))
+        if o["model"].startswith(("tree", "spruce", "palm", "pole", "street-lamp")):
+            rim = np.array([(0.3 * math.cos(a), 0, 0.3 * math.sin(a)) for a in range(6)])
+        else:
+            rim = foot(ROOT / "assets/props" / f"{o['model']}.glb") * o["scale"]
+        gaps = [y - self.height(o["x"] + x * c + z * s, o["z"] - x * s + z * c) for x, y, z in rim]
+        return max(0.0, self.height(o["x"], o["z"]) + max(gaps) + 0.02)
 
     def ground(self, x, z):
         i, j = (int(np.clip(round((v + self.half) / self.cell), 0, self.size - 1)) for v in (z, x))
@@ -245,7 +261,7 @@ class Land:
             for dx, dz in rings:
                 px, pz = x + dx, z + dz
                 if np.hypot(lines[:, 0] - px, lines[:, 1] - pz).min() > reach + 3 and (not self.solids or self.gap(px, pz) > reach + 4.6):
-                    self.put(model, px, pz, yaw, scale, sink=sink)
+                    self.put(model, px, pz, yaw, scale, sink=sink, pad=None if model == "rock" else 2.5)
                     break
             else:
                 lost += 1
@@ -280,61 +296,76 @@ class Land:
                 spots.append((x, z))
         return spots
 
-    def ambushes(self, count):
-        """Pairs of bushes, as many on each side, that a tank can wait behind and watch a
-        route from. The better the view, the lighter the bush."""
+    def hides(self):
+        """Plants the bushes of this map's places for playing around vision (vision.py), and
+        thins the scattered ones. Comes after everything else that is planted."""
+        places = vision.PLACES.exists() and json.loads(vision.PLACES.read_text(encoding="utf-8")).get(self.id) or []
+        self.thin(places)
+        for place in places:
+            # Medium ones: behind a row of dense ones a gun could fire unseen until one stands beside it.
+            spots, way = vision.ahead(place)
+            for x, z in spots:
+                self.put("bush-medium", x, z, facing(*way), place.get("scale", vision.SCALE))
+
+    def thin(self, places, room=18):
+        """Takes away scattered bushes that serve nothing: on slopes, on the lanes, before doors,
+        in the view of the places, in clumps, or where one sees no lane from behind them."""
         top = self.h.copy()
         for x, z, hx, hz, yaw in self.solids:
             here = self.window(x, z, math.hypot(hx, hz) + 1)
             c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
             dx, dz = self.X[here] - x, self.Z[here] - z
             top[here] += 5.0 * ((np.abs(dx * c - dz * s) < hx) & (np.abs(dx * s + dz * c) < hz))
-        at = lambda grid, x, z: grid[np.clip(((z + self.half) / self.cell).round().astype(int), 0, self.size - 1), np.clip(((x + self.half) / self.cell).round().astype(int), 0, self.size - 1)]
-        every = []
+        at = lambda grid, p: map_coordinates(grid, [(p[..., 1] + self.half) / self.cell, (p[..., 0] + self.half) / self.cell], order=0, mode="nearest")
+        lanes = []
         for route in self.routes:
             p = np.array(route["points"])
-            run = np.hypot(*np.diff(p, axis=0).T).sum()
-            every.append(np.stack(self.trace(p, np.arange(0, run, 12)), 1))
-        lane = np.vstack(every)
-        bases = [np.array(t["base"]["pos"], float) for t in self.teams]
-        t = np.linspace(0.04, 0.97, 60)[:, None]
-        found = []
-        for x, z in lane:
-            for _ in range(2):
-                a, r = self.rng.uniform(0, 2 * math.pi), self.rng.uniform(16, 50)
-                spot = np.array([x + r * math.cos(a), z + r * math.sin(a)])
-                near = np.hypot(*(lane - spot).T)
-                home = [math.dist(spot, b) for b in bases]
-                if near.min() < 13 or min(home) < 100 or not self.clear(*spot, 4.5):
+            lanes.append(np.stack(self.trace(p, np.arange(0, np.hypot(*np.diff(p, axis=0).T).sum(), 10)), 1))
+        lanes = np.vstack(lanes)
+        t = np.linspace(0.04, 0.97, 50)[:, None]
+
+        def views(x, z):
+            """How many points of the lanes one sees past a bush from right behind it, at most."""
+            most = 0
+            for a in np.arange(0, math.tau, math.pi / 4):
+                way = np.array([math.cos(a), math.sin(a)])
+                spot = np.array([x, z]) - way * 7
+                to = lanes - spot
+                far = np.hypot(*to.T)
+                seen = lanes[(far > 70) & (far < 280) & (to @ way > far * 0.94)]
+                if len(seen) <= most:
                     continue
-                seen = lane[(near > 90) & (near < 270)]
-                eye, foot = self.height(*spot) + 2.2, at(self.h, *seen.T) + 1.6
-                line = spot[None, None] + (seen - spot)[None] * t[:, :, None]
-                level = eye + (foot - eye) * t
-                seen = seen[(at(top, line[..., 0], line[..., 1]) < level).all(0)]
-                if len(seen) < 6:
-                    continue
-                # Towards the other team, within 35 degrees to each side.
-                foe = bases[int(home[0] < home[1])] - spot
-                ways = np.arctan2(seen[:, 1] - spot[1], seen[:, 0] - spot[0])
-                turn = lambda b: np.abs((ways - b + math.pi) % (2 * math.pi) - math.pi)
-                best = max(ways, key=lambda b: ((turn(b) < 0.6).sum() * (1.0 if math.cos(b) * foe[0] + math.sin(b) * foe[1] > 0 else 0.35)))
-                found.append((int((turn(best) < 0.6).sum()), int(home[0] > home[1]), *spot, best))
-        found.sort(reverse=True)
-        taken, left = [], [count // 2, count // 2]
-        for score, side, x, z, way in found:
-            fx, fz = math.cos(way), math.sin(way)
-            pair = [(x + fx * 6 - fz * k, z + fz * 6 + fx * k) for k in (-2.1, 2.1)]
-            if not left[side] or any(math.dist((x, z), q[:2]) < 48 for q in taken) or not all(self.clear(*q, 3.0) for q in pair):
+                eye, foot = self.height(*spot) + 2.2, at(self.h, seen) + 1.6
+                line = spot + (seen - spot)[None] * t[:, :, None]
+                most = max(most, int((at(top, line) < eye + (foot - eye) * t).all(0).sum()))
+            return most
+
+        def bars(x, z):
+            """Whether a bush there spoils a place: stands about it or in its view."""
+            for q in places:
+                (sx, sz), (tx, tz) = q["spot"], q["target"]
+                far = math.dist(q["spot"], q["target"])
+                along = ((x - sx) * (tx - sx) + (z - sz) * (tz - sz)) / far
+                across = abs((x - sx) * (tz - sz) - (z - sz) * (tx - sx)) / far
+                # From its answer one must see it.
+                ax, az = q["answer"]
+                t = min(max(((x - sx) * (ax - sx) + (z - sz) * (az - sz)) / math.dist(q["spot"], q["answer"]) ** 2, 0), 1)
+                if math.dist((x, z), q["spot"]) < 30 or math.dist((x, z), (sx + (ax - sx) * t, sz + (az - sz) * t)) < 9 or 0 < along < min(far, 75) and across < 6 + along * 0.23:
+                    return True
+            return False
+
+        loose = [o for o in self.objects if o["model"].startswith("bush-")]
+        kept = []
+        for o in loose:
+            x, z = o["x"], o["z"]
+            if self.air(o) > 0.5 or np.hypot(*(lanes - (x, z)).T).min() < 11 or self.gap(x, z) < 5 or bars(x, z):
                 continue
-            left[side] -= 1
-            taken.append((x, z, side))
-            rank = sum(q[2] == side for q in taken) - 1
-            model = ("bush-light", "bush-medium", "bush-dense")[min(rank * 3 // (count // 2), 2)]
-            for q in pair:
-                self.put(model, *q, facing(fx, fz))
-        if any(left):
-            print(f"{self.id}: {left} ambushes found no place")
+            if any(math.dist((x, z), (q["x"], q["z"])) < room for q in kept) or views(x, z) < 4:
+                continue
+            kept.append(o)
+        gone = {id(o) for o in loose} - {id(o) for o in kept}
+        self.objects = [o for o in self.objects if id(o) not in gone]
+        print(f"{self.id}: {len(kept)} of {len(loose)} scattered bushes stay, {len(places)} places")
 
     # Teams
 
@@ -360,7 +391,11 @@ class Land:
         for o in self.objects:
             entry = BOXES[o["model"]]
             boxes = entry["boxes"] if o["kind"] != "decor" or "hide" in entry else []
-            y = self.height(o["x"], o["z"]) - o["sink"]
+            # Rocks and bushes have roots, houses a pad; what still shows air sinks.
+            deep = self.air(o)
+            if o["kind"] == "crush":  # but no fence or vine may vanish
+                deep = min(deep, 1.2, 0.35 * entry["high"][1] * o["scale"])
+            y = self.height(o["x"], o["z"]) - max(o["sink"], deep)
             objects.append({"model": f"props/{o['model']}.glb", "pos": [round(float(o["x"]), 2), round(y, 2), round(float(o["z"]), 2)], "yaw": round(o["yaw"], 1), "scale": o["scale"], "kind": o["kind"], **({"hide": entry["hide"]} if "hide" in entry else {}), "boxes": boxes})
         head = {
             "id": self.id, "name": self.name, "about": self.about, "size": self.size, "cell": self.cell, "water": self.water,

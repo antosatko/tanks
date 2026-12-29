@@ -1,0 +1,64 @@
+{
+ "chmelnice": [
+  {"name": "Village street scout, west", "kind": "scout", "team": 0, "spot": [-64, -8], "target": [52, -26], "back": [-64, 0], "answer": [102, -206], "lane": "Village street", "metres": 120, "exposed": 0.13, "way": 311, "foe": 347, "open": 8},
+  {"name": "Orchard hill scout, northeast", "kind": "scout", "team": 1, "spot": [88, -80], "target": [-12, -191], "back": [108, -82], "answer": [-94, -86], "lane": "Orchard hill", "metres": 120, "exposed": 0.07, "way": 305, "foe": 300, "open": 10, "scale": 1.8},
+  {"name": "Village street gun, north", "kind": "gun", "team": 0, "spot": [-48, -232], "target": [-104, -8], "back": [-40, -264], "answer": [-98, -193], "lane": "Village street", "metres": 150, "exposed": 0.05, "way": 407, "foe": 519, "open": 20},
+  {"name": "South street gun, north", "kind": "gun", "team": 1, "spot": [64, -236], "target": [69, 22], "back": [68, -264], "answer": [-2, -217], "lane": "South street", "metres": 114, "exposed": 0.03, "way": 396, "foe": 436, "open": 8}
+ ],
+ "cihelna": [
+  {"name": "Clay pit gun, northwest", "kind": "gun", "team": 0, "spot": [-72, -80], "target": [-148, -206], "back": [-62, -84], "answer": [-108, 175], "lane": "Clay pit", "metres": 150, "exposed": 0.12, "way": 262, "foe": 179, "open": 20},
+  {"name": "Works street gun, south", "kind": "gun", "team": 1, "spot": [0, 80], "target": [105, -18], "back": [-8, 100], "answer": [-9, -178], "lane": "Works street", "metres": 162, "exposed": 0.13, "way": 255, "foe": 154, "open": 13},
+  {"name": "Terraces scout, northeast", "kind": "scout", "team": 0, "spot": [368, -176], "target": [180, -192], "back": [364, -158], "answer": [177, -16], "lane": "Terraces", "metres": 198, "exposed": 0.14, "way": 424, "foe": 408, "open": 8},
+  {"name": "Pit rim scout, west", "kind": "scout", "team": 1, "spot": [-368, 72], "target": [-207, 198], "back": [-372, 82], "answer": [-209, -131], "lane": "Pit rim", "metres": 216, "exposed": 0.08, "way": 439, "foe": 276, "open": 44},
+  {"name": "Pit rim gun, northwest", "kind": "gun", "team": 0, "spot": [-344, -184], "target": [-344, -10], "back": [-362, -184], "answer": [-158, -5], "lane": "Pit rim", "metres": 294, "exposed": 0.25, "way": 358, "foe": 367, "open": 18},
+  {"name": "Pit rim gun, southwest", "kind": "gun", "team": 1, "spot": [-336, 216], "target": [-347, 57], "back": [-316, 216], "answer": [-215, -12], "lane": "Pit rim", "metres": 288, "exposed": 0.29, "way": 343, "foe": 376, "open": 20}
+ ],
+ "hradby": [
+  {"name": "Breach gun, south", "kind": "gun", "team": 0, "spot": [-8, 128], "target": [-147, 45], "back": [0, 112], "answer": [79, -1], "lane": "Breach", "metres": 174, "exposed": 0.15, "way": 342, "foe": 218, "open": 31},
+  {"name": "Town gate gun, north", "kind": "gun", "team": 1, "spot": [-16, -216], "target": [97, -137], "back": [-28, -216], "answer": [-12, -99], "lane": "Town gate", "metres": 156, "exposed": 0.18, "way": 338, "foe": 376, "open": 10, "scale": 1.8},
+  {"name": "Breach scout, southwest", "kind": "scout", "team": 0, "spot": [-40, 24], "target": [-183, 57], "back": [-34, 14], "answer": [97, 43], "lane": "Breach", "metres": 240, "exposed": 0.12, "way": 311, "foe": 217, "open": 51},
+  {"name": "Mill stream scout, southeast", "kind": "scout", "team": 1, "spot": [192, 248], "target": [39, 253], "back": [186, 262], "answer": [54, 59], "lane": "Mill stream", "metres": 276, "exposed": 0.18, "way": 334, "foe": 402, "open": 26},
+  {"name": "Mill stream gun, southwest", "kind": "gun", "team": 0, "spot": [-104, 248], "target": [40, 253], "back": [-126, 252], "answer": [-24, 3], "lane": "Mill stream", "metres": 174, "exposed": 0.3, "way": 293, "foe": 322, "open": 22},
+  {"name": "Mill stream gun, southeast", "kind": "gun", "team": 1, "spot": [136, 192], "target": [251, 105], "back": [128, 232], "answer": [-119, 183], "lane": "Mill stream", "metres": 198, "exposed": 0.25, "way": 299, "foe": 245, "open": 55}
+ ],
+ "sklepy": [
+  {"name": "Meadows scout, south", "kind": "scout", "team": 0, "spot": [-96, 360], "target": [52, 323], "back": [-110, 346], "answer": [63, 157], "lane": "Meadows", "metres": 168, "exposed": 0.18, "way": 430, "foe": 384, "open": 12},
+  {"name": "Vineyards scout, north", "kind": "scout", "team": 1, "spot": [32, -312], "target": [252, -209], "back": [32, -292], "answer": [-200, -199], "lane": "Vineyards", "metres": 156, "exposed": 0.18, "way": 429, "foe": 301, "open": 23},
+  {"name": "Village gun, south", "kind": "gun", "team": 0, "spot": [32, 224], "target": [-90, 148], "back": [58, 206], "answer": [86, -28], "lane": "Village", "metres": 252, "exposed": 0.16, "way": 453, "foe": 294, "open": 46},
+  {"name": "Meadows gun, southeast", "kind": "gun", "team": 1, "spot": [184, 360], "target": [302, 220], "back": [148, 372], "answer": [79, 124], "lane": "Meadows", "metres": 246, "exposed": 0.12, "way": 464, "foe": 478, "open": 38},
+  {"name": "Village gun, southwest", "kind": "gun", "team": 0, "spot": [-96, 40], "target": [21, 157], "back": [-120, 20], "answer": [152, -31], "lane": "Village", "metres": 216, "exposed": 0.25, "way": 282, "foe": 227, "open": 24},
+  {"name": "Cellar lane gun, east", "kind": "gun", "team": 1, "spot": [120, 0], "target": [240, -75], "back": [112, -30], "answer": [-135, 0], "lane": "Cellar lane", "metres": 210, "exposed": 0.27, "way": 266, "foe": 251, "open": 50, "scale": 1.8}
+ ],
+ "uhelna": [
+  {"name": "Haul road gun, northwest", "kind": "gun", "team": 0, "spot": [-128, -208], "target": [12, -223], "back": [-112, -220], "answer": [66, -57], "lane": "Haul road", "metres": 252, "exposed": 0.18, "way": 322, "foe": 312, "open": 32},
+  {"name": "Haul road gun, southeast", "kind": "gun", "team": 1, "spot": [40, 48], "target": [-195, -143], "back": [70, 48], "answer": [-199, 145], "lane": "Haul road", "metres": 252, "exposed": 0.21, "way": 345, "foe": 198, "open": 11},
+  {"name": "Spoil heaps scout, southwest", "kind": "scout", "team": 0, "spot": [-192, 304], "target": [-286, 216], "back": [-202, 320], "answer": [58, 242], "lane": "Spoil heaps", "metres": 192, "exposed": 0.19, "way": 328, "foe": 417, "open": 16},
+  {"name": "Coal face scout, northeast", "kind": "scout", "team": 1, "spot": [48, -88], "target": [-89, -35], "back": [50, -112], "answer": [-209, -115], "lane": "Coal face", "metres": 240, "exposed": 0.13, "way": 332, "foe": 198, "open": 19},
+  {"name": "Spoil heaps gun, south (team 1)", "kind": "gun", "team": 0, "spot": [-40, 256], "target": [-168, 269], "back": [-62, 248], "answer": [150, 110], "lane": "Spoil heaps", "metres": 150, "exposed": 0.22, "way": 396, "foe": 263, "open": 37},
+  {"name": "Spoil heaps gun, south (team 2)", "kind": "gun", "team": 1, "spot": [104, 288], "target": [227, 220], "back": [106, 294], "answer": [-148, 234], "lane": "Spoil heaps", "metres": 150, "exposed": 0.1, "way": 420, "foe": 299, "open": 53, "scale": 1.65}
+ ],
+ "vrty": [
+  {"name": "Oil road gun, west", "kind": "gun", "team": 0, "spot": [-104, 40], "target": [15, -1], "back": [-104, 28], "answer": [-42, -210], "lane": "Oil road", "metres": 192, "exposed": 0.24, "way": 316, "foe": 390, "open": 8},
+  {"name": "Oil road gun, north", "kind": "gun", "team": 1, "spot": [40, -128], "target": [20, -4], "back": [20, -132], "answer": [-152, 45], "lane": "Oil road", "metres": 132, "exposed": 0.22, "way": 328, "foe": 277, "open": 17},
+  {"name": "Oil road scout, south", "kind": "scout", "team": 0, "spot": [-32, 176], "target": [-175, 212], "back": [-22, 184], "answer": [-17, -42], "lane": "Oil road", "metres": 228, "exposed": 0.12, "way": 325, "foe": 415, "open": 6},
+  {"name": "Dry river bed scout, east", "kind": "scout", "team": 1, "spot": [192, 16], "target": [19, 1], "back": [208, 30], "answer": [-47, 113], "lane": "Dry river bed", "metres": 174, "exposed": 0.13, "way": 303, "foe": 324, "open": 13},
+  {"name": "Dunes scout, northwest", "kind": "scout", "team": 0, "spot": [-280, -192], "target": [-154, -192], "back": [-270, -224], "answer": [-181, -125], "lane": "Dunes", "metres": 156, "exposed": 0.09, "way": 452, "foe": 549, "open": 51},
+  {"name": "Dunes scout, north", "kind": "scout", "team": 1, "spot": [-72, -280], "target": [-190, -178], "back": [-66, -270], "answer": [-76, -217], "lane": "Dunes", "metres": 204, "exposed": 0.21, "way": 420, "foe": 538, "open": 4}
+ ],
+ "vylov": [
+  {"name": "Hamlet scout, southeast (team 1)", "kind": "scout", "team": 0, "spot": [152, 272], "target": [11, 267], "back": [154, 288], "answer": [109, 203], "lane": "Hamlet", "metres": 186, "exposed": 0.05, "way": 461, "foe": 551, "open": 10},
+  {"name": "Hamlet scout, southeast (team 2)", "kind": "scout", "team": 1, "spot": [248, 160], "target": [129, 241], "back": [254, 166], "answer": [146, 153], "lane": "Hamlet", "metres": 246, "exposed": 0.05, "way": 478, "foe": 483, "open": 7},
+  {"name": "Quarry gun, northwest", "kind": "gun", "team": 0, "spot": [-248, -136], "target": [-167, -255], "back": [-236, -124], "answer": [-3, -56], "lane": "Quarry", "metres": 150, "exposed": 0.26, "way": 451, "foe": 403, "open": 6},
+  {"name": "Forest gun, east", "kind": "gun", "team": 1, "spot": [440, 152], "target": [248, 319], "back": [422, 146], "answer": [269, 152], "lane": "Forest", "metres": 162, "exposed": 0.21, "way": 487, "foe": 613, "open": 6},
+  {"name": "Forest gun, south", "kind": "gun", "team": 0, "spot": [152, 472], "target": [252, 312], "back": [148, 428], "answer": [140, 307], "lane": "Forest", "metres": 246, "exposed": 0.16, "way": 494, "foe": 650, "open": 50},
+  {"name": "Lower dam gun, north", "kind": "gun", "team": 1, "spot": [-128, -400], "target": [-13, -300], "back": [-168, -408], "answer": [-146, -143], "lane": "Lower dam", "metres": 216, "exposed": 0.17, "way": 453, "foe": 481, "open": 32}
+ ],
+ "zimnik": [
+  {"name": "Sanatorium road scout, northeast (team 1)", "kind": "scout", "team": 0, "spot": [136, -296], "target": [266, -135], "back": [142, -304], "answer": [109, -39], "lane": "Sanatorium road", "metres": 234, "exposed": 0.06, "way": 435, "foe": 300, "open": 3},
+  {"name": "Sanatorium road scout, northeast (team 2)", "kind": "scout", "team": 1, "spot": [224, -232], "target": [298, -74], "back": [238, -240], "answer": [107, -232], "lane": "Sanatorium road", "metres": 252, "exposed": 0.06, "way": 411, "foe": 398, "open": 51},
+  {"name": "Village gun, north", "kind": "gun", "team": 0, "spot": [32, -160], "target": [-198, -176], "back": [28, -148], "answer": [218, 19], "lane": "Village", "metres": 156, "exposed": 0.21, "way": 339, "foe": 176, "open": 23},
+  {"name": "Ice gun, south", "kind": "gun", "team": 1, "spot": [8, 128], "target": [-162, -42], "back": [12, 124], "answer": [-247, 92], "lane": "Ice", "metres": 162, "exposed": 0.1, "way": 328, "foe": 351, "open": 4},
+  {"name": "Sanatorium road gun, north", "kind": "gun", "team": 0, "spot": [48, -376], "target": [-128, -286], "back": [60, -344], "answer": [234, -197], "lane": "Sanatorium road", "metres": 210, "exposed": 0.25, "way": 364, "foe": 373, "open": 46},
+  {"name": "Sanatorium road gun, northeast", "kind": "gun", "team": 1, "spot": [352, -192], "target": [195, -220], "back": [330, -158], "answer": [119, -88], "lane": "Sanatorium road", "metres": 156, "exposed": 0.31, "way": 351, "foe": 447, "open": 41, "scale": 1.8}
+ ]
+}

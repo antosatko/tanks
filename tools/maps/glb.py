@@ -1,7 +1,9 @@
 """Reads and writes the little of binary glTF that the map tools need."""
 
 import json
+import math
 import struct
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -68,6 +70,20 @@ def meshes(path):
 def bounds(path):
     pts = np.vstack([m[2] for m in meshes(path)])
     return pts.min(0), pts.max(0)
+
+
+@lru_cache(None)
+def foot(path):
+    """The rim of what a model stands on: its lowest points in 24 directions, in its own frame."""
+    p = np.vstack([m[2] for m in meshes(path)])
+    p = p[p[:, 1] < min(0.6, p[:, 1].min() + 2.2)]
+    r, k = np.hypot(p[:, 0], p[:, 2]), np.floor(np.arctan2(p[:, 2], p[:, 0]) / math.tau * 24).astype(int)
+    rim = []
+    for way in np.unique(k):
+        mine = k == way
+        q = p[mine & (r > r[mine].max() * 0.9)]
+        rim.append(q[q[:, 1].argmin()])
+    return np.array(rim)
 
 
 def write(path, prims, images):

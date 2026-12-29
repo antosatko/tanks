@@ -143,7 +143,7 @@ def strew(m, area, models, spacing=30, scale=None, room=4.7, lane=6.0):
     """Things spread over a polygon, turned anyhow."""
     for i, (x, z) in enumerate(m.wood(area, spacing)):
         model, size = models[i % len(models)]
-        set_(m, model, x, z, float(m.rng.uniform(0, 180)), size, pad=None, room=room, lane=lane)
+        set_(m, model, x, z, float(m.rng.uniform(0, 180)), size, pad=None if model == "rock" else 2.5, room=room, lane=lane)
 
 
 def banks(m, area, spacing=52, long=26, height=2.6, width=9, yaw=0.0, spread=50):

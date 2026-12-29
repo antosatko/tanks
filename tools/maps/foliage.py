@@ -13,6 +13,7 @@ import rocks
 from shapes import Model, linear
 
 SUNK = 0.4
+ROOT = 1.3  # how deep a bush goes below its middle, so that no air shows on slopes
 # Which leaves; tints of them; colour of the core and how much of the bush it fills; how many
 # sprigs, how long; dots of blossom or berries: colour, how many, size; and the lobes: centre
 # (x, y, z) and half sizes.
@@ -64,13 +65,15 @@ class Bush:
         hit = np.zeros(p.shape[:-1], bool)
         for c, h in self.lobes:
             q = (p - c) / h
+            # Straight down from the middle to the root.
+            q[..., 1] = np.where(p[..., 1] > -ROOT, np.maximum(q[..., 1], 0), 9)
             far = np.linalg.norm(q, axis=-1)
             hit |= far < self.radius(q / np.maximum(far, 1e-6)[..., None]) * size
         return hit
 
     def boxes(self):
         top = max(c[1] + h[1] for c, h in self.lobes)
-        return rocks.fit(self.holds, (0, 0), top, foot=-SUNK, layers=4, grid=0.08, wide=2.9)
+        return rocks.fit(self.holds, (0, 0), top, foot=-ROOT, layers=4, grid=0.08, wide=2.9)
 
 
 def bush(kit, name, seed, snow=False):
@@ -81,7 +84,11 @@ def bush(kit, name, seed, snow=False):
     light = lambda y: 0.5 + 0.5 * np.clip(y / high, 0, 1)
     d, tris = rocks.sphere(2)
     for c, h in shape.lobes:
-        p = d * shape.radius(d)[:, None] * h * filled + c
+        flat = d * (1, 0, 1) / np.maximum(np.hypot(d[:, 0], d[:, 2]), 1e-6)[:, None]
+        steep = np.arcsin(np.clip(-d[:, 1], 0, 1))[:, None] / (np.pi / 2)
+        low = flat * shape.radius(flat)[:, None] * np.clip((1 - steep) / 0.3, 0, 1) * h * filled
+        low[:, 1:2] = -np.clip(steep / 0.7, 0, 1) * (c[1] + ROOT)
+        p = np.where(d[:, 1:2] < 0, low, d * shape.radius(d)[:, None] * h * filled) + c
         n = d / h
         n /= np.linalg.norm(n, axis=1, keepdims=True)
         # Leaves behind the leaves, laid on from the side a face looks to.
@@ -120,6 +127,21 @@ def bush(kit, name, seed, snow=False):
         white = snow and out[1] + rng.normal() * 0.25 > 0.35
         look, tint = (leaves + "-snow", np.array([0.92, 0.95, 1.0])) if white else (leaves, tint)
         card(m, look, at - up * size * 0.5, up * size, across * size, tint, normal)
+    # Below the middle, where only slopes show it, leaves hang down the sides of the root.
+    more = np.random.default_rng(seed + 50)
+    for c, h in shape.lobes:
+        for a in np.arange(0, 2 * math.pi, 0.42):
+            for y in (-0.15, -0.75):
+                out = np.array([math.cos(a + y), 0.0, math.sin(a + y)])
+                at = out * shape.radius(out) * h * 0.92 + (c[0], 0, c[2])
+                at[1] = y
+                if shape.holds(at[None], 0.86)[0]:
+                    continue
+                size = long * more.uniform(0.8, 1.1)
+                across = np.array([-out[2], more.normal() * 0.25, out[0]])
+                up = np.array([more.normal() * 0.2, 1.0, more.normal() * 0.2])
+                tint = linear(tints[more.integers(len(tints))]) * light(0) * more.uniform(0.85, 1.05)
+                card(m, leaves, at - up * size * 0.5, up * size, across * size, tint, (out + (0, 0.3, 0)) / math.hypot(1, 0.3))
     if dots:
         colour, many, size = dots
         for _ in range(many // 2 if snow else many):
