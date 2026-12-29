@@ -12,6 +12,7 @@ from shapes import box, drum, flat, join, lathe, move, panel, pipe, rod, turned
 
 PAINT = None
 STEEL, DARK, RUST = (0.33, 0.32, 0.30), (0.12, 0.12, 0.12), (0.34, 0.22, 0.15)
+LINK = (0.21, 0.165, 0.135)  # Spare links, rusty and dirty.
 WOOD, CANVAS, CREAM = (0.48, 0.33, 0.19), (0.42, 0.39, 0.27), (0.62, 0.55, 0.40)
 LAMP, RED, HOLE = (0.75, 0.75, 0.68), (0.45, 0.05, 0.03), (0.03, 0.03, 0.03)
 GLASS = (0.10, 0.14, 0.16)
@@ -323,17 +324,20 @@ def drum_y(x, z, low):
     return move(drum(0.011, low, low + 0.009, "y", 5), at(x, 0, z))
 
 
-def fender(front, back, drop, rise=0.0):
-    """A mudguard over the right track, X outward: its top, edge and stays. At the
-    front it bends down by `rise`."""
+def fender_line(front, back, drop, rise=0.0):
+    """How a mudguard runs from its back to its front, as points (z, y): at the front
+    it bends down by `rise`."""
     line = [(back, 0.0), (0.0 if front > 0 and rise else front, 0.0)]
-    if rise:
-        line += [(front * 0.6, -rise * 0.35), (front, -rise)]
-    top = [box((0, y1 - 0.006, a), (0.5, y1 + 0.006, b)) for (a, _), (b, y1) in zip(line[:1], line[1:2])]
-    for (a, y0), (b, y1) in zip(line[1:], line[2:]):
-        top.append(panel([(0, y0, a), (0, y1, b), (0.5, y1, b), (0.5, y0, a)], 0.012))
-    lip = box((0.485, -drop, back), (0.5, 0.0, line[1][0]))
-    return [paint(*top, lip)]
+    return line + [(front * 0.6, -rise * 0.35), (front, -rise)] if rise else line
+
+
+def fender(line, drop, out=0.5):
+    """A mudguard over the right track, X outward: its top along `line`, and an edge
+    that hangs `drop` down at `out`."""
+    top = [panel([(0, y0, a), (0, y1, b), (out, y1, b), (out, y0, a)], 0.012) for (a, y0), (b, y1) in zip(line, line[1:]) if b - a > 1e-6]
+    level = [(p, q) for p, q in zip(line, line[1:]) if q[0] < 1e-6 or len(line) == 2]
+    lip = [panel([(out, y0, a), (out, y1, b), (out, y1 - drop, b), (out, y0 - drop, a)], 0.015) for (a, y0), (b, y1) in level]
+    return [paint(*top, *lip)]
 
 
 def low_track_panel(slope=0.0):
@@ -419,8 +423,7 @@ def engine_deck():
 
 MODELS = {
     "deck0000": engine_deck,
-    "2bd0bb3b": lambda: fender(1.0, 0.0, 0.12), "12cd5286": lambda: fender(1.0, 0.0, 0.10), "e45e4ac6": lambda: fender(0.35, -1.0, 0.12, 0.18),
-    "59fcb867": lambda: fender(0.227, -0.02, 0.03, 0.24), "b4df9073": lambda: applique(0.204, 0.011, True), "15e64e21": lambda: applique(0.204, 0.011, False),
+    "b4df9073": lambda: applique(0.204, 0.011, True), "15e64e21": lambda: applique(0.204, 0.011, False),
     "b7ed7dc6": lambda: applique(0.258, 0.011, True, True), "4402fc6f": low_track_panel, "572d5203": lambda: low_track_panel(0.10), "2985c80f": mud_chute,
     "f8118423": lambda: hinge(0.09, True), "91656f07": filler, "8d56c041": bustle_rack, "69774c13": lambda: stowage(0.41, 0.218, 0.25, 0.25),
     "618917bc": lambda: [(move(s, np.eye(4), (0.47, 0.9, 0.53)), c, m) for s, c, m in round_vent()], "6bcf0b91": hooks, "41215a42": air_filter,
@@ -452,6 +455,9 @@ MODELS = {
     "63e46849": ball_mantlet, "87bcafa2": ball_shield,
 }
 
+# Mudguards: how far ahead and back they reach, their edge, and how far they bend down.
+FENDERS = {"2bd0bb3b": (1.0, 0.0, 0.12), "12cd5286": (1.0, 0.0, 0.10), "e45e4ac6": (0.35, -1.0, 0.12, 0.18), "59fcb867": (0.227, -0.02, 0.03, 0.24)}
+
 # Machine guns on the roof, which work: height of the post, back and front end.
 ROOF_GUNS = {"845303c3": (0.36, -0.40, 0.90), "01c4af63": (0.26, -0.55, 0.96)}
 
@@ -468,4 +474,4 @@ SPACED = {"200a4bde": 3, "ba0853cd": 3, "ecd3341c": 3, "0e7be1cc": 15, "4402fc6f
 # Cupolas and decks are part of the tank's body.
 CUPOLAS = {"2f577205", "b5568cfd", "f898e58a", "9ae5fb63", "d93c804b", "c82e3eab", "deck0000"}
 # Modelled for the right side of the tank; mirrored on the left.
-SIDED = {"2bd0bb3b", "12cd5286", "e45e4ac6", "59fcb867", "572d5203"}
+SIDED = {*FENDERS, "572d5203"}

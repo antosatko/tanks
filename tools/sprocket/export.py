@@ -13,39 +13,35 @@ from pathlib import Path
 import numpy as np
 
 import gltf
+import marks
 import parts
 import running
 import skin
 from armour import Armour
-from bake import bake
+from bake import bake, image, normals_of
 from blueprint import Launcher, RoofGun, Tank, sources
 from extras import EXTRAS
-from paintwork import Paint, track_texture
+from fittings import fit_out
+from paintwork import Paint, linear, track_maps
+from roster import SIZES
 from shapes import lathe, move
 
 OUT = Path(__file__).resolve().parents[2] / "assets/tanks"
 TURNS = 9.0  # Metres of the narrowest circle a car with wheels can drive, from its middle.
 BUDGET = 29000  # Triangles, a little under what the formats allow.
-# Ever less detail, until it fits: the sides of a wheel, the longest edge of a
-# plate where its colour changes and the size, both in metres, under which plates
-# are made plain, whether there are rivets, and how many triangles a fitting (a
-# tarpaulin, a can) may have, if there is a limit.
+# Ever less detail, until it fits: the sides of a wheel, the size in metres under
+# which plates are made plain, whether there are rivets, and how many triangles a
+# fitting (a tarpaulin, a can) may have, if there is a limit.
 STEPS = (
-    (18, 0.16, 0.0, True, None), (18, 0.22, 0.0, True, None), (18, 0.32, 0.0, True, None), (18, 0.32, 0.12, False, None), (16, 0.45, 0.12, False, None),
-    (16, 0.6, 0.25, False, None), (14, 0.8, 0.25, False, None), (14, 1.2, 0.4, False, None), (12, 2.0, 0.4, False, None), (10, 3.0, 0.6, False, None),
-    (16, 0.45, 0.12, False, 260), (14, 0.6, 0.25, False, 180), (12, 1.2, 0.4, False, 120), (10, 2.0, 0.6, False, 80),
+    (22, 0.0, True, None), (18, 0.0, True, None), (18, 0.12, False, None), (16, 0.25, False, None), (14, 0.4, False, None), (12, 0.6, False, None),
+    (16, 0.12, False, 260), (14, 0.25, False, 180), (12, 0.4, False, 120), (10, 0.6, False, 80),
 )
-
-
-def linear(colour):
-    colour = np.asarray(colour, float)
-    return np.where(colour <= 0.04045, colour / 12.92, ((colour + 0.055) / 1.055) ** 2.4)
 
 
 class Export:
     def __init__(self, id_, path, tier, name):
         self.id, self.tank = id_, Tank(path, tier, name)
-        self.paint = Paint(self.tank.paint, id_)
+        self.paint = Paint(id_)
         self.tracks = [running.Track(self.tank, p) for p in self.tank.having("trackBlueprintVuid")]
         self.armour = Armour(self.tank)
         hull = self.tank.plates[0].points
@@ -79,7 +75,7 @@ class Export:
 
     # What is drawn
 
-    def draw(self, sides, longest, rough, riveted, most):
+    def draw(self, sides, rough, riveted, most):
         tank, soup = self.tank, skin.Soup(self.paint, self.tank.ground)
         for (plates, shape), back in zip(self.shapes, self.backs):
             count = len(shape[0])
@@ -87,12 +83,9 @@ class Export:
                 shape = plain
             elif most and not plates.base and count > (few := max(24, int(most * min(1.0, plates.size)))):
                 shape = self.coarse[id(plates), few] = self.coarse.get((id(plates), few)) or skin.coarse(shape, few)
-            else:
-                if back:
-                    soup.model(plates.node, [(back, None, "paint")], self.paint.wheels)
-                if plates.base and not plates.trick:
-                    skin.wear(soup, plates.node, shape[0], self.paint.seed)
-            soup.coat(plates.node, shape, longest if plates.size > 0.5 else None)
+            elif back:
+                soup.model(plates.node, [(back, None, "paint")], self.paint.wheels)
+            soup.coat(plates.node, shape, skin.made(plates, tank.tier))
             if riveted and (heads := skin.rivets(plates)):
                 soup.coat(plates.node, heads)
         for i, turret in enumerate(tank.turrets):
@@ -102,7 +95,11 @@ class Export:
         around = np.concatenate([self.solid, self.armour.of("spaced")])  # Some markings are on skirts and boxes.
         for part in tank.parts.values():
             node = tank.node(part)
-            if part.guid in parts.MODELS:
+            if part.guid in parts.FENDERS:
+                side = min(self.tracks, key=lambda t: abs(t.middle - part.pos[0]))
+                turn = [side.sign, 1, 1]
+                soup.model(node, [(move(s, part.at, part.scale * turn), c, m) for s, c, m in side.mudguard(part, *parts.FENDERS[part.guid])])
+            elif part.guid in parts.MODELS:
                 turn = [-1, 1, 1] if part.guid in parts.SIDED and part.pos[0] < 0 else 1
                 model = [(move(s, part.at, part.scale * turn), c, m) for s, c, m in parts.MODELS[part.guid]()]
                 soup.model(node, model)
@@ -120,6 +117,7 @@ class Export:
                 self.left_out.append(f"part {part.guid} (no model)")
         for node, shape, colour, material in EXTRAS.get(tank.name, list)():
             soup.model(node, [(shape, colour, material)])
+        self.left_out += fit_out(soup, tank, self.tracks, self.paint.look.kit)
         self.muzzles = []
         for i, gun in enumerate(tank.guns):
             if isinstance(gun, RoofGun):
@@ -145,23 +143,26 @@ class Export:
             for shape, colour, material in model:
                 shape = move(shape, at)
                 if colour is None:
-                    soup.coat(f"gun-{i}", shape, longest * 1.5)
+                    soup.coat(f"gun-{i}", shape)
                 else:
                     soup.model(f"gun-{i}", [(shape, colour, material)])
         for track in self.tracks:
             if not track.wheeled:
                 soup.model("hull", running.mounts(track), self.paint.wheels)
                 points, normals, uvs = track.belt()
-                colours = np.broadcast_to(np.array((0.36, 0.32, 0.28)), points.shape)
-                soup.raw(f"track-{track.side}", "metal", points, normals, colours, uvs)
+                soup.raw(f"track-{track.side}", "metal", points, normals, np.ones(3), uvs)
             looks = {}
             for n, wheel in enumerate(track.wheels):
-                key = wheel.look()
-                if key not in looks:
-                    looks[key] = running.model(wheel, track.wide, max(8, sides if wheel.radius > 0.15 else sides - 5))
+                key, node = wheel.look(), f"wheel-{track.side}-{n}"
+                if key in looks:  # Wheels alike share their place in the texture.
+                    soup.same[node] = looks[key][0], wheel.centre - looks[key][1]
+                    soup.bits[node] = soup.bits[looks[key][0]]
+                    continue
+                looks[key] = node, wheel.centre
+                model = running.model(wheel, track.wide, max(8, sides if wheel.radius > 0.15 else sides - 5))
                 at = np.eye(4)
-                at[:3, 3] = wheel.centre
-                soup.model(f"wheel-{track.side}-{n}", [(move(s, at), c, m) for s, c, m in looks[key]], self.paint.wheels)
+                at[:3, 3] = soup.hubs[node] = wheel.centre
+                soup.model(node, [(move(s, at), c, m) for s, c, m in model], self.paint.wheels)
         return soup
 
     def brake(self, i, gun, ahead, far):
@@ -193,15 +194,24 @@ class Export:
             else:
                 low = step + 1
         self.triangles, self.step = soup.count(), best + 1
-        file = gltf.File(track_texture(self.tracks[0].links()))
+        links, look = self.tracks[0].links(), self.paint.look
+        colour, high, rough, metal, open_, wear, dirt = track_maps(links, self.paint.seed, look.dirt)
+        belt = (image(colour, 88, True), image(normals_of(high, len(high)), 88), image(np.stack([0 * rough, rough, metal], axis=-1), 88), image(np.stack([open_, wear, dirt], axis=-1), 88))
+        images, painted, self.said = bake(soup, self.paint)
+        file = gltf.File(belt, images)
         for name, (origin, parent, turn) in self.nodes.items():
-            surfaces, mesh = {}, None
-            for material in gltf.MATERIALS:
-                if bits := soup.bits.get(name, {}).get(material):
-                    points, normals, colours, uvs = (np.concatenate([b[i] for b in bits]) for i in range(4))
-                    points = self.local(name, points)[:, ::-1]
-                    normals = (normals * ([-1, 1, 1] if turn else [1, 1, -1]))[:, ::-1]
-                    surfaces[material] = points, normals, linear(colours)[:, ::-1], uvs[:, ::-1]
+            surfaces, mesh, bits = {}, None, soup.bits.get(name, {})
+            drawn = {"paint": painted[name]} if name in painted else {}
+            if "metal" in bits:
+                points, normals, _, uvs, _ = bits["metal"][0]
+                drawn["metal"] = points, normals, np.ones((*points.shape[:2], 4)), uvs
+            if "glass" in bits:
+                points, normals, colours = (np.concatenate([b[i] for b in bits["glass"]]) for i in range(3))
+                drawn["glass"] = points, normals, np.concatenate([linear(colours), np.ones((*points.shape[:2], 1))], axis=2), np.zeros((*points.shape[:2], 2))
+            for material, (points, normals, colours, uvs) in drawn.items():
+                points = self.local(name, points)[:, ::-1]
+                normals = (normals * ([-1, 1, 1] if turn else [1, 1, -1]))[:, ::-1]
+                surfaces[material] = points, normals, colours[:, ::-1], uvs[:, ::-1]
             if surfaces:
                 mesh, _ = file.mesh(name, surfaces)
             if parent:
@@ -211,6 +221,10 @@ class Export:
                 file.node(name, parent, at, mesh, turn - about)
             else:
                 file.node(name, None, origin, mesh, turn)
+        for name, node, at, up, out, (wide, tall) in marks.find(soup, self.tank):
+            origin, _, turn = self.nodes[node]
+            up, out = (v * ([-1, 1, 1] if turn else [1, 1, -1]) for v in (up, out))
+            file.mark(name, node, self.local(node, at), (np.cross(up, out), up, out), (wide, tall, 0.5))
         file.write(OUT / f"{self.id}.glb")
         self.soup = soup
 
@@ -337,14 +351,25 @@ class Export:
         (OUT / f"{self.id}.json").write_text(edits.shape_text(out), encoding="utf-8", newline="\n")
 
 
+def resize(id_, factor):
+    """Makes a tank larger or smaller, as the workbench does."""
+    import edits
+    from workbench import scale
+
+    shape, model = OUT / f"{id_}.json", OUT / f"{id_}.glb"
+    shape.write_text(edits.shape_text(scale.scale_tank_shape(json.loads(shape.read_text(encoding="utf-8")), factor)), encoding="utf-8", newline="\n")
+    model.write_bytes(scale.scale_glb_bytes(model.read_bytes(), factor))
+
+
 def export(id_):
     start = time.time()
     tank = Export(id_, *sources()[id_])
     tank.write_glb()
-    bake(OUT / f"{id_}.glb", OUT / f"{id_}.glb")
     tank.write_json()
+    if id_ in SIZES:
+        resize(id_, SIZES[id_])
     left = ", ".join(sorted(set(tank.left_out))) or "-"
-    return f"{id_:30} {tank.triangles:6} triangles, step {tank.step}, {tank.armour.lids} lids, {tank.armour.open:.2%} open, {time.time() - start:.1f} s; left out: {left}"
+    return f"{id_:30} {tank.triangles:6} triangles, step {tank.step}, {tank.said}, {(OUT / f'{id_}.glb').stat().st_size >> 10} KB, {tank.armour.lids} lids, {tank.armour.open:.2%} open, {time.time() - start:.1f} s; left out: {left}"
 
 
 def main():
@@ -353,7 +378,7 @@ def main():
     if not wanted:
         sys.exit(f"No such tank. There are: {', '.join(every)}")
     OUT.mkdir(parents=True, exist_ok=True)
-    with ProcessPoolExecutor(min(6, len(wanted))) as pool:
+    with ProcessPoolExecutor(min(7, len(wanted))) as pool:
         for line in pool.map(export, wanted):
             print(line, flush=True)
     done = sorted(i for i in every if (OUT / f"{i}.glb").exists() and (OUT / f"{i}.json").exists())

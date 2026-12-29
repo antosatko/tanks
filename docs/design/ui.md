@@ -72,8 +72,9 @@ With `--shots` nothing is read or written.
 
 **Emblems** are `assets/emblems/<id>.png` with names in `index.json`, drawn by `python tools/emblems.py`.
 
-**Stand-ins.** `coat()` in `garage/coat.rs` shows only the base colour until the real paint takes its place.
-`upgrades.rs` holds four made-up upgrades, under the names of `tanks_core::upgrades`, until the real ones come.
+**In a match.** `tell_setup` in `session.rs` sends the setup of the picked tank after the pick, and again once a change
+to it has rested. The server sends back in `Seat::setup` what counts; the tank on show and those in battle wear their
+look as a `paint::Coat`.
 
 ## Pictures of the tanks
 

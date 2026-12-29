@@ -2,49 +2,58 @@
 
 import numpy as np
 
+import parts
 from armour import fan
-from paintwork import refine, split
+from bake import CANVAS, CAST, DARK as DARK_, HOLE as HOLE_, MACHINED, OWN, PAINT, PLAIN, ROLLED, RUBBER, RUST, STEEL, WOOD
 from parts import DARK, HOLE
 from rays import around, cast
 from shapes import flat, join, lathe
 
-PLAIN = (0.5, 0.97)  # Where the texture is white, for metal that is no track.
+# What the colours of parts.py stand for.
+STUFF = {parts.STEEL: STEEL, parts.DARK: DARK_, parts.RUST: RUST, parts.LINK: RUST, parts.WOOD: WOOD, parts.CANVAS: CANVAS, parts.HOLE: HOLE_}
 
 
 class Soup:
-    """Triangles by node and material, in the vehicle's frame."""
+    """Triangles by node and material, in the vehicle's frame. All but tracks and
+    glass are of the material `paint`, whose texture knows what they are made of."""
 
     def __init__(self, paint, ground):
         self.paint, self.ground, self.bits = paint, ground, {}
+        self.same = {}  # Nodes that are another's copy: its name and how far away.
+        self.hubs = {}  # Where each wheel turns.
 
-    def raw(self, node, material, points, normals, colours, uvs=None):
+    def raw(self, node, material, points, normals, colours, more, made=MACHINED):
+        """`more` is what the surface is made of, or its UVs on a track."""
         if len(points):
             colours = np.broadcast_to(colours, points.shape)
-            uvs = np.broadcast_to(PLAIN, (*points.shape[:2], 2)) if uvs is None else uvs
-            self.bits.setdefault(node, {}).setdefault(material, []).append((points, normals, colours, uvs))
+            if material == "paint":
+                more, made = (np.broadcast_to(v, len(points)) for v in (more, made))
+            self.bits.setdefault(node, {}).setdefault(material, []).append((points, normals, colours, more, made))
 
-    def coat(self, node, shape, longest=None):
-        """A painted surface; `longest` limits its edges in metres."""
-        points, normals = shape
-        if longest:
-            points, normals = split(*refine(points, normals, longest, self.paint), self.paint)
-        colours = np.repeat(self.paint.coat(points)[:, None], 3, axis=1)
-        self.raw(node, "paint", points, normals, self.paint.weather(points, normals, colours, self.ground))
+    def coat(self, node, shape, made=MACHINED):
+        """A surface that wears the camouflage."""
+        self.raw(node, "paint", *shape, np.ones(3), PAINT, made)
 
     def model(self, node, model, colour=None):
-        """A small part: one coat of paint all over, the one at its middle."""
-        painted = [s[0] for s, c, _ in model if c is None]
-        if painted and colour is None:
-            middle = np.concatenate(painted).mean(axis=(0, 1))
-            colour = self.paint.coat(np.repeat(middle[None, None], 3, axis=1))[0]
+        """A small part; `colour` is one coat for all that is painted."""
         for (points, normals), own, material in model:
-            colours = np.broadcast_to(np.array(colour if own is None else own, float), points.shape)
-            if material != "glass":
-                colours = self.paint.weather(points, normals, colours, self.ground)
-            self.raw(node, material, points, normals, colours)
+            if material == "glass":
+                self.raw(node, "glass", points, normals, np.array(own, float), None)
+            elif own is None and colour is None:
+                self.coat(node, (points, normals))
+            elif own is None:
+                self.raw(node, "paint", points, normals, np.array(colour, float), PLAIN)
+            else:
+                stuff = RUBBER if material == "rubber" else STUFF.get(tuple(own), OWN if material == "paint" else STEEL)
+                self.raw(node, "paint", points, normals, np.array(own, float), stuff)
 
     def count(self):
         return sum(len(b[0]) for node in self.bits.values() for bits in node.values() for b in bits)
+
+
+def made(plates, tier):
+    """Plates smoothed over their edges stand for cast steel, but not on early tanks."""
+    return CAST if tier > 4 and plates.smooth >= 20 and len(plates.faces) > 12 and not plates.rivets.get("nodes") else ROLLED
 
 
 def surface(plates):
@@ -230,44 +239,6 @@ def coarse(shape, most):
     return tris, np.where((soft * hard).sum(axis=2)[..., None] > 0.75, soft, hard)
 
 
-def wear(soup, node, tris, seed):
-    """Thin worn strips on both sides of sharp outer edges, here and there."""
-    flat_ = flat(tris)[1][:, 0] if len(tris) else []
-    _, index = np.unique(np.round(tris.reshape(-1, 3), 4), axis=0, return_inverse=True)
-    index, seen, strips = index.reshape(-1, 3), {}, []
-    for t, corners in enumerate(index):
-        for i in range(3):
-            a, b = corners[i], corners[(i + 1) % 3]
-            seen.setdefault((min(a, b), max(a, b)), []).append((t, i))
-    chance = np.random.default_rng(seed)
-    for both in seen.values():
-        if len(both) != 2:
-            continue
-        (t, i), (s, _) = both
-        a, b, third = tris[t, i], tris[t, (i + 1) % 3], tris[s].mean(axis=0)
-        long = np.linalg.norm(b - a)
-        if long < 0.15 or flat_[t] @ flat_[s] > 0.86 or (third - a) @ flat_[t] > -1e-4:
-            continue
-        along = (b - a) / long
-        count = max(1, round(long / 0.3))
-        for k in range(count):
-            if chance.random() > 0.35 + 0.4 * soup.paint.wear:
-                continue
-            low, high = np.sort(chance.random(2)) * 0.5 + [0, 0.5]
-            p, q = a + (b - a) * (k + low) / count, a + (b - a) * (k + high) / count
-            wide = 0.004 + 0.007 * chance.random()
-            for n, side in ((flat_[t], np.cross(flat_[t], along)), (flat_[s], -np.cross(flat_[s], along))):
-                lift, mid = n * 0.0025, (p + q) / 2 + side * wide
-                strip = [p + lift, q + lift, mid + lift]
-                if np.cross(strip[1] - strip[0], strip[2] - strip[0]) @ n < 0:
-                    strip = strip[::-1]
-                strips.append(strip)
-    if strips:
-        points, normals = flat(strips)
-        base = soup.paint.coat(points)
-        soup.raw(node, "paint", points, normals, np.repeat((base * 0.45 + np.array((0.50, 0.48, 0.44)) * 0.55)[:, None], 3, axis=1))
-
-
 # For a square face, the corners that a rivet's place is given by.
 CORNERS = {0: (0, 1, 2), 1: (0, 1, 2), -2: (1, 2, 3), 2: (2, 3, 0), -1: (0, 1, 3)}
 
@@ -446,6 +417,5 @@ def marking(soup, tank, part, solid, node):
         wrong = area @ out < 0
         tris[wrong] = tris[wrong][:, ::-1]
         shape = flat(tris)
-        colours = soup.paint.weather(shape[0], shape[1], np.broadcast_to(np.array(colour), shape[0].shape), soup.ground)
-        soup.raw(node, "paint", *shape, colours)
+        soup.raw(node, "paint", *shape, np.array(colour, float), PLAIN)
     return name

@@ -18,6 +18,7 @@ pub enum Rule {
     Capture,
     FriendlyFire,
     Spotting,
+    Upgrades,
     Damage,
     Repair,
     Ramming,
@@ -33,7 +34,7 @@ impl Rule {
         Self::Skill,
         Self::TimeLimit,
     ];
-    pub const MORE: [Self; 11] = [
+    pub const MORE: [Self; 12] = [
         Self::Spread,
         Self::Lowest,
         Self::Highest,
@@ -42,6 +43,7 @@ impl Rule {
         Self::Capture,
         Self::FriendlyFire,
         Self::Spotting,
+        Self::Upgrades,
         Self::Damage,
         Self::Repair,
         Self::Ramming,
@@ -63,6 +65,7 @@ impl Rule {
             Self::Capture => "Base capture",
             Self::FriendlyFire => "Friendly fire",
             Self::Spotting => "Spotting",
+            Self::Upgrades => "Upgrades",
             Self::Damage => "Damage",
             Self::Repair => "Repair time",
             Self::Ramming => "Ramming",
@@ -96,6 +99,9 @@ impl Rule {
             Self::Spotting => {
                 "On: enemies are hidden until someone on your team sees them. Off: all are always shown."
             }
+            Self::Upgrades => {
+                "Whether the upgrades players choose for their tanks count. The paint stays either way."
+            }
             Self::Damage => "Multiplies the damage of every hit.",
             Self::Repair => "Multiplies the time the crew needs to mend broken parts.",
             Self::Ramming => {
@@ -122,6 +128,7 @@ impl Rule {
             Self::Capture => format!("{} s", r.capture_time),
             Self::FriendlyFire => yes(r.friendly_fire),
             Self::Spotting => yes(r.spotting),
+            Self::Upgrades => yes(r.upgrades),
             Self::Damage => format!("x {:.1}", r.damage_scale),
             Self::Repair => format!("x {:.1}", r.repair_scale),
             Self::Ramming if r.ram_scale == 0.0 => "off".into(),
@@ -162,6 +169,7 @@ impl Rule {
             Self::Capture => r.capture_time = long(r.capture_time, 10),
             Self::FriendlyFire => r.friendly_fire = !r.friendly_fire,
             Self::Spotting => r.spotting = !r.spotting,
+            Self::Upgrades => r.upgrades = !r.upgrades,
             Self::Damage => r.damage_scale = scale(r.damage_scale),
             Self::Repair => r.repair_scale = scale(r.repair_scale),
             Self::Ramming => r.ram_scale = scale(r.ram_scale).max(0.0),

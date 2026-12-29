@@ -28,7 +28,28 @@ Node names, each with its pivot at its own origin:
 - `track-<l|r>`: the belt as one closed loop. Its U coordinate runs along the
   belt in metres, so the client scrolls it by moving the UVs.
 
-At most 30,000 triangles and 4 materials: `paint`, `metal`, `rubber`, `glass`.
+- `mark-<number|emblem>-<0|1>`: an empty node on a turret or the hull where a
+  player's number or emblem goes. X is right, Y up, Z out of the plate; its
+  scale is the size in metres.
+
+At most 30,000 triangles and about 3 MB, in 3 materials: `paint` (everything but
+the belts, one atlas), `metal` (the belts) and `glass`. The first two have four
+pictures. The normal map is an ordinary one, made from a height map. The colour
+map is the tank's own paint, worn and dirty as it is. The other two also hold what
+`crates/tanks-game/src/paint.wesl` needs to paint it anew:
+
+| Slot in glTF | R | G | B |
+|---|---|---|---|
+| metallic-roughness | paint: 0 is bare, from 0.3 up painted, 0.3 + 0.7 * tone / 1.6 | roughness | metal |
+| occlusion | occlusion | wear: how early paint chips here | dirt: how early it gathers here |
+
+The alpha of `COLOR_0` is a tone too. So the game can lay other colours, wear
+and dirt on a tank (`tanks_core::Look`) without a new bake: put `paint::Coat` on
+the entity that has the model. `tools/sprocket/bake.py` and `paint.wesl` share
+the two formulas for chips and dirt; change them together.
+
+How each tank is painted, worn and fitted out stands in `tools/sprocket/looks.py`,
+and the fittings its `kit` can name in `tools/sprocket/fittings.py`.
 
 ### `<id>.json`: the shape the simulation uses
 

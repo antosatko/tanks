@@ -6,12 +6,15 @@ use std::sync::Arc;
 use bevy::{
     input_focus::tab_navigation::TabIndex, picking::hover::Hovered, prelude::*, ui_widgets::Button,
 };
-use tanks_core::{Assets as Files, Setup, Tank, setup::SLOTS};
+use tanks_core::{
+    Assets as Files, Setup, Tank,
+    setup::SLOTS,
+    upgrades::{self, Change, Upgrade, choose},
+};
 
 use crate::{
     setups::Setups,
     ui::{Act, garage::Garage, theme::*},
-    upgrades::{self, Change, Upgrade, choose},
 };
 
 type Scenes = Vec<Box<dyn Scene>>;
@@ -22,7 +25,7 @@ pub fn toggle(id: &str, files: &Files, garage: &Garage, setups: &mut Setups) {
         return;
     };
     let mut setup = setups.of(&tank.shape.id);
-    setup.upgrades = toggled(&upgrades::list(files), tank, &setup.upgrades, id);
+    setup.upgrades = toggled(&files.upgrades, tank, &setup.upgrades, id);
     setups.set(&tank.shape.id, setup);
 }
 
@@ -43,8 +46,8 @@ fn toggled(all: &[Upgrade], tank: &Tank, old: &[String], id: &str) -> Vec<String
 
 /// The left side: what fits this tank, by kind.
 pub fn choice(files: &Files, tank: &Tank, setup: &Setup) -> Scenes {
-    let list = upgrades::list(files);
-    let carried = choose(&list, tank, &setup.upgrades);
+    let list = &files.upgrades;
+    let carried = choose(list, tank, &setup.upgrades);
     let full = carried.len() >= SLOTS;
     let (line, color) = if full {
         (
@@ -125,8 +128,7 @@ fn card(u: &Upgrade, own: bool, room: bool) -> Box<dyn Scene> {
 
 /// The right side: the places, and the tank before and after.
 pub fn carried(files: &Files, tank: &Arc<Tank>, setup: &Setup) -> Scenes {
-    let list = upgrades::list(files);
-    let carried = choose(&list, tank, &setup.upgrades);
+    let carried = choose(&files.upgrades, tank, &setup.upgrades);
     let count = format!("Carried: {} of {SLOTS}", carried.len());
     let mut all: Scenes = vec![Box::new(words(count, 20.0, ACCENT))];
     for place in 0..SLOTS {
@@ -158,7 +160,7 @@ pub fn carried(files: &Files, tank: &Arc<Tank>, setup: &Setup) -> Scenes {
         @words("What they change", 20.0, ACCENT)
         Node { margin: UiRect::top(px(6)) }
     }));
-    let after = upgrades::equip(files, tank, &setup.upgrades);
+    let after = files.equip(tank, &setup.upgrades);
     let figures = upgrades::figures(tank, &after);
     if figures.is_empty() {
         let line = "Nothing yet. Choose upgrades on the left, and you see here what the tank gains and loses.";
@@ -198,19 +200,18 @@ mod tests {
     fn a_tank_carries_one_upgrade_of_each_kind() {
         let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets");
         let files = Files::load(root).unwrap();
-        let list = upgrades::list(&files);
         let tank = files.tank("t7-skoda-t-40").unwrap();
         let mut ids: Vec<String> = vec!["unknown".into()];
         for (id, left) in [
-            ("rammer", vec!["rammer"]),
-            ("tuned-engine", vec!["rammer", "tuned-engine"]),
-            ("steady-mount", vec!["tuned-engine", "steady-mount"]),
-            ("tuned-engine", vec!["steady-mount"]),
+            ("stabiliser", vec!["stabiliser"]),
+            ("supercharger", vec!["stabiliser", "supercharger"]),
+            ("fine-sight", vec!["supercharger", "fine-sight"]),
+            ("supercharger", vec!["fine-sight"]),
         ] {
-            ids = toggled(&list, tank, &ids, id);
+            ids = toggled(&files.upgrades, tank, &ids, id);
             assert_eq!(ids, left);
         }
-        let after = upgrades::equip(&files, tank, &ids);
+        let after = files.equip(tank, &ids);
         assert!(!upgrades::figures(tank, &after).is_empty());
     }
 }

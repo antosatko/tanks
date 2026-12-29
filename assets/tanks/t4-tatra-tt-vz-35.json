@@ -4,7 +4,7 @@
   "tier": 4,
   "mass": 18578,
   "bounds": {"min": [-1.477, 0.0, -3.377], "max": [1.477, 2.919, 3.233]},
-  "tracks": {"gauge": 2.45, "width": 0.35, "length": 4.428},
+  "tracks": {"gauge": 2.45, "width": 0.35, "length": 4.168},
   "engine": {"litres": 16.0, "cylinders": 8, "tech": 0.2, "max_rpm": 2000},
   "turrets": [
     {"parent":-1,"pos":[0.0,1.955,-0.808],"yaw":[-180.0,180.0]},

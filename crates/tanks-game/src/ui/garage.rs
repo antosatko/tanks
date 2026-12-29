@@ -1,7 +1,6 @@
 //! The garage: which tank is looked at, which is picked, and which of them
 //! may play in the next match. Its parts draw that.
 
-mod coat;
 pub mod detail;
 pub mod list;
 pub mod mine;
@@ -35,13 +34,7 @@ pub fn plugin(app: &mut App) {
             g.settled = false
         })
         .add_systems(Update, settle.run_if(in_state(Screen::Lobby)))
-        .add_plugins((
-            studio::plugin,
-            coat::plugin,
-            list::plugin,
-            tree::plugin,
-            mine::plugin,
-        ));
+        .add_plugins((studio::plugin, list::plugin, tree::plugin, mine::plugin));
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

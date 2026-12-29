@@ -10,7 +10,7 @@ use tanks_net::{
 };
 use tanks_sim::{Event, Ground, Winner, armor::Armor};
 
-use crate::{Screen, Step, mine::Mine};
+use crate::{Screen, Step, mine::Mine, setups::Setups};
 
 pub fn plugin(app: &mut App) {
     let files = GameFiles::load(GameFiles::folder());
@@ -28,7 +28,7 @@ pub fn plugin(app: &mut App) {
     .add_message::<Confirmed>()
     .add_message::<Arrived>()
     .add_systems(Update, (receive, enter_battle).chain().in_set(Step::Read))
-    .add_systems(PostUpdate, flush);
+    .add_systems(PostUpdate, (tell_setup, flush).chain());
 }
 
 /// An event of the battle, for effects, sounds and the HUD.
@@ -63,6 +63,8 @@ pub struct Session {
     pub lobby: Option<LobbyState>,
     pub chat: Vec<(String, String)>,
     pending: Option<Box<MatchStart>>,
+    /// The tank picked, and the setup the server knows for it.
+    picked: Option<(String, Option<Setup>)>,
 }
 
 /// The battle being played. Exists only in [`Screen::Battle`].
@@ -127,6 +129,7 @@ impl Session {
         self.admin = false;
         self.lobby = None;
         self.pending = None;
+        self.picked = None;
         self.chat.clear();
         self.notice = None;
     }
@@ -142,9 +145,8 @@ impl Session {
     pub fn send(&mut self, message: ClientMsg) {
         if let Some(client) = &mut self.client {
             client.send(&message);
-            // Whoever picks a tank also sends how it is set up.
-            if let ClientMsg::Pick(tank) = &message {
-                client.send(&ClientMsg::Setup(saved_setup(tank)));
+            if let ClientMsg::Pick(tank) = message {
+                self.picked = Some((tank, None));
             }
         }
     }
@@ -156,10 +158,31 @@ impl Session {
     }
 }
 
-/// How the player has set up a tank. The one place to connect the setups saved in
-/// the garage; after a change to the tank picked, send [`ClientMsg::Setup`] again.
-fn saved_setup(_tank: &str) -> Setup {
-    Setup::default()
+/// Tells the server how the tank picked is set up: at once after the pick, and
+/// again when a change to it has rested, as a slider changes it every frame.
+fn tell_setup(
+    time: Res<Time<Real>>,
+    setups: Res<Setups>,
+    mut session: ResMut<Session>,
+    mut rest: Local<f32>,
+) {
+    *rest = if setups.is_changed() {
+        0.0
+    } else {
+        *rest + time.delta_secs()
+    };
+    let session = session.bypass_change_detection();
+    let (Some(client), Some((tank, told))) = (&mut session.client, &mut session.picked) else {
+        return;
+    };
+    if told.is_some() && *rest < 0.2 {
+        return;
+    }
+    let setup = setups.of(tank);
+    if told.as_ref() != Some(&setup) {
+        client.send(&ClientMsg::Setup(setup.clone()));
+        *told = Some(setup);
+    }
 }
 
 fn flush(mut session: ResMut<Session>) {

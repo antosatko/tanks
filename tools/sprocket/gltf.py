@@ -4,22 +4,28 @@ import json
 import struct
 
 import numpy as np
+from scipy.spatial.transform import Rotation
 
-# Paint shows from behind too: many of the plates are open sheets.
-MATERIALS = {
-    "paint": {"baseColorFactor": [1, 1, 1, 1], "metallicFactor": 0.05, "roughnessFactor": 0.78},
-    "metal": {"baseColorFactor": [1, 1, 1, 1], "metallicFactor": 0.55, "roughnessFactor": 0.55, "baseColorTexture": {"index": 0}},
-    "rubber": {"baseColorFactor": [1, 1, 1, 1], "metallicFactor": 0.0, "roughnessFactor": 0.95},
-    "glass": {"baseColorFactor": [1, 1, 1, 1], "metallicFactor": 0.1, "roughnessFactor": 0.12},
-}
+# Paint shows from behind too: many of the plates are open sheets. Its textures and
+# those of the tracks say how rough and how much of a metal they are.
+def _look(rough, metal, first=None):
+    look = {"baseColorFactor": [1, 1, 1, 1], "metallicFactor": metal, "roughnessFactor": rough}
+    if first is None:
+        return {"pbrMetallicRoughness": look}
+    look |= {"baseColorTexture": {"index": first}, "metallicRoughnessTexture": {"index": first + 2}}
+    return {"pbrMetallicRoughness": look, "normalTexture": {"index": first + 1}, "occlusionTexture": {"index": first + 3}}
+
+
+MATERIALS = {"paint": _look(1, 1, 4), "metal": _look(1, 1, 0), "glass": _look(0.08, 0.0)}
+IMAGES = ("colour", "normal", "material", "masks")
 
 
 class File:
-    def __init__(self, texture, skin=None):
+    def __init__(self, track, skin):
+        """The images of the tracks and those of all else, JPEGs in the order of `IMAGES`."""
         self.blob, self.views, self.accessors = bytearray(), [], []
         self.meshes, self.nodes, self.names = [], [], {}
-        self.texture = self._view(texture)
-        self.skin = skin and self._view(skin)  # The baked paint, a JPEG.
+        self.images = [self._view(i) for i in (*track, *skin)]
 
     def _view(self, data, target=None):
         self.blob += bytes(-len(self.blob) % 4)
@@ -32,14 +38,14 @@ class File:
         return len(self.accessors) - 1
 
     def mesh(self, name, surfaces):
-        """`surfaces` maps a material to (points, normals, linear colours, uvs), each
+        """`surfaces` maps a material to (points, normals, linear colours with alpha, uvs), each
         by triangle and corner. Returns the mesh's index and its triangles."""
         primitives, count = [], 0
         for material, (points, normals, colours, uvs) in surfaces.items():
             if not len(points):
                 continue
             count += len(points)
-            shade = np.concatenate([np.clip(colours, 0, 1) * 255, np.full((*colours.shape[:2], 1), 255)], axis=2).round().astype(np.uint8)
+            shade = (np.clip(colours, 0, 1) * 255).round().astype(np.uint8)
             columns = [np.array(c, "<f4", order="C").reshape(-1, n) for c, n in ((points.round(5), 3), (normals.round(3), 3), (uvs, 2))]
             raw = np.concatenate([c.view(np.uint8).reshape(len(c), -1) for c in columns] + [shade.reshape(-1, 4)], axis=1)
             _, first, index = np.unique(np.ascontiguousarray(raw).view(f"V{raw.shape[1]}").ravel(), return_index=True, return_inverse=True)
@@ -76,22 +82,23 @@ class File:
         if parent:
             self.nodes[self.names[parent]].setdefault("children", []).append(self.names[name])
 
+    def mark(self, name, parent, at, axes, size):
+        """An empty node: a place for a mark, its X to the right as one reads it and its
+        Z out of the armour."""
+        turn = Rotation.from_matrix(np.array(axes).T).as_quat().round(6).tolist()
+        self.node(name, parent, at)
+        self.nodes[-1] |= {"rotation": turn, "scale": [round(float(v), 3) for v in size]}
+
     def write(self, path):
-        used = [{"name": name, "pbrMetallicRoughness": look, "doubleSided": name == "paint"} for name, look in MATERIALS.items()]
+        used = [{"name": name, "doubleSided": name == "paint"} | look for name, look in MATERIALS.items()]
         document = {
             "asset": {"version": "2.0", "generator": "tools/sprocket"},
             "scene": 0, "scenes": [{"nodes": [0]}], "nodes": self.nodes, "meshes": self.meshes, "materials": used,
-            "textures": [{"source": 0, "sampler": 0}], "samplers": [{"magFilter": 9729, "minFilter": 9987, "wrapS": 10497, "wrapT": 33071}],
-            "images": [{"bufferView": self.texture, "mimeType": "image/png", "name": "track"}],
+            "textures": [{"source": i, "sampler": i // 4} for i in range(8)],
+            "samplers": [{"magFilter": 9729, "minFilter": 9987, "wrapS": wrap, "wrapT": 33071} for wrap in (10497, 33071)],
+            "images": [{"bufferView": view, "mimeType": "image/jpeg", "name": f"{('track', 'skin')[i // 4]}-{IMAGES[i % 4]}"} for i, view in enumerate(self.images)],
             "accessors": self.accessors, "bufferViews": self.views, "buffers": [{"byteLength": len(self.blob)}],
         }
-        if self.skin is not None:
-            document["textures"].append({"source": 1, "sampler": 1})
-            document["samplers"].append({"magFilter": 9729, "minFilter": 9987, "wrapS": 33071, "wrapT": 33071})
-            document["images"].append({"bufferView": self.skin, "mimeType": "image/jpeg", "name": "skin"})
-            for material in used:
-                if material["name"] == "paint":
-                    material["pbrMetallicRoughness"] = material["pbrMetallicRoughness"] | {"baseColorTexture": {"index": 1}}
         text = json.dumps(document, separators=(",", ":")).encode()
         text += b" " * (-len(text) % 4)
         blob = bytes(self.blob) + bytes(-len(self.blob) % 4)

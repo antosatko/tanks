@@ -8,8 +8,8 @@ use bevy::{
     world_serialization::{WorldAssetRoot, WorldInstanceReady},
 };
 
-use super::{Garage, coat::Worn, mine::Page};
-use crate::{Screen, session::Session, ui::saved::Saved};
+use super::{Garage, mine::Page};
+use crate::{Screen, paint::Coat, session::Session, setups::Setups, ui::saved::Saved};
 
 const BACKDROP: Color = Color::srgb(0.13, 0.137, 0.125);
 const FOV: f32 = 0.6;
@@ -21,7 +21,9 @@ pub fn plugin(app: &mut App) {
         .add_systems(OnEnter(Screen::Battle), clear)
         .add_systems(
             Update,
-            (show, look).chain().run_if(not(in_state(Screen::Battle))),
+            (show, dress, look)
+                .chain()
+                .run_if(not(in_state(Screen::Battle))),
         )
         .add_observer(drag)
         .add_observer(zoom);
@@ -40,7 +42,7 @@ struct Eye;
 
 /// A model on show, with the id of its tank.
 #[derive(Component)]
-pub struct Exhibit(pub String);
+struct Exhibit(String);
 
 /// How the tank is looked at.
 #[derive(Resource)]
@@ -123,6 +125,7 @@ fn show(
     garage: Res<Garage>,
     saved: Res<Saved>,
     session: Res<Session>,
+    setups: Res<Setups>,
     server: Res<AssetServer>,
     lights: Query<(), With<DirectionalLight>>,
     mut stand: ResMut<Stand>,
@@ -149,11 +152,20 @@ fn show(
         .spawn((
             Prop,
             Exhibit(id.clone()),
-            Worn::default(),
+            Coat(setups.of(id).look),
             WorldAssetRoot(server.load(GltfAssetLabel::Scene(0).from_asset(path))),
             Visibility::Hidden,
         ))
         .observe(arrive);
+}
+
+/// Paints the tank on show as the player designs it.
+fn dress(setups: Res<Setups>, mut exhibits: Query<(&Exhibit, &mut Coat)>) {
+    if setups.is_changed() {
+        for (Exhibit(id), mut coat) in &mut exhibits {
+            coat.set_if_neq(Coat(setups.of(id).look));
+        }
+    }
 }
 
 fn arrive(
