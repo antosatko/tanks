@@ -15,7 +15,7 @@
   "id": "spare-tracks", "name": "Spare tracks", "kind": "running", "needs": "tracks",
   "about": "Links on the hull and a crew that knows how to fit them.",
   "suits": ["heavy", "medium"],
-  "effects": {"tracks-hp": 1.5, "track-mend": 0.5, "mass": 1.04}
+  "effects": {"tracks-hp": 1.7, "track-mend": 0.45, "mass": 1.02}
  },
  {
   "id": "rubber-pads", "name": "Rubber track pads", "kind": "running", "needs": "light",
@@ -109,9 +109,9 @@
  },
  {
   "id": "thick-skirts", "name": "Thicker skirts", "kind": "armour", "needs": "skirts",
-  "about": "The plates in front of the armour are half as thick again.",
+  "about": "The plates in front of the armour are much thicker, and heavier.",
   "suits": ["heavy", "medium"],
-  "effects": {"skirts": 1.5, "mass": 1.06, "hide-still": 0.92}
+  "effects": {"skirts": 1.4, "mass": 1.08, "hide-still": 0.9}
  },
  {
   "id": "ram-bow", "name": "Ram bow", "kind": "armour", "needs": "heavy",
