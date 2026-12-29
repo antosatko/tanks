@@ -7,6 +7,7 @@ Each pair is what the rules or the blueprint say, and what stands instead.
 Plates go by where they are (plate_key), as their numbers change.
 """
 import json
+import math
 from pathlib import Path
 
 FILE = Path(__file__).resolve().parent / "edits.json"
@@ -53,15 +54,39 @@ def shape_text(data):
     return "{\n" + ",\n".join(lines) + "\n}\n"
 
 
-def offsets(shape):
-    """Where the frame of every node stands in the tank."""
-    out = {"hull": [0, 0, 0]}
-    add = lambda a, b: [x + y for x, y in zip(a, b)]  # noqa: E731
-    for i, t in enumerate(shape["turrets"]):
-        out[f"turret-{i}"] = add(out["hull" if t["parent"] < 0 else f"turret-{t['parent']}"], t["pos"])
-    for i, g in enumerate(shape["guns"]):
-        out[f"gun-{i}"] = add(out["hull" if g["turret"] < 0 else f"turret-{g['turret']}"], g["pos"])
-    return out
+def rest(turret):
+    """The way a turret faces at rest, in radians: ahead if it can, else the middle of
+    its reach. As TurretShape::rest in the game."""
+    low, high = turret["yaw"]
+    return 0.0 if low <= 0 <= high else math.radians((low + high) / 2)
+
+
+def turned(point, yaw):
+    x, y, z = point
+    if not yaw:
+        return x, y, z
+    c, s = math.cos(yaw), math.sin(yaw)
+    return x * c + z * s, y, z * c - x * s
+
+
+def placed(tank):
+    """For every node a function that takes a point from its frame to the hull's,
+    with turrets at rest and guns level."""
+    frames = {"hull": ((0, 0, 0), 0.0)}
+
+    def on(parent, pos, yaw):
+        origin, turn = frames[parent]
+        return tuple(a + b for a, b in zip(origin, turned(pos, turn))), turn + yaw
+
+    for i, t in enumerate(tank["turrets"]):
+        frames[f"turret-{i}"] = on("hull" if t["parent"] < 0 else f"turret-{t['parent']}", t["pos"], rest(t))
+    for i, g in enumerate(tank["guns"]):
+        frames[f"gun-{i}"] = on("hull" if g["turret"] < 0 else f"turret-{g['turret']}", g.get("pos", (0, 0, 0)), 0.0)
+
+    def place(node, point):
+        origin, turn = frames.get(node, frames["hull"])
+        return tuple(a + b for a, b in zip(origin, turned(point, turn)))
+    return place
 
 
 def plate_key(group, tri):

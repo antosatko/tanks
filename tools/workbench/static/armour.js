@@ -22,10 +22,14 @@ const Armour = (() => {
     return [0, 1, 2].map(i => Math.round((a[i] + b[i] + c[i]) * 1000)).join() + "xyz"[k] + (n[k] > 0 ? "+" : "-");
   }
 
+  // Where every node stands and the way it faces: a turret that cannot look ahead rests
+  // in the middle of its reach, as TurretShape::rest in the game.
   function offsets(shape) {
-    const out = { hull: [0, 0, 0] }, add = (a, b) => a.map((v, i) => v + b[i]);
-    shape.turrets.forEach((t, i) => { out[`turret-${i}`] = add(out[t.parent < 0 ? "hull" : `turret-${t.parent}`], t.pos); });
-    shape.guns.forEach((g, i) => { out[`gun-${i}`] = add(out[g.turret < 0 ? "hull" : `turret-${g.turret}`], g.pos); });
+    const T = THREE, up = new T.Vector3(0, 1, 0), out = { hull: { at: new T.Vector3(), yaw: 0 } };
+    const on = (parent, pos, yaw) => { const p = out[parent]; return { at: new T.Vector3(...pos).applyAxisAngle(up, p.yaw).add(p.at), yaw: p.yaw + yaw }; };
+    const rest = ([low, high]) => low <= 0 && high >= 0 ? 0 : (low + high) / 2 * rad;
+    shape.turrets.forEach((t, i) => { out[`turret-${i}`] = on(t.parent < 0 ? "hull" : `turret-${t.parent}`, t.pos, rest(t.yaw)); });
+    shape.guns.forEach((g, i) => { out[`gun-${i}`] = on(g.turret < 0 ? "hull" : `turret-${g.turret}`, g.pos, 0); });
     return out;
   }
 
@@ -34,9 +38,9 @@ const Armour = (() => {
   function plates(shape) {
     const T = THREE, at = offsets(shape), tris = [], list = [], v = () => new T.Vector3();
     shape.armor.forEach((group, g) => {
-      const off = new T.Vector3(...at[group.node]), edges = new Map(), first = tris.length;
+      const { at: off, yaw } = at[group.node], up = new T.Vector3(0, 1, 0), edges = new Map(), first = tris.length;
       group.tris.forEach((t, i) => {
-        const p = t.slice(0, 3).map(k => new T.Vector3(...group.points[k]));
+        const p = t.slice(0, 3).map(k => new T.Vector3(...group.points[k]).applyAxisAngle(up, yaw));
         const n = v().subVectors(p[1], p[0]).cross(v().subVectors(p[2], p[0])), area = n.length() / 2;
         const tri = { g, i, p: p.map(q => q.clone().add(off)), local: p, n: n.normalize(), area, near: [], plate: -1, thick: t[3] };
         const id = tris.push(tri) - 1;
@@ -107,9 +111,9 @@ const Armour = (() => {
     const boxes = new T.Group(); boxes.visible = false; scene.add(boxes);
     const at = offsets(shape);
     shape.modules.forEach(m => {
-      const s = m.max.map((v, i) => Math.max(.01, v - m.min[i])), c = m.max.map((v, i) => (v + m.min[i]) / 2 + at[m.node][i]);
+      const s = m.max.map((v, i) => Math.max(.01, v - m.min[i])), c = new T.Vector3(...m.max.map((v, i) => (v + m.min[i]) / 2)).applyAxisAngle(new T.Vector3(0, 1, 0), at[m.node].yaw).add(at[m.node].at);
       const g = new T.BoxGeometry(...s), o = new T.Mesh(g, new T.MeshBasicMaterial({ color: PARTS[m.kind] || 0xffffff, transparent: true, opacity: .35, depthTest: false }));
-      o.add(new T.LineSegments(new T.EdgesGeometry(g), new T.LineBasicMaterial({ color: PARTS[m.kind] || 0xffffff, depthTest: false }))); o.position.set(...c); boxes.add(o);
+      o.add(new T.LineSegments(new T.EdgesGeometry(g), new T.LineBasicMaterial({ color: PARTS[m.kind] || 0xffffff, depthTest: false }))); o.position.copy(c); o.rotation.y = at[m.node].yaw; boxes.add(o);
     });
     const glow = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ color: 0x5ff0d0, transparent: true, opacity: .45, side: T.DoubleSide, depthWrite: false }));
     const rim = new T.LineSegments(new T.BufferGeometry(), new T.LineBasicMaterial({ color: 0xeafff9 })); scene.add(glow, rim);

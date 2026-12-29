@@ -32,11 +32,10 @@ def write(path, data):
 
 def plates(tank):
     """All plates in the hull's frame, in mm: flat corner list and thickness."""
-    at = balance.offsets(tank)
+    place = balance.edits.placed(tank)
     out = []
     for group in tank["armor"]:
-        off = at.get(group["node"], (0, 0, 0))
-        pts = [[round((p[i] + off[i]) * 1000) for i in range(3)] for p in group["points"]]
+        pts = [[round(x * 1000) for x in place(group["node"], p)] for p in group["points"]]
         out.append({"node": group["node"], "layer": group["layer"], "points": [x for p in pts for x in p],
                     "tris": [x for t in group["tris"] for x in t[:3]], "thick": [t[3] for t in group["tris"]]})
     for m in tank["modules"]:

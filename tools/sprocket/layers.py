@@ -35,10 +35,10 @@ SAMPLES /= SAMPLES.sum(axis=1)[:, None]
 
 def flat(shape):
     """All plates in the tank's frame: corners, node, group, index, body or not, mm."""
-    at = edits.offsets(shape)
+    place = edits.placed(shape)
     tris, info = [], []
     for g, group in enumerate(shape["armor"]):
-        points = np.array(group["points"], float) + at[group["node"]]
+        points = np.array([place(group["node"], p) for p in group["points"]], float)
         for i, t in enumerate(group["tris"]):
             tris.append(points[t[:3]])
             info.append((group["node"], g, i, group["layer"] == "main", t[3]))

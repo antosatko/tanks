@@ -259,19 +259,6 @@ def engine_kw(e):
 
 # --- armour ----------------------------------------------------------------
 
-def offsets(tank):
-    """Where each node's origin stands in the hull's frame, guns level."""
-    out = {"hull": (0, 0, 0)}
-    add = lambda a, b: tuple(x + y for x, y in zip(a, b))
-    for i, t in enumerate(tank["turrets"]):
-        parent = "hull" if t["parent"] < 0 else f"turret-{t['parent']}"
-        out[f"turret-{i}"] = add(out[parent], t["pos"])
-    for i, g in enumerate(tank["guns"]):
-        parent = "hull" if g["turret"] < 0 else f"turret-{g['turret']}"
-        out[f"gun-{i}"] = add(out[parent], g.get("pos", (0, 0, 0)))
-    return out
-
-
 BOX = [(0, 2, 6, 4), (1, 5, 7, 3), (0, 4, 5, 1), (2, 3, 7, 6), (0, 1, 3, 2), (4, 6, 7, 5)]
 
 
@@ -294,11 +281,10 @@ def look(tank, azimuth):
     size = DUEL["cell"]
     a = math.radians(azimuth)
     c, s = math.cos(a), math.sin(a)
-    at = offsets(tank)
+    place = edits.placed(tank)
     cells = defaultdict(list)
     for node, kind, points, tris in surfaces(tank):
-        ox, oy, oz = at.get(node, (0, 0, 0))
-        pts = [((x + ox) * c + (z + oz) * s, y + oy, -(x + ox) * s + (z + oz) * c) for x, y, z in points]
+        pts = [(x * c + z * s, y, -x * s + z * c) for x, y, z in (place(node, p) for p in points)]
         for i, j, k, thick in tris:
             (ax, ay, az), (bx, by, bz), (ex, ey, ez) = pts[i], pts[j], pts[k]
             nx = (by - ay) * (ez - az) - (bz - az) * (ey - ay)
