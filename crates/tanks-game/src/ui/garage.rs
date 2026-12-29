@@ -4,7 +4,6 @@
 pub mod detail;
 pub mod list;
 pub mod mine;
-mod paints;
 mod ratings;
 mod studio;
 mod tree;

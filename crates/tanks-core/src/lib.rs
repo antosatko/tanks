@@ -3,6 +3,7 @@
 
 pub mod files;
 pub mod map;
+pub mod paints;
 pub mod rules;
 pub mod setup;
 pub mod tank;

@@ -14,20 +14,15 @@ use bevy::{
         TrackClick, ValueChange,
     },
 };
-use tanks_core::{Look, Pattern, Setup};
+use tanks_core::{
+    Look, Pattern, Setup,
+    paints::{self, GROUPS, PALETTE, PATTERNS},
+};
 
 use crate::{
     Screen,
     setups::Setups,
-    ui::{
-        Act, Field,
-        garage::{
-            Garage,
-            paints::{self, GROUPS, PALETTE, PATTERNS},
-        },
-        theme::*,
-        tips,
-    },
+    ui::{Act, Field, garage::Garage, theme::*, tips},
 };
 
 type Scenes = Vec<Box<dyn Scene>>;

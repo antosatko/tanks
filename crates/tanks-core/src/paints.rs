@@ -3,7 +3,7 @@
 
 use std::hash::{BuildHasher, RandomState};
 
-use tanks_core::{Look, Pattern};
+use crate::{Look, Pattern};
 
 type Rgb = [u8; 3];
 
@@ -225,9 +225,84 @@ pub fn random(old: Option<Look>) -> Look {
     }
 }
 
+/// Ids of the emblems in `assets/emblems`.
+pub const EMBLEMS: [&str; 11] = [
+    "lightning",
+    "chevrons",
+    "paw",
+    "clover",
+    "sun",
+    "hedgehog",
+    "cogwheel",
+    "arrow",
+    "anchor",
+    "cat",
+    "diamond",
+];
+
+/// What a bot's tank wears on a map that looks so (`MapDef::look`): a paint that suits the
+/// land, often with a number or an emblem. None is the tank's own paint. `below` draws.
+pub fn suited(land: &str, mut below: impl FnMut(usize) -> usize) -> Option<Look> {
+    let (own, groups): (usize, &[usize]) = match land {
+        "winter" => (15, &[6]),
+        "desert" => (30, &[5]),
+        _ => (40, &[0, 0, 1, 2, 3, 4]),
+    };
+    if below(100) < own {
+        return None;
+    }
+    let group = GROUPS[groups[below(groups.len())]].1;
+    // Of the last group only those with snow on them, and those only there.
+    let count = if land == "winter" { 3 } else { group.len() };
+    let mut share = |low: f32, high: f32| low + (high - low) * below(21) as f32 / 20.0;
+    let worn = Look {
+        wear: share(0.2, 0.7),
+        dirt: share(0.2, 0.7),
+        gloss: share(0.1, 0.25),
+        ..Look::default()
+    };
+    let mut look = group[below(count)].over(Some(worn));
+    if below(10) < 6 {
+        look.number = format!("{}", 100 + below(9) * 100 + below(4) * 10 + below(10));
+        look.number = look.number[below(2)..].to_string();
+    }
+    if below(10) < 3 {
+        look.emblem = EMBLEMS[below(EMBLEMS.len())].into();
+    }
+    Some(look)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn bots_wear_what_suits_the_land() {
+        let file = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../assets/emblems/index.json"
+        );
+        let file = std::fs::read_to_string(file).unwrap();
+        for id in EMBLEMS {
+            assert!(file.contains(&format!("\"{id}\"")), "no emblem {id}");
+        }
+        let mut seed = 7u32;
+        let mut below = |n: usize| {
+            seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            (seed >> 8) as usize % n
+        };
+        for land in ["winter", "desert", "summer"] {
+            let looks: Vec<_> = (0..200).map(|_| suited(land, &mut below)).collect();
+            assert!(looks.iter().any(Option::is_none));
+            let worn: Vec<_> = looks.into_iter().flatten().collect();
+            assert!(worn.len() > 100);
+            for look in worn {
+                assert_eq!(look.clone().clean(), look);
+                let white = look.colors.contains(&WHITE);
+                assert_eq!(white, land == "winter");
+            }
+        }
+    }
 
     #[test]
     fn all_ready_made_and_random_looks_are_within_bounds() {

@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use tanks_core::{Assets, Look, Rules, Setup, Tank, upgrades};
+use tanks_core::{Assets, Look, Rules, Setup, Tank, paints, upgrades};
 use tanks_sim::{Entry, geom::Dice};
 
 /// Names of bots: Czech words for animals and trades.
@@ -22,11 +22,13 @@ pub struct Pick {
 }
 
 /// The entries of a match, how each looks, and which client plays it. Upgrades that
-/// do not fit are left out, and all of them if the rules say so.
+/// do not fit are left out, and all of them if the rules say so. Bots wear what suits
+/// the `land` (`MapDef::look`).
 pub fn teams(
     rules: &Rules,
     tier: u8,
     assets: &Assets,
+    land: &str,
     picks: &[Pick],
     dice: &mut Dice,
 ) -> (Vec<Entry>, Vec<Option<Look>>, Vec<Option<u64>>) {
@@ -103,7 +105,7 @@ pub fn teams(
                 tank,
                 bot: true,
             });
-            looks.push(None);
+            looks.push(paints::suited(land, |n| dice.below(n)));
             clients.push(None);
         }
     }
@@ -139,6 +141,7 @@ mod tests {
                 rules,
                 odd.shape.tier,
                 &assets,
+                "summer",
                 &[pick],
                 &mut Dice::new(seed),
             )

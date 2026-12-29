@@ -518,8 +518,14 @@ impl Server {
             })
             .collect();
         let rules = self.config.rules.clone();
-        let (entries, looks, clients) =
-            lobby::teams(&rules, self.tier, &self.assets, &picks, &mut self.dice);
+        let (entries, looks, clients) = lobby::teams(
+            &rules,
+            self.tier,
+            &self.assets,
+            &map.look,
+            &picks,
+            &mut self.dice,
+        );
         if entries.is_empty() {
             let text = "No tank fits the tiers of this match. An admin has to change them.".into();
             self.tell_all(&ServerMsg::Chat {
