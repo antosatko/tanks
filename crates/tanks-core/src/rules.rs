@@ -41,6 +41,8 @@ pub struct Rules {
     /// Seconds one tank needs to capture a base; up to three are quicker.
     pub capture_time: u32,
     pub friendly_fire: bool,
+    /// Whether tanks drive on springs, with weight and sliding, or the plain way.
+    pub sprung: bool,
     /// Whether enemies are hidden until someone on the team sees them.
     pub spotting: bool,
     /// Multiplies all damage and all repair times.
@@ -68,6 +70,7 @@ impl Default for Rules {
             countdown: 10,
             capture_time: 100,
             friendly_fire: false,
+            sprung: false,
             spotting: true,
             damage_scale: 1.0,
             repair_scale: 1.0,

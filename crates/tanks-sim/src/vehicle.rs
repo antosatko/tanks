@@ -88,6 +88,8 @@ pub struct Vehicle {
     pub team: u8,
     pub bot: bool,
     pub body: Body,
+    /// Whether it drives on springs (`sprung.rs`).
+    pub sprung: bool,
     pub turrets: Vec<f32>,
     pub guns: Vec<Gun>,
     pub modules: Vec<Module>,
@@ -149,6 +151,7 @@ impl Vehicle {
             team,
             bot,
             body,
+            sprung: false,
             // Some rest facing the side or the rear.
             turrets: tank.shape.turrets.iter().map(|t| t.rest()).collect(),
             guns,
@@ -349,7 +352,12 @@ impl Vehicle {
             turn: self.input.turn,
         };
         let tank = self.tank.clone();
-        self.body.step(ground, &tank, steering, self.health(), dt);
+        if self.sprung {
+            let health = self.health();
+            self.body.step_sprung(ground, &tank, steering, health, dt);
+        } else {
+            self.body.step(ground, &tank, steering, self.health(), dt);
+        }
         self.quiet += dt;
         let turned = self.lay(dt);
         self.place();
@@ -486,6 +494,15 @@ impl Vehicle {
         let cannon = self.tank.shape.guns[g].kind == GunKind::Cannon;
         let kick = if cannon { 3.5 } else { 1.05 };
         self.guns[g].bloom = (self.guns[g].bloom * kick).min(WIDEST);
+        if self.sprung && cannon {
+            // About what a shell of that caliber weighs, and the powder's gas.
+            let weight = 1.45e-5 * self.tank.shape.guns[g].caliber.powi(3) * 1.5;
+            let push = weight * self.shell(g).velocity / self.tank.shape.mass;
+            let high = self.muzzle(g).y - self.body.pos.y;
+            let way = -self.bore(g) * push;
+            let tank = self.tank.clone();
+            self.body.recoil(&tank, way, high);
+        }
         if cannon && self.is_main(g) {
             // Cannons take turns; machine guns fire side by side.
             for other in 0..self.guns.len() {

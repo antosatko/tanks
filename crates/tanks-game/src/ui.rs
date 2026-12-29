@@ -263,6 +263,7 @@ fn perform(
                 config.port += 100;
             }
             config.rules.special = saved.special;
+            config.rules.sprung = saved.sprung;
             if act == Act::Play {
                 config.port = free_port().unwrap_or(config.port);
                 config.max_players = 1;
@@ -317,6 +318,9 @@ fn perform(
             // Remembered for the next game one starts.
             if rule == rules::Rule::Special {
                 saved.special = rules.special;
+            }
+            if rule == rules::Rule::Driving {
+                saved.sprung = rules.sprung;
             }
         }),
         Act::Tree(open) => garage.tree = open,

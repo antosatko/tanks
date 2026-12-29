@@ -29,4 +29,4 @@ same inputs gave the same result twice on one computer; other computers were not
 - The price is the work: every tank's handling anew, bots' path finding, ramming, what to do with a tank on its roof.
 - What an engine shows best, such as fences, wagons and turrets thrown about, decides nothing in a battle. A client can
   work that out alone, at no traffic. **Recommended: Rapier in the client for such things only; the server's driving
-  stays.**
+  stays without an engine.** Its own springs came after this trial: see "Driving on springs" in `combat.md`.

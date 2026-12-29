@@ -200,6 +200,22 @@ impl Ground {
         }
     }
 
+    /// The land's height and which way is up on its very cell.
+    pub fn surface(&self, at: Vec2) -> (f32, Vec3) {
+        let (x, z, u, v) = self.sample(at);
+        let n = self.map.size;
+        let h = |x: usize, z: usize| self.map.heights[z * n + x];
+        let (b, c) = (h(x + 1, z), h(x, z + 1));
+        let (height, dx, dz) = if u + v <= 1.0 {
+            let a = h(x, z);
+            (a + (b - a) * u + (c - a) * v, b - a, c - a)
+        } else {
+            let d = h(x + 1, z + 1);
+            (d + (c - d) * (1.0 - u) + (b - d) * (1.0 - v), d - c, d - b)
+        };
+        (height, Vec3::new(-dx, self.map.cell, -dz).normalize())
+    }
+
     pub fn normal(&self, at: Vec2) -> Vec3 {
         let e = self.map.cell;
         let dx = self.height(at + Vec2::X * e) - self.height(at - Vec2::X * e);

@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use tanks_core::{Rules, Setup};
 use tanks_sim::{Event, Felled, Input, Vehicle, Winner, drive::Body, record::Blow, vehicle::Shape};
 
-pub const VERSION: u32 = 10;
+pub const VERSION: u32 = 11;
 /// Tells this game's packets from others, and one version's from another's.
 pub const PROTOCOL: u64 = 0x7A4E_4B53_0000_0000 | VERSION as u64;
 pub const DEFAULT_PORT: u16 = 27020;
@@ -213,7 +213,7 @@ pub struct TankState {
     pub tank: u8,
     pos: [i16; 3],
     yaw: i16,
-    up: [i8; 2],
+    up: [i16; 2],
     /// Decimetres per second.
     speed: i16,
     spin: i8,
@@ -235,6 +235,8 @@ pub struct Pose {
 
 /// i16 steps in a metre: maps up to a kilometre across fit.
 const GRAIN: f32 = 60.0;
+/// Fine enough to show how a tank rocks.
+const LEAN: f32 = 2000.0;
 const ANGLE: f32 = 32767.0 / std::f32::consts::PI;
 
 impl TankState {
@@ -245,7 +247,7 @@ impl TankState {
             tank: tank as u8,
             pos: (b.pos * GRAIN).to_array().map(|c| c.round() as i16),
             yaw: angle(b.yaw),
-            up: [b.up.x, b.up.z].map(|c| (c * 127.0) as i8),
+            up: [b.up.x, b.up.z].map(|c| (c * LEAN) as i16),
             speed: (b.speed * 10.0) as i16,
             spin: (b.spin * 50.0) as i8,
             turrets: v.turrets.iter().map(|y| angle(*y)).collect(),
@@ -262,7 +264,7 @@ impl TankState {
 
     pub fn pose(&self) -> Pose {
         let angle = |a: i16| a as f32 / ANGLE;
-        let up = Vec2::new(self.up[0] as f32, self.up[1] as f32) / 127.0;
+        let up = Vec2::new(self.up[0] as f32, self.up[1] as f32) / LEAN;
         let y = (1.0 - up.length_squared()).max(0.01).sqrt();
         Pose {
             body: Body {
@@ -272,6 +274,8 @@ impl TankState {
                 spin: self.spin as f32 / 50.0,
                 up: Vec3::new(up.x, y, up.y).normalize(),
                 rise: 0.0,
+                slide: 0.0,
+                tilt: Vec2::ZERO,
             },
             turrets: self.turrets.iter().map(|y| angle(*y)).collect(),
             guns: self
@@ -294,6 +298,8 @@ pub struct Own {
     pub spin: f32,
     pub up: Vec3,
     pub rise: f32,
+    pub slide: f32,
+    pub tilt: Vec2,
     pub turrets: Vec<f32>,
     /// Seconds since its last shot.
     pub quiet: f32,
@@ -338,6 +344,8 @@ impl Own {
             spin: b.spin,
             up: b.up,
             rise: b.rise,
+            slide: b.slide,
+            tilt: b.tilt,
             turrets: v.turrets.clone(),
             quiet: v.quiet,
             guns: guns.collect(),
@@ -375,6 +383,8 @@ impl Own {
             spin,
             up,
             rise,
+            slide,
+            tilt,
             ..
         } = *self;
         Body {
@@ -384,6 +394,8 @@ impl Own {
             spin,
             up,
             rise,
+            slide,
+            tilt,
         }
     }
 }

@@ -78,6 +78,8 @@ fn between(a: &Body, b: &Body, t: f32) -> Body {
         yaw: a.yaw + wrap(b.yaw - a.yaw) * t,
         speed: a.speed.lerp(b.speed, t),
         spin: a.spin.lerp(b.spin, t),
+        slide: a.slide.lerp(b.slide, t),
+        tilt: a.tilt.lerp(b.tilt, t),
         up: a.up.lerp(b.up, t).normalize(),
         rise: b.rise,
     }

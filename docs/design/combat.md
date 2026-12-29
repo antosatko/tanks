@@ -76,6 +76,25 @@ that tank (`Assets::equip`). Some change a rule, by `Tank::perks`:
 The rule `upgrades` turns all of them off. Bots draw three (`upgrades::draw`), more often those that suit their
 class. Records keep the version of the tank without upgrades and list the upgrades beside it.
 
+## Driving on springs
+
+The rule `sprung` ("Driving" in the lobby, off at first; `--springs` for a hosted test) picks `sprung.rs` over the
+plain driving. Engine, brakes, top speed and rate of turn are the same code (`drive::engine`, `drive::steer`).
+
+- The hull stands on five springs a side, more at the ends of the tracks and under the belly, in steps of 1/90 s.
+  It dips, leans and rocks, also from the gun's recoil. Things lower than 0.45 m are climbed.
+- Grip grows with the load on the tracks: 0.7 along, 0.95 across and 0.8 once it slides. Fast tanks drift in turns.
+- Walls and tanks push at the place where they touch, so they turn and tilt the hull (`strike`, `collide`).
+- The middle of mass is kept low enough that no tank tips over by braking or turning. Leaning over 45 degrees
+  something helps it up, and it never leans beyond 66.
+- `Body` keeps `slide` and `tilt` for it. The client repeats the same steps, as with the plain driving.
+
+`cargo run --release -p tanks-sim --example drives` compares both for every tank and over all maps, `-- battles` in
+battles of bots. Top speed, acceleration, braking, climbing and turning on the spot are within 2%. Eight of 83 tanks
+stand out, by more than 20% of speed lost in a full turn at top speed, or by dipping over 8 degrees.
+In 32 battles each way bots hit and pierced as often, and a client was off by 4 mm on average after 200 ms, both ways.
+A step takes 3 us instead of 0.8.
+
 ## Leaving the ground
 
 A tank follows the land only as long as that rises or falls no faster than the tank would fly

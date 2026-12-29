@@ -2,7 +2,7 @@
 //! the player's own tank, so it depends on nothing but its arguments.
 
 use glam::{Affine3A, Mat3A, Vec2, Vec3};
-use tanks_core::Tank;
+use tanks_core::{GroundKind, Tank};
 
 use crate::{
     armor::Places,
@@ -17,7 +17,7 @@ const BRAKE: f32 = 6.0;
 /// The drag of a road.
 const ROAD: f32 = 0.035;
 /// Steps lower than this are climbed.
-const STEP: f32 = 0.45;
+pub(crate) const STEP: f32 = 0.45;
 /// What wheels lose to soft ground, against tracks: resistance and top speed.
 const SINK: f32 = 1.8;
 const SOFT: f32 = 4.0;
@@ -45,6 +45,11 @@ pub struct Body {
     pub up: Vec3,
     /// m/s upwards. On the ground, as fast as the ground takes it up or down.
     pub rise: f32,
+    /// m/s across the hull, right positive. Only a sprung tank slides.
+    pub slide: f32,
+    /// How fast a sprung tank rocks: radians per second about its right (nose up) and its
+    /// back (right side up).
+    pub tilt: Vec2,
 }
 
 /// What damage leaves of the tank's mobility.
@@ -52,6 +57,90 @@ pub struct Body {
 pub struct Health {
     pub engine: f32,
     pub tracks: bool,
+}
+
+/// What engine and brakes do.
+pub(crate) struct Drive {
+    /// How hard the engine pulls ahead, in m/s².
+    pub pull: f32,
+    /// How hard it brakes instead.
+    pub brake: Option<f32>,
+    /// The share of its weight that the ground holds it back with.
+    pub drag: f32,
+    /// The speed it does not go beyond.
+    pub limit: f32,
+}
+
+/// Several wheels a side: shot tyres slow a car down but do not stop it.
+fn works(tank: &Tank, health: Health) -> bool {
+    (health.tracks || tank.shape.tracks.wheeled()) && health.engine > 0.0
+}
+
+pub(crate) fn engine(
+    tank: &Tank,
+    kind: GroundKind,
+    speed: f32,
+    steering: Steering,
+    health: Health,
+) -> Drive {
+    let stats = &tank.stats;
+    let throttle = steering.throttle.clamp(-1.0, 1.0);
+    let mut drag = kind.drag();
+    let top = if speed >= 0.0 {
+        stats.speed
+    } else {
+        stats.reverse
+    };
+    let mut top = top / 3.6;
+    if tank.shape.tracks.wheeled() {
+        let soft = (drag - ROAD).max(0.0) * tank.perks.soft_ground;
+        drag += soft * SINK;
+        top *= (1.0 - soft * SOFT).max(0.4) * if health.tracks { 1.0 } else { FLAT };
+    }
+    let braking = throttle == 0.0 || throttle * speed < -0.1 || !works(tank, health);
+    let hold = if health.tracks { BRAKE } else { BRAKE * 1.5 };
+    let power = stats.power * 1000.0 * health.engine * 0.75;
+    // Turning takes its share of the engine.
+    let share = 1.0 - 0.35 * steering.turn.abs();
+    Drive {
+        pull: throttle * power / (tank.shape.mass * speed.abs().max(1.2)) * share,
+        brake: braking.then_some(hold),
+        drag,
+        limit: top * throttle.abs(),
+    }
+}
+
+/// How fast it is to turn, and how quickly it comes to that.
+pub(crate) fn steer(
+    tank: &Tank,
+    kind: GroundKind,
+    speed: f32,
+    steering: Steering,
+    health: Health,
+) -> (f32, f32) {
+    let stats = &tank.stats;
+    let rate = if works(tank, health) {
+        stats.hull_turn.to_radians() * health.engine.max(0.5)
+    } else {
+        0.0
+    };
+    let wheeled = tank.shape.tracks.wheeled();
+    let mut drag = kind.drag();
+    if wheeled {
+        drag += (drag - ROAD).max(0.0) * tank.perks.soft_ground * SINK;
+    }
+    let slow = 1.0 - 0.4 * (speed.abs() / (stats.speed / 3.6)).min(1.0);
+    let soft = 1.0 - 2.0 * (drag - ROAD);
+    let want = steering.turn.clamp(-1.0, 1.0) * rate * slow * soft;
+    // Wheels only turn a car that rolls, and backwards the other way.
+    let want = if wheeled {
+        let want = if speed < 0.0 { -want } else { want };
+        let most = speed.abs() / tank.shape.tracks.turn;
+        want.clamp(-most, most)
+    } else {
+        want
+    };
+    (want, rate.max(0.5) * 4.0)
 }
 
 impl Body {
@@ -63,6 +152,8 @@ impl Body {
             spin: 0.0,
             up: Vec3::Y,
             rise: 0.0,
+            slide: 0.0,
+            tilt: Vec2::ZERO,
         };
         (body.up, body.pos.y) = body.rest(ground, tank);
         body
@@ -73,7 +164,8 @@ impl Body {
     }
 
     pub fn velocity(&self) -> Vec3 {
-        let along = self.frame().transform_vector3(Vec3::NEG_Z) * self.speed;
+        let along = Vec3::new(self.slide, 0.0, -self.speed);
+        let along = self.frame().transform_vector3(along);
         Vec3::new(along.x, self.rise, along.z)
     }
 
@@ -155,34 +247,17 @@ impl Body {
         health: Health,
         dt: f32,
     ) {
-        let stats = &tank.stats;
-        let throttle = steering.throttle.clamp(-1.0, 1.0);
         let before = self.pos.y;
         let touches = self.grounded(ground, tank);
-        // Several wheels a side: shot tyres slow it down but do not stop it.
-        let wheeled = tank.shape.tracks.wheeled();
-        let works = (health.tracks || wheeled) && health.engine > 0.0;
-        let drag = ground.kind(self.flat()).drag();
-        let mut top = if self.speed >= 0.0 {
-            stats.speed
-        } else {
-            stats.reverse
-        } / 3.6;
-        let soft = (drag - ROAD).max(0.0) * tank.perks.soft_ground;
-        let mut drag = drag;
-        if wheeled {
-            drag += soft * SINK;
-            top *= (1.0 - soft * SOFT).max(0.4) * if health.tracks { 1.0 } else { FLAT };
-        }
+        let kind = ground.kind(self.flat());
+        let drive = engine(tank, kind, self.speed, steering, health);
 
         let climb = self.frame().transform_vector3(Vec3::NEG_Z).y;
         let mut push = -GRAVITY * climb;
-        let braking = throttle == 0.0 || throttle * self.speed < -0.1 || !works;
         if !touches {
             // Nothing to push against.
-        } else if braking {
+        } else if let Some(hold) = drive.brake {
             // Tracks hold on a slope as long as they grip.
-            let hold = if health.tracks { BRAKE } else { BRAKE * 1.5 };
             let still = approach(self.speed + push * dt, 0.0, hold * dt);
             self.speed = if climb.abs() > 0.75 {
                 self.speed + push * dt
@@ -190,37 +265,18 @@ impl Body {
                 still
             };
         } else {
-            let power = stats.power * 1000.0 * health.engine * 0.75;
-            let pull = power / (tank.shape.mass * self.speed.abs().max(1.2));
-            // Turning takes its share of the engine.
-            let share = 1.0 - 0.35 * steering.turn.abs();
-            push += throttle * (pull * share).min(GRAVITY * GRIP * self.up.y);
-            push -= self.speed.signum() * GRAVITY * drag;
+            let grip = GRAVITY * GRIP * self.up.y;
+            push += drive.pull.clamp(-grip, grip);
+            push -= self.speed.signum() * GRAVITY * drive.drag;
             self.speed += push * dt;
-            let limit = top * throttle.abs();
-            if self.speed.abs() > limit {
-                self.speed = approach(self.speed, limit * self.speed.signum(), 3.0 * dt);
+            if self.speed.abs() > drive.limit {
+                self.speed = approach(self.speed, drive.limit * self.speed.signum(), 3.0 * dt);
             }
         }
 
-        let rate = if works {
-            stats.hull_turn.to_radians() * health.engine.max(0.5)
-        } else {
-            0.0
-        };
-        let slow = 1.0 - 0.4 * (self.speed.abs() / (stats.speed / 3.6)).min(1.0);
-        let soft = 1.0 - 2.0 * (drag - ROAD);
-        let want = steering.turn.clamp(-1.0, 1.0) * rate * slow * soft;
-        // Wheels only turn a car that rolls, and backwards the other way.
-        let want = if wheeled {
-            let want = if self.speed < 0.0 { -want } else { want };
-            let most = self.speed.abs() / tank.shape.tracks.turn;
-            want.clamp(-most, most)
-        } else {
-            want
-        };
+        let (want, quick) = steer(tank, kind, self.speed, steering, health);
         if touches {
-            self.spin = approach(self.spin, want, rate.max(0.5) * 4.0 * dt);
+            self.spin = approach(self.spin, want, quick * dt);
         }
         self.yaw = crate::geom::wrap(self.yaw + self.spin * dt);
 
@@ -238,31 +294,36 @@ impl Body {
             self.speed *= 0.5;
             (self.pos.x, self.pos.z) = (inside.x, inside.y);
         }
-        let height = tank.shape.bounds.max.y;
         for _ in 0..3 {
-            let mine = self.outline(tank);
-            let mut deepest = Vec2::ZERO;
-            ground.near(mine.center, mine.half.length(), |b| {
-                let (low, high) = (b.center.y - b.half.y, b.center.y + b.half.y);
-                if high < self.pos.y + STEP || low > self.pos.y + height {
-                    return;
-                }
-                let block = Rect2 {
-                    center: Vec2::new(b.center.x, b.center.z),
-                    half: Vec2::new(b.half.x, b.half.z),
-                    turn: b.turn,
-                };
-                if let Some(push) = mine.push_out(&block)
-                    && push.length() > deepest.length()
-                {
-                    deepest = push;
-                }
-            });
-            if deepest == Vec2::ZERO {
+            let Some((push, _)) = self.deepest(ground, tank) else {
                 break;
-            }
-            self.shove(deepest);
+            };
+            self.shove(push);
         }
+    }
+
+    /// The push out of what it stands deepest in, and that.
+    pub(crate) fn deepest(&self, ground: &Ground, tank: &Tank) -> Option<(Vec2, Rect2)> {
+        let height = tank.shape.bounds.max.y;
+        let mine = self.outline(tank);
+        let mut deepest: Option<(Vec2, Rect2)> = None;
+        ground.near(mine.center, mine.half.length(), |b| {
+            let (low, high) = (b.center.y - b.half.y, b.center.y + b.half.y);
+            if high < self.pos.y + STEP || low > self.pos.y + height {
+                return;
+            }
+            let block = Rect2 {
+                center: Vec2::new(b.center.x, b.center.z),
+                half: Vec2::new(b.half.x, b.half.z),
+                turn: b.turn,
+            };
+            if let Some(push) = mine.push_out(&block)
+                && deepest.is_none_or(|d| push.length() > d.0.length())
+            {
+                deepest = Some((push, block));
+            }
+        });
+        deepest
     }
 
     /// Moves the tank aside.

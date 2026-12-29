@@ -149,6 +149,7 @@ impl Mine {
                 own.yaw,
             )
         });
+        v.sprung = field.start.rules.sprung;
         own.apply(&mut v);
         v.hp = hp as f32;
         let mut known = Vec::new();

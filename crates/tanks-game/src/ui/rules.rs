@@ -18,6 +18,7 @@ pub enum Rule {
     Capture,
     FriendlyFire,
     Spotting,
+    Driving,
     Upgrades,
     Damage,
     Repair,
@@ -34,7 +35,7 @@ impl Rule {
         Self::Skill,
         Self::TimeLimit,
     ];
-    pub const MORE: [Self; 12] = [
+    pub const MORE: [Self; 13] = [
         Self::Spread,
         Self::Lowest,
         Self::Highest,
@@ -43,6 +44,7 @@ impl Rule {
         Self::Capture,
         Self::FriendlyFire,
         Self::Spotting,
+        Self::Driving,
         Self::Upgrades,
         Self::Damage,
         Self::Repair,
@@ -65,6 +67,7 @@ impl Rule {
             Self::Capture => "Base capture",
             Self::FriendlyFire => "Friendly fire",
             Self::Spotting => "Spotting",
+            Self::Driving => "Driving",
             Self::Upgrades => "Upgrades",
             Self::Damage => "Damage",
             Self::Repair => "Repair time",
@@ -99,6 +102,9 @@ impl Rule {
             Self::Spotting => {
                 "On: enemies are hidden until someone on your team sees them. Off: all are always shown."
             }
+            Self::Driving => {
+                "Springs: tanks rock, dip, slide and are turned by what they hit. Plain: they follow the ground."
+            }
             Self::Upgrades => {
                 "Whether the upgrades players choose for their tanks count. The paint stays either way."
             }
@@ -128,6 +134,7 @@ impl Rule {
             Self::Capture => format!("{} s", r.capture_time),
             Self::FriendlyFire => yes(r.friendly_fire),
             Self::Spotting => yes(r.spotting),
+            Self::Driving => if r.sprung { "springs" } else { "plain" }.into(),
             Self::Upgrades => yes(r.upgrades),
             Self::Damage => format!("x {:.1}", r.damage_scale),
             Self::Repair => format!("x {:.1}", r.repair_scale),
@@ -169,6 +176,7 @@ impl Rule {
             Self::Capture => r.capture_time = long(r.capture_time, 10),
             Self::FriendlyFire => r.friendly_fire = !r.friendly_fire,
             Self::Spotting => r.spotting = !r.spotting,
+            Self::Driving => r.sprung = !r.sprung,
             Self::Upgrades => r.upgrades = !r.upgrades,
             Self::Damage => r.damage_scale = scale(r.damage_scale),
             Self::Repair => r.repair_scale = scale(r.repair_scale),

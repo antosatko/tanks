@@ -13,6 +13,7 @@ pub mod ground;
 pub mod gunnery;
 pub mod nav;
 pub mod record;
+mod sprung;
 pub mod vehicle;
 
 pub use battle::{Battle, Entry, Event, Hit, Reason, Winner};

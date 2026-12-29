@@ -2,7 +2,7 @@
 
 use std::{collections::HashMap, sync::Arc};
 
-use glam::{Vec2, Vec3};
+use glam::{Vec2, Vec3, Vec3Swizzles};
 use serde::{Deserialize, Serialize};
 use tanks_core::{GunKind, MapDef, ModuleKind, Rules, ShellKind, Tank};
 
@@ -13,6 +13,7 @@ use crate::{
     felled::{Down, Felled},
     geom::{Dice, Rect2, facing},
     ground::Ground,
+    sprung,
     vehicle::{Input, Shape, Vehicle},
 };
 
@@ -178,6 +179,9 @@ impl Battle {
                 yaw,
             ));
         }
+        for v in &mut vehicles {
+            v.sprung = rules.sprung;
+        }
         let captured = vec![0.0; vehicles.len()];
         let bots = Some(Bots::new(
             &ground,
@@ -330,7 +334,7 @@ impl Battle {
                 };
                 // From b to a.
                 let way = push.normalize_or_zero();
-                let speed = |v: &Vehicle| facing(v.body.yaw) * v.body.speed;
+                let speed = |v: &Vehicle| v.body.velocity().xz();
                 let (va, vb) = (speed(a).dot(way), speed(b).dot(way));
                 let mut closing = (vb - va).max(0.0);
                 if above.abs() > 0.9 {
@@ -346,7 +350,11 @@ impl Battle {
                 }
                 // What moves against the other goes on at their common speed.
                 let common = (m * va + n * vb) / (m + n);
-                if vb > va {
+                if self.rules.sprung {
+                    let (left, right) = self.vehicles.split_at_mut(j);
+                    let (a, b) = (&mut left[i], &mut right[0]);
+                    sprung::collide((&mut a.body, &a.tank), (&mut b.body, &b.tank), way);
+                } else if vb > va {
                     for (k, own) in [(i, va), (j, vb)] {
                         let body = &mut self.vehicles[k].body;
                         body.speed += (common - own) * facing(body.yaw).dot(way);
@@ -411,7 +419,7 @@ impl Battle {
                 }
                 // The way the tank moves where it strikes, and a little away from it.
                 let arm = block.center - mine.center;
-                let ahead = facing(v.body.yaw) * v.body.speed;
+                let ahead = v.body.velocity().xz();
                 let push = ahead + Vec2::new(arm.y, -arm.x) * v.body.spin;
                 if push.length() < 0.3 {
                     return;

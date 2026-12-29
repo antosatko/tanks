@@ -15,6 +15,8 @@ pub struct Saved {
     pub skill: BotSkill,
     /// Whether games started here allow special tanks.
     pub special: bool,
+    /// Whether tanks drive on springs in them.
+    pub sprung: bool,
     /// Whether the player has put away the first battle's hints.
     pub hinted: bool,
     /// Master and effects volume, in percent.
@@ -33,6 +35,7 @@ impl Default for Saved {
             tank: String::new(),
             skill: BotSkill::Easy,
             special: false,
+            sprung: false,
             hinted: false,
             master_volume: 100,
             effects_volume: 100,
@@ -62,6 +65,7 @@ impl Saved {
             tank,
             skill,
             special,
+            sprung,
             hinted,
             master_volume,
             effects_volume,
@@ -70,7 +74,7 @@ impl Saved {
         } = self;
         let skill = format!("{skill:?}").to_lowercase();
         format!(
-            "name={name}\naddress={address}\ntank={tank}\nskill={skill}\nspecial={special}\nhinted={hinted}\nmaster_volume={master_volume}\neffects_volume={effects_volume}\nsensitivity={sensitivity}\ninvert_look={invert_look}\n"
+            "name={name}\naddress={address}\ntank={tank}\nskill={skill}\nspecial={special}\nsprung={sprung}\nhinted={hinted}\nmaster_volume={master_volume}\neffects_volume={effects_volume}\nsensitivity={sensitivity}\ninvert_look={invert_look}\n"
         )
     }
 
@@ -84,6 +88,7 @@ impl Saved {
                 "tank" => saved.tank = value.into(),
                 "hinted" => saved.hinted = value == "true",
                 "special" => saved.special = value == "true",
+                "sprung" => saved.sprung = value == "true",
                 "skill" => {
                     saved.skill = match value {
                         "normal" => BotSkill::Normal,
@@ -171,6 +176,7 @@ mod tests {
             tank: "t7-skoda-t-40".into(),
             skill: BotSkill::Hard,
             special: true,
+            sprung: true,
             hinted: true,
             master_volume: 75,
             effects_volume: 50,
