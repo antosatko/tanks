@@ -9,11 +9,15 @@ use super::{Garage, Sort, picked, ratings::damage};
 use crate::{
     Screen,
     session::Session,
-    ui::{Act, Field, Typed, lobby::roman, theme::*, tips},
+    setups::Setups,
+    ui::{Act, Field, Typed, lobby::roman, saved::Saved, theme::*, tips},
 };
 
 pub fn plugin(app: &mut App) {
-    app.add_systems(Update, (arrange, controls).run_if(in_state(Screen::Lobby)));
+    app.add_systems(
+        Update,
+        (arrange, controls, step).run_if(not(in_state(Screen::Battle))),
+    );
 }
 
 const CLASSES: [Class; 5] = [
@@ -168,12 +172,13 @@ fn card(i: usize, tank: &Tank) -> Box<dyn Scene> {
     })
 }
 
-fn wanted(tank: &Tank, garage: &Garage, search: &str, fits: bool) -> bool {
+fn wanted(tank: &Tank, garage: &Garage, setups: &Setups, search: &str, fits: bool) -> bool {
     let f = &garage.filter;
     let name = plain(&tank.shape.name);
     (f.tiers.is_empty() || f.tiers.contains(&tank.shape.tier))
         && (f.classes.is_empty() || f.classes.contains(&tank.stats.class))
         && (tank.special || !f.special)
+        && (setups.favourite(&tank.shape.id) || !f.favourites)
         && (fits || !f.fitting)
         && plain(search)
             .split_whitespace()
@@ -208,6 +213,7 @@ fn arrange(
     session: Res<Session>,
     garage: Res<Garage>,
     typed: Res<Typed>,
+    setups: Res<Setups>,
     mut last: Local<String>,
     holder: Query<(Entity, Ref<Cards>)>,
     mut cards: Query<(Entity, &Card, &mut Node, &mut Chosen)>,
@@ -219,22 +225,28 @@ fn arrange(
     let Ok((holder, new)) = holder.single() else {
         return;
     };
-    let (Some(files), Some(lobby)) = (&session.files, &session.lobby) else {
+    let Some(files) = &session.files else {
         return;
     };
-    if !(new.is_added() || session.is_changed() || garage.is_changed() || typed.is_changed()) {
+    let lobby = garage.bound(&session);
+    let changed = session.is_changed() || garage.is_changed();
+    if !(new.is_added() || changed || typed.is_changed() || setups.is_changed()) {
         return;
     }
     let pick = picked(&session);
     let key = format!(
-        "{:?}{:?}{:?}{pick:?}{}{:?}{}{}",
+        "{:?}{:?}{:?}{pick:?}{}{:?}{}{:?}",
         garage.filter,
         garage.sort,
         garage.viewed,
         typed.search,
-        lobby.rules.tiers(lobby.tier),
+        lobby.map(|l| (l.rules.tiers(l.tier), l.rules.special)),
         garage.solo,
-        lobby.rules.special,
+        files
+            .tanks
+            .iter()
+            .map(|t| setups.favourite(&t.shape.id))
+            .collect::<Vec<_>>(),
     );
     if *last == key && !new.is_added() {
         return;
@@ -243,12 +255,12 @@ fn arrange(
     let misfits: Vec<_> = files
         .tanks
         .iter()
-        .map(|t| garage.misfit(t, lobby))
+        .map(|t| garage.misfit(t, lobby?))
         .collect();
     let mut shown = 0;
     for (_, Card(i), mut node, mut chosen) in &mut cards {
         let tank = &files.tanks[*i];
-        let show = wanted(tank, &garage, &typed.search, misfits[*i].is_none());
+        let show = wanted(tank, &garage, &setups, &typed.search, misfits[*i].is_none());
         shown += usize::from(show);
         let display = if show { Display::Flex } else { Display::None };
         if node.display != display {
@@ -264,6 +276,7 @@ fn arrange(
         let (now, paint) = match misfits[*i] {
             Some(why) => (why, BAD),
             None if own => ("Your tank", ACCENT),
+            None if setups.favourite(&files.tanks[*i].shape.id) => ("Favourite", QUIET),
             None => ("", INK),
         };
         if text.0 != now {
@@ -301,7 +314,8 @@ fn controls(
     let (Ok((place, new)), Some(files)) = (place.single(), &session.files) else {
         return;
     };
-    let key = || format!("{:?}{:?}{}", garage.filter, garage.sort, garage.solo);
+    let matching = !garage.solo && garage.bound(&session).is_some();
+    let key = || format!("{:?}{:?}{}", garage.filter, garage.sort, !matching);
     if !new.is_added() && (!garage.is_changed() || *last == key()) {
         return;
     }
@@ -334,7 +348,7 @@ fn controls(
         Sort::Speed => "Fastest first",
     };
     let fitting = when(
-        !garage.solo,
+        matching,
         bsn_list! {
             @small("Fits the match", Act::OnlyFitting, f.fitting)
         },
@@ -356,7 +370,7 @@ fn controls(
             Pickable::IGNORE
             Children [ {classes} ]
             --
-            Node { column_gap: px(5) }
+            Node { column_gap: px(5), row_gap: px(5), flex_wrap: FlexWrap::Wrap }
             Pickable::IGNORE
             Children [
                 @small(sort, Act::Sort, false)
@@ -364,12 +378,47 @@ fn controls(
                 @small("Special", Act::OnlySpecial, f.special)
                 tips::Tip(tips::SPECIAL)
                 --
+                @small("Favourites", Act::OnlyFavourites, f.favourites)
+                --
                 {fitting}
                 --
                 {all}
             ]
         },
     );
+}
+
+/// Goes on to the tank before or after the one on show, among those listed.
+fn step(
+    mut session: ResMut<Session>,
+    mut garage: ResMut<Garage>,
+    mut saved: ResMut<Saved>,
+    holder: Query<&Children, With<Cards>>,
+    cards: Query<(&Card, &Node)>,
+) {
+    if garage.step == 0 {
+        return;
+    }
+    let by = std::mem::take(&mut garage.step);
+    let (Ok(all), Some(files)) = (holder.single(), &session.files) else {
+        return;
+    };
+    let listed: Vec<String> = all
+        .iter()
+        .filter_map(|e| cards.get(e).ok())
+        .filter(|(_, node)| node.display != Display::None)
+        .map(|(card, _)| files.tanks[card.0].shape.id.clone())
+        .collect();
+    if listed.is_empty() {
+        return;
+    }
+    let now = listed
+        .iter()
+        .position(|id| Some(id) == garage.viewed.as_ref());
+    let next = now.map_or(0, |i| {
+        (i as i32 + by).rem_euclid(listed.len() as i32) as usize
+    });
+    garage.choose(&listed[next], session.bypass_change_detection(), &mut saved);
 }
 
 #[cfg(test)]

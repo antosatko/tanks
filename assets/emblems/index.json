@@ -1,0 +1,46 @@
+[
+  {
+    "id": "lightning",
+    "name": "Lightning"
+  },
+  {
+    "id": "chevrons",
+    "name": "Chevrons"
+  },
+  {
+    "id": "paw",
+    "name": "Bear's paw"
+  },
+  {
+    "id": "clover",
+    "name": "Clover"
+  },
+  {
+    "id": "sun",
+    "name": "Sun"
+  },
+  {
+    "id": "hedgehog",
+    "name": "Steel hedgehog"
+  },
+  {
+    "id": "cogwheel",
+    "name": "Cogwheel"
+  },
+  {
+    "id": "arrow",
+    "name": "Arrow"
+  },
+  {
+    "id": "anchor",
+    "name": "Anchor"
+  },
+  {
+    "id": "cat",
+    "name": "Black cat"
+  },
+  {
+    "id": "diamond",
+    "name": "Diamond"
+  }
+]

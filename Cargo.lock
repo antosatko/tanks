@@ -5385,6 +5385,8 @@ name = "tanks-game"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "serde",
+ "serde_json",
  "tanks-core",
  "tanks-net",
  "tanks-sim",

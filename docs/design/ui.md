@@ -13,9 +13,12 @@ session, the battlefield and the tanks; nothing in the game depends on it.
 | `garage/list.rs` | cards, filters, search, sorting |
 | `garage/studio.rs` | the turning tank, its light, and the camera of menu and lobby |
 | `garage/detail.rs` `ratings.rs` | bars, advice, shells, exact figures |
+| `garage/mine.rs` `mine/paint.rs` `mine/loadout.rs` | the player's own garage: its frame, the paint page, the upgrades page |
+| `garage/paints.rs` `garage/coat.rs` | ready-made and random paints; putting a look on the tank on show |
 | `hud.rs` `sight.rs` `markers.rs` `minimap.rs` | the battle's figures, cross and ring, names, map |
 | `status.rs` `result.rs` | hits and why they failed, kills, teams, hints; result and `Esc` menu |
 | `preferences.rs` `saved.rs` | name, address, tank, bot skill, hints, volume and mouse preferences: `tanks/player.txt` in the user's settings folder |
+| `setups.rs` (beside `ui.rs`) | each tank's paint and upgrades, and the favourites: `tanks/setups.json` in the same folder |
 
 ## Rules
 
@@ -42,6 +45,36 @@ dimmed, say why, and are not sent to the server.
 The button "Tech tree" in the lobby lays `garage/tree.rs` over it: `tree.json` as lines from tier I down, lights left. A
 click chooses a tank as in the list; pale ones do not fit the match. Esc closes it.
 
+## My garage
+
+"My garage" in the menu and in the lobby opens the player's own garage (`Garage::mine`). No rules bind there:
+every tank can be looked at, painted and equipped. It takes the place of the panels beneath (`Beneath`), which are
+made anew when it closes; the connection to a server stays, and a match that starts closes it. In the menu, the tank
+on show becomes the one for the next game; in the lobby it is picked as in the lobby's list.
+
+- **Tank**: the lobby's list and details. "Favourites" is one more filter, in the lobby, too.
+- **Paint**: ready-made paints on the left (`paints.rs`); on the right one to four colours by slider or palette,
+  pattern, size, wear, dirt, shine, number and emblem. A ready-made or random paint leaves number and emblem as they
+  are. "Copy this paint" keeps a paint for other tanks. Without a paint of the player's the tank wears its own.
+- **Upgrades**: those that fit on the left, by kind; up to `setup::SLOTS` carried on the right, one of each kind, with
+  the figures that change, before and after.
+
+Esc goes from a page to the tanks and from those out. Page Up and Page Down change the tank, the Tab key goes from
+button to button (a frame shows where), Enter or Space presses, the arrow keys move a slider.
+
+The two sides are made anew only if what they consist of changes (`paint::key`). Colours, sliders and marks change in
+place, or dragging would break off.
+
+**Saving.** `Setups` holds one `tanks_core::Setup` a tank. It is written half a second after the last change and when
+the game closes, to a new file that then takes the old one's name. A damaged file is renamed to
+`setups.damaged-<n>.json`; what could be read of it is kept. A file that cannot be read at all is not written to.
+With `--shots` nothing is read or written.
+
+**Emblems** are `assets/emblems/<id>.png` with names in `index.json`, drawn by `python tools/emblems.py`.
+
+**Stand-ins.** `coat()` in `garage/coat.rs` shows only the base colour until the real paint takes its place.
+`upgrades.rs` holds four made-up upgrades, under the names of `tanks_core::upgrades`, until the real ones come.
+
 ## Pictures of the tanks
 
 `python tools/sprocket/thumbs.py [missing | <id> ...]` writes
@@ -50,6 +83,6 @@ click chooses a tank as in the list; pale ones do not fit the match. Esc closes 
 ## Trying it
 
 `--shots <folder> <seconds>... --size 2560x1440 --press "Play against bots"`
-runs hidden and saves pictures. `--press` also takes `Esc`, `find:<words>` and
-`tip:<term>`. `--view <x>,<z>,<up>,<yaw>,<pitch>`, once for each picture, looks at a map from there
+runs hidden and saves pictures. `--press` also takes `Esc`, `find:<words>`,
+`tip:<term>` and `key:Tab`, `key:PageDown`, `key:Right`, `key:Enter`. `--view <x>,<z>,<up>,<yaw>,<pitch>`, once for each picture, looks at a map from there
 and `--boxes` draws what stops shells and what hides. After 25 s in the lobby or a battle it prints frame times.

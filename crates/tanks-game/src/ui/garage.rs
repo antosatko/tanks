@@ -1,8 +1,11 @@
 //! The garage: which tank is looked at, which is picked, and which of them
 //! may play in the next match. Its parts draw that.
 
+mod coat;
 pub mod detail;
 pub mod list;
+pub mod mine;
+mod paints;
 mod ratings;
 mod studio;
 mod tree;
@@ -10,7 +13,7 @@ mod tree;
 use std::sync::Arc;
 
 use bevy::prelude::*;
-use tanks_core::{Class, Tank};
+use tanks_core::{Class, Look, Tank};
 use tanks_net::{ClientMsg, LobbyState};
 
 pub use ratings::Ratings;
@@ -32,7 +35,13 @@ pub fn plugin(app: &mut App) {
             g.settled = false
         })
         .add_systems(Update, settle.run_if(in_state(Screen::Lobby)))
-        .add_plugins((studio::plugin, list::plugin, tree::plugin));
+        .add_plugins((
+            studio::plugin,
+            coat::plugin,
+            list::plugin,
+            tree::plugin,
+            mine::plugin,
+        ));
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -73,6 +82,7 @@ pub struct Filter {
     pub classes: Vec<Class>,
     /// Only the special tanks.
     pub special: bool,
+    pub favourites: bool,
     /// Only what may play in the next match.
     pub fitting: bool,
 }
@@ -89,6 +99,16 @@ pub struct Garage {
     pub more_rules: bool,
     /// Whether the tech tree lies over the lobby.
     pub tree: bool,
+    /// The open page of the player's own garage, which lies over menu and lobby.
+    pub mine: Option<mine::Page>,
+    /// Which of a look's colours is being changed.
+    pub slot: usize,
+    /// A look to put on other tanks, and whose it is.
+    pub copied: Option<(String, Option<Look>)>,
+    /// How many looks have been pasted, as that fills the number anew.
+    pub pasted: u32,
+    /// Goes to the next or the last tank of the list.
+    pub step: i32,
     /// Whether a tank has been looked for since the lobby came up.
     pub settled: bool,
 }
@@ -109,13 +129,19 @@ impl Garage {
         }
     }
 
+    /// The lobby whose rules bind; in the player's own garage none do.
+    pub fn bound<'a>(&self, session: &'a Session) -> Option<&'a LobbyState> {
+        session.lobby.as_ref().filter(|_| self.mine.is_none())
+    }
+
     /// Shows a tank, and picks it if it may play.
     pub fn choose(&mut self, id: &str, session: &mut Session, saved: &mut Saved) {
         self.viewed = Some(id.to_string());
-        let (Some(files), Some(lobby)) = (&session.files, &session.lobby) else {
+        let Some(tank) = session.files.as_ref().and_then(|f| f.tank(id)).cloned() else {
             return;
         };
-        let Some(tank) = files.tank(id).cloned() else {
+        let Some(lobby) = &session.lobby else {
+            saved.tank = id.to_string();
             return;
         };
         if self.misfit(&tank, lobby).is_some() {

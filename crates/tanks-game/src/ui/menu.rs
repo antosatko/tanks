@@ -2,18 +2,26 @@
 
 use bevy::prelude::*;
 
-use super::{Act, Field, Typed, garage::Garage, saved::Saved, theme::*};
+use super::{
+    Act, Field, Typed,
+    garage::{
+        Garage,
+        mine::{self, Beneath, Page},
+    },
+    saved::Saved,
+    theme::*,
+};
 use crate::{Screen, args::Args, session::Session};
 
 pub fn plugin(app: &mut App) {
-    app.add_systems(OnEnter(Screen::Menu), open)
+    app.add_systems(OnEnter(Screen::Menu), open.run_if(not(mine::open)))
         .add_systems(Update, notice.run_if(in_state(Screen::Menu)));
 }
 
 #[derive(Component, Clone, Copy, Default)]
 struct Notice;
 
-fn open(
+pub fn open(
     mut typed: ResMut<Typed>,
     mut garage: ResMut<Garage>,
     args: Res<Args>,
@@ -41,6 +49,7 @@ fn open(
     let address = field("Host's address", Field::Address, typed.address.clone());
     let password = field("Password, if any", Field::Password, typed.password.clone());
     commands.spawn_scene(bsn! {
+        Beneath
         Node {
             width: percent(100),
             height: percent(100),
@@ -63,6 +72,11 @@ fn open(
             Node { width: px(400) }
             --
             @words("New here? Start with this. You choose a tank and begin when you like.", 15.0, QUIET)
+            --
+            @button("My garage", Act::Mine(Some(Page::Tank)), false)
+            Node { width: px(400) }
+            --
+            @words("All tanks: look at them, paint them and give them upgrades.", 15.0, QUIET)
             --
             @panel("Play with others", bsn_list! {
                 @words("One of you hosts on their computer. The others type the address that the host's lobby shows.", 15.0, QUIET)
