@@ -83,9 +83,9 @@ plain driving. Engine, brakes, top speed and rate of turn are the same code (`dr
 
 - The hull stands on five springs a side, more at the ends of the tracks and under the belly, in steps of 1/90 s.
   It dips, leans and rocks, also from the gun's recoil. Things lower than 0.45 m are climbed.
-- The springs are soft (0.2 m of sag) and give way easily, but hardly push back (`REBOUND`, `THUD`), so a landing ends
+- The springs are firm (0.1 m of sag) and strongly damped, so a tank dips once and is still, and they hardly push back (`REBOUND`, `THUD`), so a landing ends
   with a thud and not with another leap.
-- Off the road there are ruts of up to 13 cm (`bump`), as the heights of the maps are too coarse to rock a tank. They
+- Off the road there are ruts of up to 4 cm (`bump`), as the heights of the maps are too coarse to rock a tank. They
   are reckoned from the place alone, so a client gets the same, and are not drawn.
 - Grip grows with the load on the tracks: 0.7 along, 0.95 across and 0.8 once it slides. Fast tanks drift in turns.
 - Walls and tanks push at the place where they touch, so they turn and tilt the hull (`strike`, `collide`).
@@ -94,9 +94,9 @@ plain driving. Engine, brakes, top speed and rate of turn are the same code (`dr
 - `Body` keeps `slide` and `tilt` for it. The client repeats the same steps, as with the plain driving.
 
 `cargo run --release -p tanks-sim --example drives` compares both for every tank and over all maps, `-- battles` in
-battles of bots. Top speed and turning on the spot are the same, and it takes 4% longer to stop (12% at most). A few fast tanks lose
-up to a third of their speed in a long turn, and short ones dip by up to 17 degrees when braking hard.
-Bots hit about as often (74 to 76% against 76), but hide a little less well behind ridges and corners. A client was
+battles of bots. Top speed and turning on the spot are the same, and it takes 2% longer to stop. A few fast tanks lose
+up to a third of their speed in a long turn, and short ones dip by up to 6 degrees when braking hard.
+Bots hit about as often, but hide a little less well behind ridges and corners. A client was
 off by 4 mm on average after 200 ms. A step takes about 6 us instead of 0.8.
 
 ## Leaving the ground

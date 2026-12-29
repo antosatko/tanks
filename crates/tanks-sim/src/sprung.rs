@@ -17,16 +17,16 @@ const TICK: f32 = 1.0 / 90.0;
 /// Wheels on each side.
 const WHEELS: usize = 5;
 /// Metres the springs give under the tank's own weight.
-const SAG: f32 = 0.2;
+const SAG: f32 = 0.1;
 /// Metres from there until they are pressed flat, and how much stiffer it is then.
-const TRAVEL: f32 = 0.2;
+const TRAVEL: f32 = 0.13;
 const STOP: f32 = 5.0;
 /// Share of the damping that lets nothing swing.
-const DAMP: f32 = 0.25;
+const DAMP: f32 = 0.8;
 /// The same while they stretch again, and when they are pressed to the stop: a tank lands
 /// with a thud and does not leap up again.
-const REBOUND: f32 = 0.6;
-const THUD: f32 = 1.6;
+const REBOUND: f32 = 1.1;
+const THUD: f32 = 2.6;
 /// The most that one wheel carries, in shares of what it does standing.
 const MOST: f32 = 7.0;
 /// Grip of the tracks along and across, and across once they slide.
@@ -39,8 +39,8 @@ const NOSE: Vec2 = Vec2::new(0.45, 0.45);
 const BELLY: f32 = 0.4;
 /// Metres that ruts and clods stand out at the most, on the softest ground and for each
 /// share of drag above a road's.
-const ROUGH: f32 = 0.13;
-const ROUGHER: f32 = 2.6;
+const ROUGH: f32 = 0.04;
+const ROUGHER: f32 = 0.8;
 /// The up of a tank that is helped up again, and that it never tips below.
 const TIPPY: f32 = 0.7;
 const LEAST: f32 = 0.4;

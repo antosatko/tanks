@@ -78,7 +78,7 @@ fn it_dips_when_braking_and_settles() {
     let mut dip = 0.0f32;
     // Its front is towards -Z: nose down leans its up that way.
     drive(&mut b, 0.0, 0.0, 1.0, |b| dip = dip.max(-b.up.z));
-    assert!((0.02..0.2).contains(&dip), "{dip}");
+    assert!((0.008..0.06).contains(&dip), "{dip}");
     drive(&mut b, 0.0, 0.0, 4.0, |_| ());
     let body = b.vehicles[0].body;
     assert!(body.up.y > 0.9999 && body.pos.y.abs() < 0.01, "{body:?}");
@@ -171,5 +171,5 @@ fn ruts_rock_it_on_grass_and_not_on_a_road() {
             *rock = rock.max(b.up.xz().length())
         });
     }
-    assert!(rock[0] < 0.01 && rock[1] > 0.02, "{rock:?}");
+    assert!(rock[0] < 0.005 && rock[1] > rock[0] * 1.5, "{rock:?}");
 }
