@@ -188,13 +188,11 @@ Drawn in `docs/maps/`; `python tools/maps/build.py --check --draw` remakes all t
     9 m.
   - **Zimník** (896 m, winter). One team on a mountain by a sanatorium, the other in the lowland
     by a frozen lake. *Idea: the shortest way is the barest.*
-  - **Přístav** (768 m, night). Nine blocks cut apart by canals; only bridges cross. *Idea: choose
-    the bridge.* No long lane (249 m): it fails the same rule.
   - **Vrty** (1024 m, desert). A dry river bed and an oil road cross at a ford, with an adobe
     town on one side and dunes on the other. *Idea: two diagonals.*
 
 Bot battles with every line-up played from both sides (`cargo run -p tanks-sim --example where`),
-wins of team 1 and team 2: Uhelná 53:47, Zimník 53:47, Přístav 47:53, Vrty 55:45, Hradby 89:71. The
+wins of team 1 and team 2: Uhelná 53:47, Zimník 53:47, Vrty 55:45, Hradby 89:71. The
 besiegers of Hradby stay slightly ahead; moving the wall and lowering their mounds changed nothing.
 
 None takes its layout, name or landmarks from another game's map.

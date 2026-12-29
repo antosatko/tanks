@@ -17,7 +17,7 @@ const THREADS: usize = 4;
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let id = args.first().cloned().unwrap_or_else(|| "pristav".into());
+    let id = args.first().cloned().unwrap_or_else(|| "vylov".into());
     let count: usize = args.get(1).and_then(|n| n.parse().ok()).unwrap_or(24);
     let brief = args.iter().any(|a| a == "brief");
     let root = std::env::var("TANKS_ASSETS")

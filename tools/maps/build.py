@@ -15,7 +15,7 @@ import check
 import draw
 from land import OUT
 
-MAPS = ["chmelnice", "cihelna", "vylov", "sklepy", "zimnik", "uhelna", "hradby", "vrty", "pristav"]
+MAPS = ["chmelnice", "cihelna", "vylov", "sklepy", "zimnik", "uhelna", "hradby", "vrty"]
 
 
 def one(job):

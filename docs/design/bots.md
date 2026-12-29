@@ -135,5 +135,5 @@ to matter.
 
 **Water** (`keep_dry` in `moves.rs`): before it steers, a bot follows the curve it would drive until it could stand still.
 If that ends in deep water, it brakes and swings the way that stays dry longest. On the brink it first rolls back, then
-turns. Paths keep 1.2 m further from deep water than from walls. On Přístav 1 bot drowned in 28 battles instead of 17 in 24.
+turns. Paths keep 1.2 m further from deep water than from walls. On a harbour map that is gone since, 1 bot drowned in 28 battles instead of 17 in 24.
 `cargo run -p tanks-sim --example falls -- <map>` shows what bots did before they fell in.

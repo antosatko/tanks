@@ -1,4 +1,4 @@
-//! Whether bots keep out of the canals of Přístav, whose quays drop straight down.
+//! Whether bots keep out of deep water.
 
 use tanks_core::{Assets, Rules};
 use tanks_sim::{Battle, DT, Entry, Event, Reason, geom::Dice};
@@ -22,7 +22,14 @@ fn drowned(assets: &Assets, seed: u64) -> usize {
         countdown: 0,
         ..Rules::default()
     };
-    let mut b = Battle::new(assets.map("pristav").unwrap(), rules, entries, seed);
+    let mut b = Battle::new(
+        assets
+            .map(["vylov", "chmelnice"][(seed / 4) as usize])
+            .unwrap(),
+        rules,
+        entries,
+        seed,
+    );
     let mut count = 0;
     while b.winner.is_none() && b.time < 300.0 {
         b.step(DT);
@@ -41,7 +48,7 @@ fn drowned(assets: &Assets, seed: u64) -> usize {
 }
 
 #[test]
-fn bots_do_not_drive_into_the_canals() {
+fn bots_do_not_drive_into_the_water() {
     let assets = Assets::load(concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets")).unwrap();
     let all: usize = std::thread::scope(|s| {
         let runs: Vec<_> = (0..4)
@@ -52,6 +59,5 @@ fn bots_do_not_drive_into_the_canals() {
             .collect();
         runs.into_iter().map(|r| r.join().unwrap()).sum()
     });
-    // It was two in three battles while they only looked straight ahead.
     assert!(all <= 1, "{all} drowned in 8 battles");
 }
