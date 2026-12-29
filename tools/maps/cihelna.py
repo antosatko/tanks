@@ -211,5 +211,5 @@ def build():
         m.run("garden-fence", (296, 100 * s), (296, 172 * s), length=2.4)
         for x, z in ((178, 60), (162, 130), (102, 60), (236, 150), (150, 30), (190, 34)):
             m.put("street-lamp", x + (0.9 if x in (178, 102) else 1.2), z * s)
-    m.ambushes(28)
+    m.hides()
     return m

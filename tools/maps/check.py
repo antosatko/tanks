@@ -15,6 +15,7 @@ from scipy.ndimage import distance_transform_edt, label
 from scipy.sparse.csgraph import breadth_first_order
 
 import glb
+import vision
 from world import ASSETS, World, walk
 
 HALF_TANK = 1.8  # half the width of the widest tank
@@ -59,12 +60,12 @@ def files(r, w):
                 continue
             bounds[o["model"]] = glb.bounds(path)
             low, high = bounds[o["model"]]
-            for b in o["boxes"]:
+            for b in o["boxes"] + o.get("crown", []):
                 c, h = np.array(b["center"]), np.array(b["half"])
                 if (c - h < low - 0.35).any() or (c + h > high + 0.35).any():
                     wrong.append(f"a box of {o['model']} sticks out of it")
-        if abs(o["pos"][1] - w.sample(w.heights, *([v] for v in o["pos"][::2]))[0]) > 0.6:
-            wrong.append(f"{o['model']} floats at {o['pos']}")
+        if not -1.6 < o["pos"][1] - w.drawn(o["pos"][0], o["pos"][2]) < 0.05:
+            wrong.append(f"{o['model']} floats or is buried at {o['pos']}")
     r.test(not wrong, "files match the format" + "".join(f"; {x}" for x in sorted(set(wrong))[:8]))
     r.test(len(m["objects"]) <= 1500, f"{len(m['objects'])} objects (at most 1500)")
 
@@ -87,6 +88,33 @@ def overlaps(r, w):
                 names = [w.map["objects"][int(s[7])]["model"][6:-4] for s in (p, q)]
                 found.add(f"{names[0]}/{names[1]} at {p[0]:.0f},{p[1]:.0f}")
     r.test(not found, "no buildings stand in each other" + "".join(f"; {x}" for x in sorted(found)[:10]))
+
+
+def feet(r, w):
+    """How much air shows under what stands on the ground, which is drawn as the triangles
+    `Ground::height` follows. Trees and fences may stand on one stem, so they are left out."""
+    air, buried = {}, []
+    for o in w.map["objects"]:
+        if o["kind"] == "crush" or o["kind"] == "decor" and "hide" not in o:
+            continue
+        rim, c, s = glb.foot(ASSETS / o["model"]) * o["scale"], math.cos(math.radians(o["yaw"])), math.sin(math.radians(o["yaw"]))
+        x, z = o["pos"][0] + rim[:, 0] * c + rim[:, 2] * s, o["pos"][2] - rim[:, 0] * s + rim[:, 2] * c
+        gap = float((o["pos"][1] + rim[:, 1] - w.drawn(x, z)).max())
+        name = o["model"][6:-4]
+        air.setdefault(name, []).append((gap, x.mean(), z.mean()))
+        if "rock-" in name:
+            top = max(b["center"][1] + b["half"][1] for b in o["boxes"]) * o["scale"]
+            buried.append(o["pos"][1] + top - float(np.median(w.drawn(x, z))))
+    worst = {name: max(v) for name, v in air.items()}
+    many = lambda part: sum(g > 0.05 for name, v in air.items() if part(name) for g, _, _ in v)
+    for what, part in (("rocks", lambda n: "rock-" in n), ("bushes", lambda n: "bush-" in n), ("buildings and other solid things", lambda n: "rock-" not in n and "bush-" not in n)):
+        names = [n for n in worst if part(n)]
+        if names:
+            top = max(worst[n][0] for n in names)
+            bad = "; ".join(f"{n} {worst[n][0]:.2f} m at {worst[n][1]:.0f},{worst[n][2]:.0f}" for n in sorted(names, key=lambda n: -worst[n][0])[:6] if worst[n][0] > 0.05)
+            r.test(top <= 0.05, f"{many(part)} {what} with air under the foot, at most {max(top, 0):.2f} m" + (": " + bad if bad else ""))
+    if buried:
+        r.note(f"rocks stand {min(buried):.1f} to {max(buried):.1f} m out of the ground")
 
 
 def spawns(r, w):
@@ -308,9 +336,35 @@ def angles(r, w):
         r.test(max(gaps) < 0.04, f"their pairs lie equally far from their teams' spawns, within {max(gaps) * 100:.1f}% (limit 4): " + ", ".join(f"{a:.0f}/{b:.0f} m" for a, b in zip(*owned)))
 
 
+def hides(r, w):
+    """The places for playing around vision: usable, answered, and worth the same to both teams."""
+    places = json.loads(vision.PLACES.read_text(encoding="utf-8")).get(r.id, []) if vision.PLACES.exists() else []
+    bushes = np.array([(o["pos"][0], o["pos"][2]) for o in w.map["objects"] if "bush-" in o["model"]]).reshape(-1, 2)
+    free, wrong = w.free(HALF_TANK), []
+    for q in places:
+        spots, way = vision.ahead(q)
+        look = tuple(np.array(q["spot"]) + np.array(way) * (vision.AHEAD[q["kind"]] - 6))
+        if any(np.hypot(*(bushes - b).T).min() > 0.1 for b in spots):
+            wrong.append(f"{q['name']} lacks bushes")
+        if not all(w.at(free, *p) for p in (q["spot"], look, q["back"], q["answer"])):
+            wrong.append(f"{q['name']} has no room")
+        if not w.shot(look, q["target"]):
+            wrong.append(f"{q['name']} does not see its lane")
+        if not w.shot(q["answer"], q["spot"], 2.1, 1.6):
+            wrong.append(f"{q['name']} has no answer")
+    r.test(not wrong and 4 <= len(places) <= 8, f"{len(places)} places for playing around vision (4 to 8), each with an answer" + "".join(f"; {x}" for x in wrong[:8]))
+    if places:
+        sums = [[sum(q[k] for q in places if q["team"] == t) / max(sum(q["team"] == t for q in places), 1) for k in ("metres", "way", "exposed")] for t in (0, 1)]
+        r.test([q["team"] for q in places].count(0) * 2 == len(places) and abs(sums[0][1] - sums[1][1]) < 0.12 * sums[0][1], "as many for each team: " + " against ".join(f"{m:.0f} m of lane in view, {d:.0f} m to drive, seen past the bushes from {e:.0%} of the ground around" for m, d, e in sums))
+    lanes = np.vstack([np.stack(walk(route["points"], 3)[:2], 1) for route in w.map["routes"]])
+    if len(bushes):
+        close = [f"{x:.0f},{z:.0f}" for x, z in bushes if np.hypot(*(lanes - (x, z)).T).min() < 5 or w.at(w.room, x, z) < 1.5]
+        r.test(not close, f"{len(bushes)} bushes, none on a lane or against a wall" + ": ".join(["", " ".join(close[:12])] if close else []))
+
+
 def check(id):
     r, w = Report(id), World(id)
-    for part in (files, overlaps, spawns, ways, fairness, sight, angles):
+    for part in (files, overlaps, feet, spawns, ways, fairness, sight, angles, hides):
         part(r, w)
     return r
 

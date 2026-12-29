@@ -1,7 +1,9 @@
 """Reads and writes the little of binary glTF that the map tools need."""
 
 import json
+import math
 import struct
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -70,9 +72,24 @@ def bounds(path):
     return pts.min(0), pts.max(0)
 
 
+@lru_cache(None)
+def foot(path):
+    """The rim of what a model stands on: its lowest points in 24 directions, in its own frame."""
+    p = np.vstack([m[2] for m in meshes(path)])
+    p = p[p[:, 1] < min(0.6, p[:, 1].min() + 2.2)]
+    r, k = np.hypot(p[:, 0], p[:, 2]), np.floor(np.arctan2(p[:, 2], p[:, 0]) / math.tau * 24).astype(int)
+    rim = []
+    for way in np.unique(k):
+        mine = k == way
+        q = p[mine & (r > r[mine].max() * 0.9)]
+        rim.append(q[q[:, 1].argmin()])
+    return np.array(rim)
+
+
 def write(path, prims, images):
     """Writes one mesh. `prims`: material name -> dict of pos, normal, uv, colour (linear
-    rgb), tris. `images`: material name -> (colour, normal, surface) paths beside the glb, or None."""
+    rgb), tris. `images`: material name -> (colour, normal, surface) paths beside the glb, the
+    last of which may be missing, or None."""
     doc = {
         "asset": {"version": "2.0", "generator": "tools/maps/glb.py"},
         "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0, "name": Path(path).stem}],
@@ -112,8 +129,10 @@ def write(path, prims, images):
         if name.startswith("leaves") or name == "thicket":
             look["pbrMetallicRoughness"] = {"baseColorTexture": texture(images[name][0]), "metallicFactor": 0, "roughnessFactor": 0.9}
         elif images.get(name):
-            colour_file, normal_file, surface_file = images[name]
-            look["pbrMetallicRoughness"] = {"baseColorTexture": texture(colour_file), "metallicRoughnessTexture": texture(surface_file), "metallicFactor": 0}
+            colour_file, normal_file, *surface = images[name]
+            look["pbrMetallicRoughness"] = {"baseColorTexture": texture(colour_file), "metallicFactor": 0}
+            if surface:
+                look["pbrMetallicRoughness"]["metallicRoughnessTexture"] = texture(surface[0])
             look["normalTexture"] = texture(normal_file)
         else:
             look["pbrMetallicRoughness"] = {"metallicFactor": 0, "roughnessFactor": 0.25}

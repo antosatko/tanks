@@ -40,6 +40,14 @@ class World:
         x, z = np.asarray(x, float), np.asarray(z, float)
         return map_coordinates(grid, [(z + self.half) / self.cell, (x + self.half) / self.cell], order=order, mode="nearest")
 
+    def drawn(self, x, z):
+        """The height of the ground as the game draws and drives it: two triangles a cell."""
+        h, u, v = self.heights, (np.asarray(x, float) + self.half) / self.cell, (np.asarray(z, float) + self.half) / self.cell
+        i, j = (np.clip(np.floor(q).astype(int), 0, len(h) - 2) for q in (v, u))
+        u, v = u - j, v - i
+        a, b, c, d = h[i, j], h[i, j + 1], h[i + 1, j], h[i + 1, j + 1]
+        return np.where(u + v <= 1, a + (b - a) * u + (c - a) * v, d + (c - d) * (1 - u) + (b - d) * (1 - v))
+
     def at(self, grid, x, z):
         """A value of a grid of this class nearest to points."""
         i, j = (np.clip(np.rint((np.asarray(v, float) + self.half) / self.step).astype(int), 0, self.n - 1) for v in (z, x))

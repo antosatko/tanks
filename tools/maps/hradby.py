@@ -134,5 +134,5 @@ def build():
     m.plant(["tree-9", "tree-5"], m.wood(rect(-280, 170, 250, 290), 24))
     m.plant(["tree"], m.wood(rect(40, -240, 220, 220), 46))
     m.plant(["bush-light", "bush-medium", "bush-dense"], m.wood(rect(-260, -290, 0, 280), 38))
-    m.ambushes(24)
+    m.hides()
     return m

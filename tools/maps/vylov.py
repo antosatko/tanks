@@ -209,5 +209,5 @@ def build():
     m.plant(["reeds", "reeds-1"], [at(-92 + 68 * math.cos(a) * 1.02, 108 * math.sin(a)) for a in np.linspace(0, 6.28, 60)], room=1)
     for x, z in (at(-60, 104), at(-70, -104)):
         m.put("rowboat", x, z, 30)
-    m.ambushes(28)
+    m.hides()
     return m

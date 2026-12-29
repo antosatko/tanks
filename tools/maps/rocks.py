@@ -12,7 +12,8 @@ from scipy.optimize import minimize
 
 from shapes import Model, linear
 
-FOOT = -0.55  # how far they reach into the ground
+FOOT = -0.55  # the bottom of the lumps they are cut from
+ROOT = -2.2  # how far they go straight down below their widest, so that no air shows on slopes
 TILE = 3.2
 # The lumps of each shape: centre, half sizes, turn, height of the middle.
 SHAPES = {
@@ -77,12 +78,21 @@ class Lump:
         return r + sum(k * np.sin(d @ w + a) for w, a, k in self.waves)
 
     def points(self, d):
-        return (d * self.radius(d)[:, None] * self.half * self.stretch) @ self.turn.T + self.centre
+        # From the middle down it keeps its width to the root, then closes.
+        flat = d * (1, 0, 1)
+        wide = np.linalg.norm(flat, axis=1, keepdims=True)
+        flat = np.where(wide > 1e-6, flat / np.maximum(wide, 1e-6), (1.0, 0, 0))
+        steep = np.arctan2(-d[:, 1:2], wide) / (np.pi / 2)
+        low = flat * self.radius(flat)[:, None] * np.clip((1 - steep) / 0.3, 0, 1) * self.half * self.stretch
+        low[:, 1:2] = np.clip(steep / 0.7, 0, 1) * (ROOT - self.centre[1])
+        q = np.where(d[:, 1:2] < 0, low, d * self.radius(d)[:, None] * self.half * self.stretch)
+        return q @ self.turn.T + self.centre
 
     def holds(self, p):
         q = (p - self.centre) @ self.turn / (self.half * self.stretch)
+        q[..., 1] = np.maximum(q[..., 1], 0)
         far = np.linalg.norm(q, axis=-1)
-        return far < self.radius(q / np.maximum(far, 1e-6)[..., None])
+        return (p[..., 1] > ROOT) & (far < self.radius(q / np.maximum(far, 1e-6)[..., None]))
 
 
 def lumps(name):
@@ -90,7 +100,7 @@ def lumps(name):
     return [Lump(*s, rng) for s in SHAPES[name]]
 
 
-def fit(holds, middle, top, foot=FOOT, layers=5, grid=0.06, wide=2.4):
+def fit(holds, middle, top, foot=ROOT, layers=5, grid=0.06, wide=2.4):
     """Boxes that cover a shape: two crossed ones in each of its layers. `holds` tells which
     points are in it, `middle` is where it stands on the ground."""
     heights = np.linspace(0, top, layers + 1)
@@ -164,7 +174,7 @@ def rock(kit, name, stone):
         d, tris = sphere(4 if lump.half[0] > 1.2 else 3)
         p = lump.points(d)
         # Nobody sees what is deep in the ground or inside the next boulder.
-        hidden = p[:, 1] < FOOT + 0.1
+        hidden = p[:, 1] < ROOT + 0.1
         for other in parts[:k] + parts[k + 1 :]:
             hidden |= other.holds(p + (other.centre - p) * -0.06)
         tris = tris[~hidden[tris].all(1)]

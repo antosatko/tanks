@@ -223,5 +223,7 @@ row from -Z to +Z, each row from -X to +X.
   - `decor`: no collision.
 - `objects[].hide`: `light`, `medium` or `dense` for foliage that hides tanks; its boxes are what
   hides, and several boxes of one object count once. Left out for all else. `decor` has boxes only with it.
+- `objects[].crown`: boxes, without `yaw`, of a tree's crown. They hide in place of `boxes`, stop nothing
+  and do not fell the tree; once it is felled they lie down with it.
 - `routes`: lanes the bots choose between, from team 0's base to team 1's.
   Every lane must be passable for a tank 3.6 m wide.

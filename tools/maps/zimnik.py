@@ -105,7 +105,7 @@ def build():
     m.plant(firs, m.wood(rect(300, -260, 440, 60), 16))
     m.plant(firs, m.wood(rect(-250, -240, 280, -30), 40))
     m.plant(["bush-light", "bush-medium", "bush-dense"], m.wood(rect(-330, -290, 300, 300), 44))
-    m.ambushes(26)
     m.objects = [o for o in m.objects if o["kind"] == "solid" or o["model"] == "rowboat" or m.ground(o["x"], o["z"]) != "rock"]
+    m.hides()
     dressed(m, "snow-")
     return m

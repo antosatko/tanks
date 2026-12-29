@@ -149,13 +149,14 @@ fn draw(ground: &Ground) -> Image {
     }
     // Foliage, the darker the better it hides; then houses and walls, as the
     // shells meet them.
-    let leaves = ground.leaves.iter().map(|(block, share)| {
-        let paint = match share {
-            s if *s > 0.6 => [142, 168, 84],
-            s if *s > 0.4 => [74, 122, 48],
+    let standing = ground.leaves.iter().filter(|l| !l.lying);
+    let leaves = standing.map(|l| {
+        let paint = match l.share {
+            s if s > 0.6 => [142, 168, 84],
+            s if s > 0.4 => [74, 122, 48],
             _ => [24, 66, 32],
         };
-        (block, paint)
+        (&l.whole, paint)
     });
     for (block, paint) in leaves.chain(ground.blocks.iter().map(|b| (b, [58, 46, 40]))) {
         let to = |v: f32| ((v + map.half()) / step) as i32;

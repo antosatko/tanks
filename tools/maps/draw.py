@@ -14,6 +14,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy.ndimage import map_coordinates
 
+import vision
 from world import ASSETS, World
 
 OUT = Path(__file__).resolve().parents[2] / "docs" / "maps"
@@ -82,6 +83,15 @@ def draw(id):
         x, y = spot(*a)
         d.line((x, y, *spot(*b)), fill=colour + (200,), width=2)
         d.rectangle((x - 6, y - 6, x + 6, y + 6), fill=colour + (255,), outline=(0, 0, 0, 255))
+    places = json.loads(vision.PLACES.read_text(encoding="utf-8")).get(id, []) if vision.PLACES.exists() else []
+    for q in places:
+        colour = TEAMS[q["team"]]
+        x, y = spot(*q["spot"])
+        d.line((x, y, *spot(*q["target"])), fill=(255, 255, 255, 150), width=2)
+        d.ellipse((x - 9, y - 9, x + 9, y + 9), fill=colour + (255,), outline=(255, 255, 255, 255), width=3)
+        for b in vision.ahead(q)[0]:
+            bx, by = spot(*b)
+            d.ellipse((bx - 5, by - 5, bx + 5, by + 5), fill=(20, 70, 20, 255))
     for colour, team in zip(TEAMS, w.map["teams"]):
         x, y = spot(*team["base"]["pos"])
         r = team["base"]["radius"] / m

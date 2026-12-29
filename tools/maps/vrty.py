@@ -109,5 +109,5 @@ def build():
     m.plant(["palm"], m.wood(line((-160, 225), (-60, 225), (-60, 300), (-160, 300)), 11))
     m.plant(["palm"], m.wood(line((-300, 130), (300, 110), (300, 300), (-300, 300)), 36))
     m.plant(["bush-light", "bush-light", "bush-medium"], m.wood(line((-340, -300), (340, -300), (340, 300), (-340, 300)), 42))
-    m.ambushes(28)
+    m.hides()
     return m
