@@ -4,33 +4,41 @@ use bevy::prelude::*;
 use tanks_net::Score;
 use tanks_sim::Winner;
 
-use super::{Act, theme::*};
+use super::{Act, report, theme::*, tips};
 use crate::{
     Screen, Step,
     controls::Paused,
+    deeds::Latest,
     session::{Battlefield, Session},
 };
 
 /// Seconds the server shows the result, as in `tanks-net`'s server.
-const SHOWN: f32 = 12.0;
+const SHOWN: f32 = 20.0;
 
 pub fn plugin(app: &mut App) {
-    app.add_systems(OnEnter(Screen::Battle), open).add_systems(
-        Update,
-        (sheet, tick)
-            .in_set(Step::Show)
-            .run_if(in_state(Screen::Battle)),
-    );
+    app.init_resource::<Own>()
+        .add_systems(OnEnter(Screen::Battle), open)
+        .add_systems(
+            Update,
+            (sheet, tick)
+                .in_set(Step::Show)
+                .run_if(in_state(Screen::Battle)),
+        );
 }
 
-/// Holds the sheet, and what it was made from: over, paused, admin.
+/// Whether the page about the own tank is open, instead of that of all.
+#[derive(Resource, Default)]
+pub struct Own(pub bool);
+
+/// Holds the sheet, and what it was made from: over, paused, admin, own page.
 #[derive(Component, Clone, Copy, Debug, Default)]
-struct Sheet(Option<(bool, bool, bool)>);
+struct Sheet(Option<(bool, bool, bool, bool)>);
 
 #[derive(Component, Clone, Copy, Debug, Default)]
 struct Left(f32);
 
-fn open(mut commands: Commands) {
+fn open(mut own: ResMut<Own>, mut commands: Commands) {
+    own.0 = false;
     commands.spawn_scene(bsn! {
         Sheet(None)
         Node {
@@ -50,13 +58,16 @@ fn sheet(
     field: Res<Battlefield>,
     paused: Res<Paused>,
     session: Res<Session>,
+    own: Res<Own>,
+    latest: Res<Latest>,
+    left: Query<&Left>,
     mut sheets: Query<(Entity, &mut Sheet)>,
     mut commands: Commands,
 ) {
     let Ok((entity, mut sheet)) = sheets.single_mut() else {
         return;
     };
-    let now = Some((field.over.is_some(), paused.0, session.admin));
+    let now = Some((field.over.is_some(), paused.0, session.admin, own.0));
     if sheet.0 == now {
         return;
     }
@@ -67,10 +78,12 @@ fn sheet(
         "Leave"
     };
     if let Some((winner, scores)) = &field.over {
+        let left = left.iter().next().map_or(SHOWN, |l| l.0);
+        let scene = result(&field, *winner, scores, &latest, own.0, left);
         refill(
             &mut commands,
             entity,
-            bsn_list! { @result(&field, *winner, scores) },
+            vec![Box::new(scene) as Box<dyn Scene>],
         );
     } else if paused.0 {
         let end = when(
@@ -120,7 +133,14 @@ fn why(field: &Battlefield, scores: &[Score]) -> &'static str {
     }
 }
 
-fn result(field: &Battlefield, winner: Winner, scores: &[Score]) -> impl Scene + use<> {
+fn result(
+    field: &Battlefield,
+    winner: Winner,
+    scores: &[Score],
+    latest: &Latest,
+    page: bool,
+    left: f32,
+) -> impl Scene + use<> {
     let (title, color) = match winner {
         Winner::Team(t) if t == field.team => ("Victory", GOOD),
         Winner::Team(_) => ("Defeat", BAD),
@@ -146,7 +166,7 @@ fn result(field: &Battlefield, winner: Winner, scores: &[Score]) -> impl Scene +
         let mut rows: Vec<Box<dyn Scene>> = vec![
             Box::new(words(title, 20.0, if friend { GOOD } else { BAD })),
             score_row(
-                ["Player", "Tank", "Damage", "Kills"].map(String::from),
+                ["Player", "Tank", "Damage", "Kills", "Blocked", "Spotted"].map(String::from),
                 QUIET,
             ),
         ];
@@ -162,17 +182,60 @@ fn result(field: &Battlefield, winner: Winner, scores: &[Score]) -> impl Scene +
                 field.tanks[i].0.shape.name.clone(),
                 format!("{:.0}", score.damage),
                 score.kills.to_string(),
+                format!("{:.0}", score.blocked),
+                format!("{:.0}", score.spotted),
             ];
             rows.push(score_row(cells, color));
         }
         rows
     };
-    let (friends, enemies) = (team(true), team(false));
+    let mut praise: Vec<Box<dyn Scene>> = Vec::new();
+    if !latest.medals.is_empty() {
+        let medals: Vec<_> = latest
+            .medals
+            .iter()
+            .map(|m| tips::term(m.name(), 18.0, ACCENT, m.about()))
+            .collect();
+        praise.push(Box::new(bsn! {
+            Node { column_gap: px(16) }
+            Children [ @words("Medals:", 18.0, QUIET) -- {medals} ]
+        }));
+    }
+    if !latest.news.is_empty() {
+        let news = format!("With this tank, {}", latest.news.join(", "));
+        praise.push(Box::new(words(news, 15.0, GOOD)));
+    }
     let column = || Node {
         flex_direction: FlexDirection::Column,
         row_gap: px(3),
         ..default()
     };
+    let body: Vec<Box<dyn Scene>> = if page {
+        report::page(field, scores)
+    } else {
+        let (friends, enemies) = (team(true), team(false));
+        vec![
+            Box::new(bsn! {
+                Node { column_gap: px(34) }
+                Children [
+                    template(move |_| Ok(column()))
+                    Children [ {friends} ]
+                    --
+                    template(move |_| Ok(column()))
+                    Children [ {enemies} ]
+                ]
+            }),
+            Box::new(words("Dimmed: destroyed", 14.0, QUIET)),
+        ]
+    };
+    let pages = when(
+        field.report.is_some(),
+        bsn_list! {
+            @button("All tanks", Act::Own(false), !page)
+            --
+            @button("Your battle", Act::Own(true), page)
+        },
+    );
     bsn! {
         Node {
             padding: UiRect::axes(px(26), px(16)),
@@ -189,21 +252,14 @@ fn result(field: &Battlefield, winner: Winner, scores: &[Score]) -> impl Scene +
             --
             @words(own.unwrap_or_default(), 19.0, ACCENT)
             --
-            Node { column_gap: px(34) }
-            Children [
-                template(move |_| Ok(column()))
-                Children [ {friends} ]
-                --
-                template(move |_| Ok(column()))
-                Children [ {enemies} ]
-            ]
+            {praise}
             --
-            @words("Dimmed: destroyed", 14.0, QUIET)
+            {body}
             --
-            @words("", 17.0, INK)
-            Left(SHOWN)
+            @row(bsn_list! { {pages} -- @button("Back to the garage", Act::Ready(true), false) -- @button("Leave the game", Act::Leave, false) })
             --
-            @button("Leave the game", Act::Leave, false)
+            @words("", 15.0, QUIET)
+            Left(left)
         ]
     }
 }
@@ -219,15 +275,15 @@ fn kills(n: u32) -> String {
 fn tick(time: Res<Time>, mut texts: Query<(&mut Left, &mut Text)>) {
     for (mut left, mut text) in &mut texts {
         left.0 = (left.0 - time.delta_secs()).max(0.0);
-        let now = format!("Back to the garage in {:.0} s", left.0.ceil());
+        let now = format!("The garage opens by itself in {:.0} s", left.0.ceil());
         if text.0 != now {
             text.0 = now;
         }
     }
 }
 
-fn score_row(cells: [String; 4], color: Color) -> Box<dyn Scene> {
-    let [name, tank, damage, kills] = cells;
+fn score_row(cells: [String; 6], color: Color) -> Box<dyn Scene> {
+    let [name, tank, damage, kills, blocked, spotted] = cells;
     let cell = |text: String, width: f32| {
         bsn! {
             Node { width: px(width), overflow: Overflow::clip() }
@@ -235,11 +291,12 @@ fn score_row(cells: [String; 4], color: Color) -> Box<dyn Scene> {
             Children [ @words(text, 15.0, color) template(|_| Ok(TextLayout::no_wrap())) ]
         }
     };
-    let (name, tank) = (cell(name, 110.0), cell(tank, 190.0));
-    let (damage, kills) = (cell(damage, 62.0), cell(kills, 36.0));
+    let (name, tank) = (cell(name, 92.0), cell(tank, 176.0));
+    let (damage, kills) = (cell(damage, 58.0), cell(kills, 32.0));
+    let (blocked, spotted) = (cell(blocked, 56.0), cell(spotted, 56.0));
     Box::new(bsn! {
         Node { column_gap: px(8) }
         Pickable::IGNORE
-        Children [ {name} -- {tank} -- {damage} -- {kills} ]
+        Children [ {name} -- {tank} -- {damage} -- {kills} -- {blocked} -- {spotted} ]
     })
 }

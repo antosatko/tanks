@@ -148,7 +148,7 @@ impl Setups {
 }
 
 /// Renames a file to a name that is free.
-fn set_aside(file: &Path) -> io::Result<PathBuf> {
+pub fn set_aside(file: &Path) -> io::Result<PathBuf> {
     let mut n = 1;
     loop {
         let to = file.with_extension(format!("damaged-{n}.json"));
@@ -161,7 +161,7 @@ fn set_aside(file: &Path) -> io::Result<PathBuf> {
 }
 
 /// Whole or not at all: a crash on the way leaves the old file.
-fn save(file: &Path, text: &str) -> io::Result<()> {
+pub fn save(file: &Path, text: &str) -> io::Result<()> {
     if let Some(folder) = file.parent() {
         fs::create_dir_all(folder)?;
     }

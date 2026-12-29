@@ -27,3 +27,11 @@ and how far corrections moved the tank.
   if the rule `upgrades` is off. Server and clients make the tank from them with the same `Assets::equip`,
   so predictions hold. A client whose files give another result leaves with a notice.
 - The server ignores messages of more than 4096 bytes from a client.
+
+## After the battle
+
+- `Report` tells a player about their own tank only: when it is destroyed, and before `Over`. It lists the last
+  60 blows, small shells in quick succession as one, with place and direction as seen from the hull.
+- `Over` has everyone's score. `blocked` is what shells would have done that the armour stopped; `spotted` is
+  damage by friends to enemies that the shooter did not see, shared among those who did.
+- The result stays 20 s, or until every player has sent `Ready`.

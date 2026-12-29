@@ -4,6 +4,7 @@ use bevy::{picking::hover::Hovered, prelude::*, window::PrimaryWindow};
 
 use super::theme::*;
 
+pub const MARKS: &str = "For the damage in your last 20 battles with this tank, against its own health. Three marks are hard to get.";
 pub const HEALTH: &str = "Health (HP): how much damage the tank takes before it is destroyed.";
 pub const ARMOUR: &str = "Armour in front, in millimetres of steel as a shell from straight ahead meets it. \
     A slanted plate counts as thicker.";

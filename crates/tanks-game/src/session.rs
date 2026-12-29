@@ -5,7 +5,7 @@ use std::sync::Arc;
 use bevy::prelude::*;
 use tanks_core::{Assets as GameFiles, MapDef, Setup, Tank};
 use tanks_net::{
-    Client, ClientMsg, Host, InputMsg, LobbyState, MatchStart, Score, Seat, ServerConfig,
+    Client, ClientMsg, Host, InputMsg, LobbyState, MatchStart, Report, Score, Seat, ServerConfig,
     ServerMsg, Snapshot, client::Received,
 };
 use tanks_sim::{Event, Ground, Winner, armor::Armor};
@@ -80,6 +80,8 @@ pub struct Battlefield {
     pub time: f32,
     pub capture: [f32; 2],
     pub over: Option<(Winner, Vec<Score>)>,
+    /// About the own tank, once it is destroyed or all is over.
+    pub report: Option<Box<Report>>,
 }
 
 impl Battlefield {
@@ -275,6 +277,11 @@ fn receive(
                     }
                 }
             }
+            ServerMsg::Report(report) => {
+                if let Some(field) = &mut field {
+                    field.report = Some(report);
+                }
+            }
             ServerMsg::Over { winner, scores } => {
                 if let Some(field) = &mut field {
                     field.over = Some((winner, scores));
@@ -340,6 +347,7 @@ fn enter_battle(
         time: 0.0,
         capture: [0.0; 2],
         over: None,
+        report: None,
         start: *start,
     });
     next.set(Screen::Battle);

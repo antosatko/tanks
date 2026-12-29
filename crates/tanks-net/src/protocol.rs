@@ -6,9 +6,9 @@ use glam::{Vec2, Vec3};
 use renet::{ChannelConfig, ConnectionConfig, SendType};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use tanks_core::{Rules, Setup};
-use tanks_sim::{Event, Input, Vehicle, Winner, drive::Body, vehicle::Shape};
+use tanks_sim::{Event, Input, Vehicle, Winner, drive::Body, record::Blow, vehicle::Shape};
 
-pub const VERSION: u32 = 8;
+pub const VERSION: u32 = 9;
 /// Tells this game's packets from others, and one version's from another's.
 pub const PROTOCOL: u64 = 0x7A4E_4B53_0000_0000 | VERSION as u64;
 pub const DEFAULT_PORT: u16 = 27020;
@@ -67,6 +67,7 @@ pub enum ClientMsg {
     Pick(String),
     /// The look and the upgrades of the tank picked last.
     Setup(Setup),
+    /// Before a battle, or after it to leave the result behind.
     Ready(bool),
     Chat(String),
     /// Asks for the rights to change the rules.
@@ -100,6 +101,8 @@ pub enum ServerMsg {
         winner: Winner,
         scores: Vec<Score>,
     },
+    /// About the receiver's own tank: when it is destroyed, and at the end.
+    Report(Box<Report>),
     Chat {
         from: String,
         text: String,
@@ -152,6 +155,43 @@ pub struct Score {
     pub damage: f32,
     pub kills: u32,
     pub alive: bool,
+    /// What its armour stopped.
+    pub blocked: f32,
+    /// What friends did to enemies that only it saw.
+    pub spotted: f32,
+}
+
+/// What a player learns about the battle of their tank.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct Report {
+    /// Shells of the main gun that were fired, struck an enemy, and went through.
+    pub shots: u32,
+    pub hits: u32,
+    pub pierced: u32,
+    pub taken: f32,
+    /// What struck it, in order.
+    pub blows: Vec<Blow>,
+    /// Whom it destroyed.
+    pub killed: Vec<u8>,
+    pub killer: Option<u8>,
+    /// Seconds into the battle.
+    pub died: Option<f32>,
+}
+
+impl Report {
+    pub fn of(v: &Vehicle) -> Self {
+        let log = &v.log;
+        Self {
+            shots: log.shots,
+            hits: log.hits,
+            pierced: log.pierced,
+            taken: log.taken,
+            blows: log.blows.clone(),
+            killed: log.killed.clone(),
+            killer: log.killer,
+            died: log.died,
+        }
+    }
 }
 
 /// Where everything is that the receiver may know of.

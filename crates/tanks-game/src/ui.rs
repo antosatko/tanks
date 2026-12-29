@@ -8,6 +8,7 @@ mod markers;
 mod menu;
 mod minimap;
 mod press;
+mod report;
 mod result;
 mod rules;
 mod saved;
@@ -48,6 +49,7 @@ pub fn plugin(app: &mut App) {
             sight::plugin,
             status::plugin,
             result::plugin,
+            report::plugin,
             markers::plugin,
             minimap::plugin,
         ));
@@ -103,6 +105,8 @@ enum Act {
     Setting(settings::Setting),
     SaveName,
     Resume,
+    /// After a battle: the page about the own tank, or that of all.
+    Own(bool),
 }
 
 /// Which of the texts a field edits.
@@ -216,6 +220,7 @@ fn perform(
     mut typed: ResMut<Typed>,
     mut paused: ResMut<Paused>,
     mut help: ResMut<Help>,
+    mut own: ResMut<result::Own>,
     mut settings: ResMut<settings::SettingsMenu>,
     mut fields: Query<(&Field, &mut EditableText)>,
     mut exit: MessageWriter<AppExit>,
@@ -360,6 +365,7 @@ fn perform(
             settings::Setting::InvertLook => saved.invert_look = !saved.invert_look,
         },
         Act::Help(open) => help.0 = open,
+        Act::Own(open) => own.0 = open,
         Act::Resume => paused.0 = false,
     }
 }

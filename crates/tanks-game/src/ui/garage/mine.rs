@@ -19,6 +19,7 @@ use super::{Garage, Pad, Ratings, detail, list};
 use crate::{
     Screen,
     args::Args,
+    deeds::Deeds,
     session::Session,
     setups::Setups,
     ui::{
@@ -237,6 +238,7 @@ fn refresh(
     garage: Res<Garage>,
     setups: Res<Setups>,
     ratings: Res<Ratings>,
+    deeds: Res<Deeds>,
     screen: Res<State<Screen>>,
     mut rated: Local<bool>,
     mut sections: Query<(Entity, &Section, &mut Shown)>,
@@ -301,7 +303,9 @@ fn refresh(
             (Section::Left, Page::Tank) => Vec::new(),
             (Section::Left, Page::Paint) => paint::ready_made(),
             (Section::Left, Page::Upgrades) => loadout::choice(files, tank, &setup),
-            (Section::Right, Page::Tank) => detail::scenes(tank, &session, &garage, &ratings),
+            (Section::Right, Page::Tank) => {
+                detail::scenes(tank, &session, &garage, &ratings, &deeds)
+            }
             (Section::Right, Page::Paint) => {
                 let name = |id: &str| {
                     files

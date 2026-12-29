@@ -6,13 +6,20 @@ use tanks_core::{Class, GunKind, ShellKind, Tank};
 
 use super::{Garage, Ratings, list, ratings::damage, tiers};
 use crate::{
+    deeds::{Deed, Deeds},
     session::Session,
     ui::{Act, lobby::roman, rules::Rule, theme::*, tips},
 };
 
 type Scenes = Vec<Box<dyn Scene>>;
 
-pub fn scenes(tank: &Tank, session: &Session, garage: &Garage, ratings: &Ratings) -> Scenes {
+pub fn scenes(
+    tank: &Tank,
+    session: &Session,
+    garage: &Garage,
+    ratings: &Ratings,
+    deeds: &Deeds,
+) -> Scenes {
     let (tier, class) = (tank.shape.tier, tank.stats.class);
     let mut all: Scenes = Vec::new();
     let tip = list::about(class);
@@ -68,6 +75,9 @@ pub fn scenes(tank: &Tank, session: &Session, garage: &Garage, ratings: &Ratings
             ]
         }));
     }
+    if let Some(deed) = deeds.of(&tank.shape.id) {
+        record(deed, &mut all);
+    }
     let text = if garage.exact {
         "Hide the exact figures"
     } else {
@@ -91,6 +101,37 @@ pub fn scenes(tank: &Tank, session: &Session, garage: &Garage, ratings: &Ratings
         }
     }
     all
+}
+
+/// What the player has done with it.
+fn record(deed: &Deed, all: &mut Scenes) {
+    all.push(Box::new(words("Your record with it", 15.0, ACCENT)));
+    let n = deed.battles.max(1);
+    let lines = [
+        format!(
+            "{} battles, {:.0}% won, {:.0}% survived",
+            deed.battles,
+            100.0 * deed.wins as f32 / n as f32,
+            100.0 * deed.survived as f32 / n as f32
+        ),
+        format!(
+            "Damage: {:.0} on average, {:.0} at best",
+            deed.damage / f64::from(n),
+            deed.best_damage
+        ),
+        format!("Kills: {}, at best {}", deed.kills, deed.best_kills),
+    ];
+    for line in lines {
+        all.push(Box::new(words(line, 15.0, INK)));
+    }
+    if deed.marks() > 0 {
+        let text = format!("Marks on the gun: {} of 3", deed.marks());
+        all.push(Box::new(tips::term(text, 15.0, GOOD, tips::MARKS)));
+    }
+    for (medal, count) in &deed.medals {
+        let text = format!("{} x{count}", medal.name());
+        all.push(Box::new(tips::term(text, 15.0, ACCENT, medal.about())));
+    }
 }
 
 fn bars(tank: &Tank, ratings: &Ratings, all: &mut Scenes) {

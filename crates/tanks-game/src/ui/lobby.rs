@@ -18,7 +18,7 @@ use super::{
     theme::*,
     tips,
 };
-use crate::{Screen, session::Session};
+use crate::{Screen, deeds::Deeds, session::Session};
 
 pub fn plugin(app: &mut App) {
     app.add_systems(OnEnter(Screen::Lobby), open.run_if(not(mine::open)))
@@ -158,6 +158,7 @@ fn refresh(
     session: Res<Session>,
     garage: Res<Garage>,
     ratings: Res<Ratings>,
+    deeds: Res<Deeds>,
     mut rated: Local<bool>,
     mut sections: Query<(Entity, &Section, &mut Shown)>,
     mut chat: Query<&mut Node, With<ChatLine>>,
@@ -223,7 +224,9 @@ fn refresh(
             Section::Action => action(lobby, &files.maps, admin, solo, ready),
             Section::Tabs => vec![Box::new(tabs(lobby, tab, solo))],
             Section::Side => match (tab, viewed) {
-                (Tab::Tank, Some(tank)) => detail::scenes(tank, &session, &garage, &ratings),
+                (Tab::Tank, Some(tank)) => {
+                    detail::scenes(tank, &session, &garage, &ratings, &deeds)
+                }
                 (Tab::Tank, None) => vec![Box::new(words("Choose a tank on the left.", 16.0, INK))],
                 (Tab::Players, _) => players(&session, lobby),
                 (Tab::Rules, _) => rules(lobby, &files.maps, admin, solo, garage.more_rules),

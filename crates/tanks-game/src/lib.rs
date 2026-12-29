@@ -4,6 +4,7 @@ mod aim;
 mod args;
 mod camera;
 mod controls;
+mod deeds;
 mod effects;
 mod land;
 mod mine;
@@ -126,6 +127,7 @@ pub fn run() {
         .add_plugins((
             args::plugin,
             session::plugin,
+            deeds::plugin,
             controls::plugin,
             mips::plugin,
             pace::plugin,

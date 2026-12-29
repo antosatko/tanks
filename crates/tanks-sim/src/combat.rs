@@ -7,6 +7,7 @@ use crate::{
     armor::{self, Thing, Verdict},
     battle::{Battle, Event, Hit, Reason},
     gunnery,
+    record::Blow,
     vehicle::Shape,
 };
 
@@ -197,6 +198,28 @@ impl Battle {
             (log.struck, log.holed) = (log.struck + 1, log.holed + through);
             self.vehicles[i].shot = Some((s.by, s.from - pos, self.time));
         }
+        if !friend && out.verdict != Verdict::Missed {
+            let whole = self.vehicles[i].places.hull.inverse();
+            let blow = Blow {
+                time: self.time,
+                by: s.by,
+                kind: s.stats.kind,
+                caliber: s.caliber,
+                hit,
+                damage: 0.0,
+                fatal: false,
+                at: whole.transform_point3(pos),
+                way: whole.transform_vector3(dir),
+                far: flown,
+                pen,
+                armor: out.armor,
+            };
+            let log = &mut self.vehicles[i].log;
+            log.strike(blow);
+            if hit != Hit::Pierced && s.stats.kind != ShellKind::Flame {
+                log.blocked += s.stats.damage * self.rules.damage_scale;
+            }
+        }
         for kind in &out.modules {
             if self.dice.unit() < chance(*kind) {
                 let amount = s.stats.module_damage * (1.0 + STRAY * self.dice.bell());
@@ -353,6 +376,22 @@ impl Battle {
         }
     }
 
+    /// Damage done to a tank that whoever did it cannot see is also the merit of
+    /// the friends who do.
+    fn thank(&mut self, i: usize, by: usize, amount: f32) {
+        let (them, me) = (&self.vehicles[i], &self.vehicles[by]);
+        if !self.rules.spotting || self.sees(me, them) {
+            return;
+        }
+        let all = self.vehicles.iter().enumerate();
+        let eyes =
+            all.filter(|(k, v)| *k != by && v.team == me.team && v.alive() && self.sees(v, them));
+        let eyes: Vec<usize> = eyes.map(|e| e.0).collect();
+        for k in &eyes {
+            self.vehicles[*k].log.spotted += amount / eyes.len() as f32;
+        }
+    }
+
     pub(crate) fn hurt(&mut self, i: usize, amount: f32, by: u8, reason: Reason) {
         let v = &mut self.vehicles[i];
         if amount <= 0.0 || !v.alive() {
@@ -370,6 +409,7 @@ impl Battle {
         }
         let (dead, team) = (!v.alive(), v.team);
         v.log.taken += taken;
+        v.log.suffer(self.time, by, taken, dead);
         if dead {
             v.log.died = Some(self.time);
             v.log.killer = (reason != Reason::Water).then_some(by);
@@ -377,10 +417,14 @@ impl Battle {
         if reason != Reason::Water {
             self.capture_hit(i);
         }
-        let killer = &mut self.vehicles[by as usize];
-        if killer.team != team {
+        if self.vehicles[by as usize].team != team {
+            self.thank(i, by as usize, taken);
+            let killer = &mut self.vehicles[by as usize];
             killer.damage_done += taken;
             killer.kills += dead as u32;
+            if dead {
+                killer.log.killed.push(i as u8);
+            }
         }
         if reason != Reason::Fire || dead {
             self.events.push(Event::Damage {

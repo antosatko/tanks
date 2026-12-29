@@ -15,7 +15,7 @@ use std::{
 use renet::{RenetServer, ServerEvent};
 use renet_netcode::{NetcodeServerTransport, ServerAuthentication};
 use tanks_core::{Assets, Rules, Setup};
-use tanks_sim::{Battle, DT, Winner, geom::Dice, record};
+use tanks_sim::{Battle, DT, Event, Winner, geom::Dice, record};
 
 use crate::{
     client::now,
@@ -25,7 +25,7 @@ use crate::{
 };
 
 /// Seconds the result is shown before the next lobby.
-const RESULT: f32 = 12.0;
+const RESULT: f32 = 20.0;
 /// Inputs a client may have waiting. More come from cheating or a long hitch.
 const QUEUE: usize = 6;
 /// Wrong admin passwords before a player is thrown out.
@@ -260,6 +260,14 @@ impl Server {
             ClientMsg::Ready(ready) => {
                 if let Some(p) = self.players.get_mut(&id) {
                     p.ready = ready;
+                }
+                // Who has seen enough of the result need not wait for the others' time to run out.
+                if self.players.values().all(|p| p.ready || !p.joined)
+                    && let Phase::Battle {
+                        over: Some(left), ..
+                    } = &mut self.phase
+                {
+                    *left = 0.0;
                 }
                 self.tell_lobby();
             }
@@ -629,10 +637,13 @@ impl Server {
             done = *left <= 0.0;
         } else if let Some(winner) = battle.winner {
             *over = Some(RESULT);
+            self.players.values_mut().for_each(|p| p.ready = false);
             let score = |v: &tanks_sim::Vehicle| Score {
                 damage: v.damage_done,
                 kills: v.kills,
                 alive: v.alive(),
+                blocked: v.log.blocked,
+                spotted: v.log.spotted,
             };
             let scores = battle.vehicles.iter().map(score).collect();
             result = Some(ServerMsg::Over { winner, scores });
@@ -662,8 +673,24 @@ impl Server {
             };
             self.link.send_message(*id, QUICK, pack(&snapshot));
         }
+        let died = |seat: usize| {
+            events
+                .iter()
+                .any(|e| matches!(e, Event::Killed { tank, .. } if *tank as usize == seat))
+        };
+        let reports: Vec<(u64, Report)> = self
+            .players
+            .iter()
+            .filter(|(_, p)| p.joined)
+            .filter_map(|(id, p)| Some((*id, p.seat?)))
+            .filter(|(_, seat)| result.is_some() || died(*seat))
+            .map(|(id, seat)| (id, Report::of(&battle.vehicles[seat])))
+            .collect();
         if !events.is_empty() {
             self.tell_all(&ServerMsg::Events(events));
+        }
+        for (id, report) in reports {
+            self.send(id, &ServerMsg::Report(Box::new(report)));
         }
         if let Some(result) = result {
             self.tell_all(&result);

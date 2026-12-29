@@ -17,8 +17,10 @@ session, the battlefield and the tanks; nothing in the game depends on it.
 | `garage/paints.rs` `garage/coat.rs` | ready-made and random paints; putting a look on the tank on show |
 | `hud.rs` `sight.rs` `markers.rs` `minimap.rs` | the battle's figures, cross and ring, names, map |
 | `status.rs` `result.rs` | hits and why they failed, kills, teams, hints; result and `Esc` menu |
+| `report.rs` | the card when the own tank is destroyed; the result's page "Your battle" |
 | `preferences.rs` `saved.rs` | name, address, tank, bot skill, hints, volume and mouse preferences: `tanks/player.txt` in the user's settings folder |
 | `setups.rs` (beside `ui.rs`) | each tank's paint and upgrades, and the favourites: `tanks/setups.json` in the same folder |
+| `deeds.rs` (beside `ui.rs`) | battles, bests, medals and gun marks of each tank: `tanks/deeds.json` in the same folder |
 
 ## Rules
 
