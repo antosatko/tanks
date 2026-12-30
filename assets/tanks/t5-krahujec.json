@@ -3,8 +3,8 @@
   "name": "Krahujec",
   "tier": 5,
   "mass": 11000,
-  "bounds": {"min": [-1.14, 0.0, -2.595], "max": [1.14, 2.22, 2.55]},
-  "tracks": {"gauge": 1.97, "width": 0.31, "length": 3.317},
+  "bounds": {"min": [-1.14, 0.0, -2.49], "max": [1.14, 2.22, 2.55]},
+  "tracks": {"gauge": 1.97, "width": 0.31, "length": 3.03},
   "engine": {"litres": 20.0, "cylinders": 8, "tech": 0.72, "max_rpm": 2600},
   "turrets": [
     {"parent":-1,"pos":[0.0,1.4,-0.21],"yaw":[-180.0,180.0]}
@@ -29,7 +29,7 @@
     {"kind":"turret-ring","node":"hull","min":[-0.69,1.32,-0.9],"max":[0.69,1.45,0.48]},
     {"kind":"gun","node":"gun-0","min":[-0.093,-0.093,-0.52],"max":[0.093,0.093,-0.015]},
     {"kind":"optics","node":"turret-0","min":[-0.31,0.63,0.0],"max":[-0.09,0.81,0.24]},
-    {"kind":"track-l","node":"hull","min":[-1.14,-0.0,-2.595],"max":[-0.83,0.95,2.55]},
-    {"kind":"track-r","node":"hull","min":[0.83,-0.0,-2.595],"max":[1.14,0.95,2.55]}
+    {"kind":"track-l","node":"hull","min":[-1.14,-0.0,-2.32],"max":[-0.83,0.95,2.55]},
+    {"kind":"track-r","node":"hull","min":[0.83,-0.0,-2.32],"max":[1.14,0.95,2.55]}
   ]
 }

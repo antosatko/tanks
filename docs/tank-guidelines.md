@@ -351,7 +351,7 @@ The tanks of today:
 | 76,2 mm ShH 6,3 900-LP | 7 | td | -24 | +35 | +1 | +6 | -3 | +2 | +16 |
 | Barbaros | 7 | heavy | +62 | -9 | +6 | -18 | -2 | -4 | +36 |
 | Holub 2x75 | 7 | medium | +16 | +18 | +9 | +1 | +0 | -1 | +43 |
-| Jestřáb | 7 | medium | +13 | +1 | -1 | +8 | +0 | -1 | +20 |
+| Jestřáb | 7 | medium | +17 | -3 | -1 | +8 | +0 | -1 | +20 |
 | M3U43 | 7 | heavy | +76 | -35 | +3 | -5 | -2 | -3 | +35 |
 | Semovente 105/40 | 7 | td | +0 | +3 | +6 | +2 | -3 | +0 | +9 |
 | Skoda T-40 | 7 | medium | +4 | +12 | +2 | +9 | +1 | +0 | +28 |
@@ -463,10 +463,10 @@ values, in seconds):
 | Tiers apart | Lower kills higher, front s | Higher kills lower, front s | Lower kills higher, side s | Higher kills lower, side s | Lower cannot hurt the side |
 |---|---:|---:|---:|---:|---:|
 | 0 | 36 | 36 | 29 | 29 | 0% |
-| 1 | 51 | 25 | 37 | 21 | 0% |
-| 2 | 77 | 18 | 50 | 15 | 1% |
-| 3 | 105 | 11 | 64 | 10 | 3% |
-| 4 | 150 | 7 | 92 | 6 | 5% |
+| 1 | 52 | 25 | 38 | 21 | 0% |
+| 2 | 78 | 18 | 50 | 15 | 1% |
+| 3 | 107 | 11 | 65 | 10 | 3% |
+| 4 | 153 | 7 | 92 | 6 | 5% |
 <!-- end -->
 
 Advice for admins:
@@ -890,7 +890,7 @@ tier's damage to a module, so most last two hits.
 | 76,2 mm ShH 6,3 900-LP | 7 | td | 17.5 | 1090 | 60/25/25 | 97% | ap 162/150 | 195 | 4.8 | 2438 | 49/16 | 23 | +16 |
 | Barbaros | 7 | heavy | 38.5 | 990 | 180/100/40 | 30% | ap 155/148 | 278 | 13.7 | 1218 | 32/12 | 11 | +36 |
 | Holub 2x75 | 7 | medium | 29.3 | 1140 | 65/40/30 | 64% | ap 90/65 | 3x100 | 11.5 | 3130 | 49/19 | 18 | +43 |
-| Jestřáb | 7 | medium | 22.3 | 1070 | 85/45/32 | 58% | ap 135/125 | 176 | 5.8 | 1821 | 55/21 | 23 | +20 |
+| Jestřáb | 7 | medium | 22.3 | 1050 | 90/45/32 | 52% | ap 134/125 | 176 | 6.0 | 1760 | 55/21 | 23 | +20 |
 | M3U43 | 7 | heavy | 37.5 | 990 | 115/65/50 | 16% | ap 154/144 | 229 | 11.3 | 1216 | 40/14 | 17 | +35 |
 | Semovente 105/40 | 7 | td | 27.8 | 930 | 110/60/40 | 56% | ap 163/155 | 282 | 9.5 | 1781 | 46/15 | 20 | +9 |
 | Skoda T-40 | 7 | medium | 32.4 | 1270 | 65/40/30 | 83% | ap 154/145 | 211 | 6.5 | 1948 | 55/21 | 24 | +28 |
@@ -1064,8 +1064,8 @@ to front, in which the other needs at least 1.5 times as long.
 | 50 mm ShPLK 2,12 1020-LP | 7 | td | 16 to 30 | 21 to 44 | 15 to 20 | 19 to 28 | 0/7/2 |
 | 76,2 mm ShH 6,3 900-LP | 7 | td | 5 to 10 | 19 to 42 | 5 to 7 | 19 to 29 | 0/9/0 |
 | Barbaros | 7 | heavy | 4 to 9 | 27 to 88 | 3 to 5 | 24 to 40 | 0/9/0 |
-| Holub 2x75 | 7 | medium | 12 to 150501582 | 12 to 600 | 10 to 34 | 7 to 48 | 6/2/1 |
-| Jestřáb | 7 | medium | 6 to 17 | 29 to 91 | 6 to 8 | 25 to 41 | 0/7/2 |
+| Holub 2x75 | 7 | medium | 12 to 150501582 | 12 to 600 | 10 to 34 | 7 to 48 | 5/3/1 |
+| Jestřáb | 7 | medium | 6 to 17 | 30 to 95 | 6 to 8 | 26 to 43 | 0/8/1 |
 | M3U43 | 7 | heavy | 4 to 7 | 35 to 64 | 4 to 6 | 30 to 52 | 4/5/0 |
 | Semovente 105/40 | 7 | td | 4 to 7 | 23 to 53 | 3 to 5 | 19 to 35 | 0/8/1 |
 | Skoda T-40 | 7 | medium | 5 to 11 | 23 to 63 | 5 to 6 | 22 to 33 | 0/8/1 |

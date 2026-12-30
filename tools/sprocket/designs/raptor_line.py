@@ -1,6 +1,6 @@
 """What our line of raptors hands down from one tank to the next. The first is riveted and has
-none of it yet; the second brings the sloping hull and the large wheels, the third folds the bow
-into a beak, and the last keeps both under skirts, on smaller wheels with rollers."""
+none of it yet; the second brings the sloping hull and the large wheels, the third is
+cast round ahead, and the last folds its bow into a beak, on smaller wheels with rollers."""
 
 import numpy as np
 
