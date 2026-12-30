@@ -355,11 +355,13 @@ The tanks of today:
 | M3U43 | 7 | heavy | +76 | -35 | +3 | -5 | -2 | -3 | +35 |
 | Semovente 105/40 | 7 | td | +0 | +3 | +6 | +2 | -3 | +0 | +9 |
 | Skoda T-40 | 7 | medium | +4 | +12 | +2 | +9 | +1 | +0 | +28 |
+| Triglav | 7 | medium | +11 | +1 | +2 | +5 | +0 | -1 | +19 |
 | Akıncı | 7 | light | -22 | +16 | +3 | +17 | +5 | +0 | +19 |
 | 100 mm ShPTK 16 900-TVP | 8 | td | -12 | +5 | +4 | +6 | -9 | +1 | -5 |
 | 152 mm ShKH 435 675 - TVP | 8 | spg | -16 | +17 | +17 | +2 | -6 | -11 | +2 |
 | BVP-64 | 8 | light | +12 | -9 | +1 | +3 | +3 | +2 | +12 |
 | Cihla | 8 | heavy | +44 | -14 | +6 | -11 | -2 | -4 | +20 |
+| Cotswold | 8 | medium | +16 | +2 | -1 | +1 | +0 | +0 | +19 |
 | LT-62B Vydra | 8 | light | -23 | +17 | +1 | +16 | +3 | -1 | +14 |
 | Praga TJ-88 | 8 | td | -30 | +29 | +1 | +16 | +8 | +3 | +26 |
 | Sipahi | 8 | medium | +5 | -13 | +11 | +1 | +0 | +0 | +3 |
@@ -379,11 +381,13 @@ The tanks of today:
 | TNH Ta | 9 | medium | -1 | -2 | +11 | +7 | +0 | +0 | +15 |
 | TR-23 | 9 | light | +7 | +9 | +5 | +11 | +3 | +2 | +38 |
 | TVP 115 | 9 | heavy | +92 | -34 | +4 | -9 | -1 | -3 | +48 |
+| Vercors | 9 | medium | +9 | -5 | +9 | +2 | +0 | +0 | +15 |
 | vz. 77 DANA | 9 | spg | -47 | +32 | +15 | +12 | -6 | -7 | -1 |
 | Fatih | 9 | heavy | +74 | -35 | +5 | -9 | -1 | -3 | +30 |
 | T105E1 | 9 | heavy | +85 | -51 | +2 | -12 | -1 | -2 | +20 |
 | Hançer | 10 | light | -22 | +6 | +10 | +15 | +3 | +1 | +12 |
 | IS-130 | 10 | heavy | +88 | -38 | +4 | -12 | -2 | -3 | +37 |
+| Kebne | 10 | medium | +11 | +8 | +0 | +1 | +0 | +0 | +20 |
 | Praga TJ-100 | 10 | medium | -9 | +12 | +7 | +5 | +0 | +1 | +15 |
 | Praga TJ-120 | 10 | heavy | +30 | -1 | +3 | -7 | -2 | -2 | +20 |
 | ShKH vz. 64 | 10 | spg | -22 | +33 | +19 | -4 | -6 | -10 | +9 |
@@ -462,11 +466,11 @@ values, in seconds):
 <!-- table: mixed -->
 | Tiers apart | Lower kills higher, front s | Higher kills lower, front s | Lower kills higher, side s | Higher kills lower, side s | Lower cannot hurt the side |
 |---|---:|---:|---:|---:|---:|
-| 0 | 36 | 36 | 29 | 29 | 0% |
-| 1 | 52 | 25 | 38 | 21 | 0% |
-| 2 | 78 | 18 | 50 | 15 | 1% |
-| 3 | 107 | 11 | 65 | 10 | 3% |
-| 4 | 153 | 7 | 92 | 6 | 5% |
+| 0 | 36 | 36 | 30 | 30 | 0% |
+| 1 | 52 | 26 | 38 | 22 | 0% |
+| 2 | 77 | 18 | 50 | 16 | 1% |
+| 3 | 107 | 11 | 64 | 10 | 2% |
+| 4 | 153 | 7 | 91 | 7 | 5% |
 <!-- end -->
 
 Advice for admins:
@@ -894,11 +898,13 @@ tier's damage to a module, so most last two hits.
 | M3U43 | 7 | heavy | 37.5 | 990 | 115/65/50 | 16% | ap 154/144 | 229 | 11.3 | 1216 | 40/14 | 17 | +35 |
 | Semovente 105/40 | 7 | td | 27.8 | 930 | 110/60/40 | 56% | ap 163/155 | 282 | 9.5 | 1781 | 46/15 | 20 | +9 |
 | Skoda T-40 | 7 | medium | 32.4 | 1270 | 65/40/30 | 83% | ap 154/145 | 211 | 6.5 | 1948 | 55/21 | 24 | +28 |
+| Triglav | 7 | medium | 29.4 | 1110 | 65/40/40 | 62% | ap 146/137 | 211 | 7.2 | 1758 | 52/20 | 21 | +19 |
 | Akıncı | 7 | light | 16.7 | 1140 | 25/15/25 | 98% | ap 144/136 | 229 | 6.7 | 2051 | 69/27 | 28 | +19 |
 | 100 mm ShPTK 16 900-TVP | 8 | td | 36.2 | 1260 | 65/45/20 | 77% | ap 197/186 | 291 | 8.2 | 2129 | 50/16 | 24 | -5 |
 | 152 mm ShKH 435 675 - TVP | 8 | spg | 30.8 | 1510 | 20/20/20 | 100% | he 46/46 | 735 | 10.5 | 4200 | 46/14 | 21 | +2 |
 | BVP-64 | 8 | light | 20.3 | 1330 | 60/35/25 | 60% | ap 140/121 | 3x138 | 11.3 | 2198 | 56/22 | 19 | +12 |
 | Cihla | 8 | heavy | 51.2 | 1440 | 92/60/50 | 49% | ap 196/187 | 345 | 11.8 | 1754 | 37/13 | 14 | +20 |
+| Cotswold | 8 | medium | 36.9 | 1390 | 125/45/40 | 58% | ap 171/160 | 218 | 6.2 | 2110 | 50/19 | 19 | +19 |
 | LT-62B Vydra | 8 | light | 12.9 | 1410 | 17/9/8.3 | 100% | ap 157/148 | 249 | 5.7 | 2621 | 69/27 | 29 | +14 |
 | Praga TJ-88 | 8 | td | 27.7 | 1080 | 60/60/25 | 80% | ap 206/193 | 251 | 5.6 | 2689 | 60/15 | 34 | +26 |
 | Sipahi | 8 | medium | 32.4 | 1220 | 100/40/35 | 60% | ap 169/160 | 2x332 | 21.9 | 1819 | 50/19 | 19 | +3 |
@@ -918,11 +924,13 @@ tier's damage to a module, so most last two hits.
 | TNH Ta | 9 | medium | 38.3 | 1660 | 100/45/45 | 73% | ap 200/189 | 4x286 | 28.8 | 2383 | 56/21 | 25 | +15 |
 | TR-23 | 9 | light | 22.9 | 1620 | 50/40/5 | 63% | ap 191/177 | 193 | 8.4 | 2757 | 65/26 | 27 | +38 |
 | TVP 115 | 9 | heavy | 51.1 | 1480 | 250/125/45 | 19% | ap 227/216 | 354 | 12.5 | 1699 | 39/14 | 16 | +48 |
+| Vercors | 9 | medium | 37.6 | 1630 | 100/50/40 | 63% | ap 194/184 | 3x286 | 21.8 | 2361 | 52/20 | 21 | +15 |
 | vz. 77 DANA | 9 | spg | 34.4 | 1350 | 25/25/25 | 100% | he 46/46 | 3x430 | 21.8 | 3550 | 72/25 | 25 | -1 |
 | Fatih | 9 | heavy | 51.3 | 1480 | 250/85/47 | 19% | ap 219/209 | 372 | 13.2 | 1691 | 39/14 | 16 | +30 |
 | T105E1 | 9 | heavy | 60.0 | 2000 | 80/5/10 | 28% | ap 224/212 | 320 | 13.4 | 1433 | 37/13 | 15 | +20 |
 | Hançer | 10 | light | 19.2 | 2010 | 50/30/15 | 95% | ap 206/194 | 5x288 | 25.8 | 3349 | 69/28 | 30 | +12 |
 | IS-130 | 10 | heavy | 60.3 | 1790 | 170/160/60 | 24% | ap 229/219 | 438 | 13.3 | 1976 | 37/13 | 14 | +37 |
+| Kebne | 10 | medium | 39.8 | 2110 | 120/60/45 | 67% | ap 226/214 | 325 | 6.2 | 3145 | 51/19 | 20 | +20 |
 | Praga TJ-100 | 10 | medium | 41.0 | 1720 | 65/50/30 | 67% | ap 242/228 | 3x307 | 22.7 | 2434 | 54/21 | 23 | +15 |
 | Praga TJ-120 | 10 | heavy | 52.7 | 2290 | 100/60/60 | 59% | ap 256/244 | 400 | 8.7 | 2759 | 40/14 | 17 | +20 |
 | ShKH vz. 64 | 10 | spg | 31.0 | 2080 | 35/35/25 | 100% | he 46/46 | 2x849 | 21.0 | 4851 | 42/13 | 19 | +9 |
@@ -1060,53 +1068,57 @@ to front, in which the other needs at least 1.5 times as long.
 | T-11 | 6 | medium | 5 to 7 | 21 to 36 | 4 to 6 | 18 to 30 | 0/6/0 |
 | Kätzchen 38t | 6 | td | 4 to 7 | 18 to 32 | 4 to 6 | 15 to 28 | 0/6/0 |
 | Pz 47 | 6 | light | 5 to 8 | 21 to 33 | 4 to 7 | 18 to 30 | 1/5/0 |
-| X1A2 | 7 | light | 5 to 15 | 21 to 78 | 5 to 8 | 19 to 36 | 1/6/2 |
-| 50 mm ShPLK 2,12 1020-LP | 7 | td | 16 to 30 | 21 to 44 | 15 to 20 | 19 to 28 | 0/7/2 |
-| 76,2 mm ShH 6,3 900-LP | 7 | td | 5 to 10 | 19 to 42 | 5 to 7 | 19 to 29 | 0/9/0 |
-| Barbaros | 7 | heavy | 4 to 9 | 27 to 88 | 3 to 5 | 24 to 40 | 0/9/0 |
-| Holub 2x75 | 7 | medium | 12 to 150501582 | 12 to 600 | 10 to 34 | 7 to 48 | 5/3/1 |
-| Jestřáb | 7 | medium | 6 to 17 | 30 to 95 | 6 to 8 | 26 to 43 | 0/8/1 |
-| M3U43 | 7 | heavy | 4 to 7 | 35 to 64 | 4 to 6 | 30 to 52 | 4/5/0 |
-| Semovente 105/40 | 7 | td | 4 to 7 | 23 to 53 | 3 to 5 | 19 to 35 | 0/8/1 |
-| Skoda T-40 | 7 | medium | 5 to 11 | 23 to 63 | 5 to 6 | 22 to 33 | 0/8/1 |
-| Akıncı | 7 | light | 4 to 12 | 22 to 73 | 4 to 6 | 19 to 33 | 0/7/2 |
-| 100 mm ShPTK 16 900-TVP | 8 | td | 4 to 7 | 25 to 49 | 4 to 6 | 22 to 37 | 0/13/0 |
-| 152 mm ShKH 435 675 - TVP | 8 | spg | 3 to 5 | 17 to 45 | 3 to 5 | 16 to 39 | 1/12/0 |
-| BVP-64 | 8 | light | 9 to 30 | 22 to 101 | 8 to 17 | 18 to 54 | 1/11/1 |
-| Cihla | 8 | heavy | 4 to 7 | 30 to 65 | 4 to 5 | 26 to 43 | 0/13/0 |
-| LT-62B Vydra | 8 | light | 5 to 12 | 23 to 60 | 5 to 8 | 20 to 40 | 0/11/2 |
-| Praga TJ-88 | 8 | td | 6 to 11 | 25 to 52 | 5 to 7 | 20 to 32 | 0/10/3 |
-| Sipahi | 8 | medium | 4 to 7 | 28 to 68 | 4 to 6 | 28 to 50 | 0/10/3 |
-| Skoda T 27 | 8 | medium | 6 to 10 | 28 to 52 | 5 to 8 | 26 to 31 | 1/12/0 |
-| T-52 | 8 | medium | 5 to 9 | 30 to 63 | 5 to 7 | 27 to 48 | 0/13/0 |
-| TR-60 | 8 | heavy | 4 to 7 | 33 to 74 | 4 to 5 | 30 to 53 | 1/12/0 |
-| TR-38 | 8 | medium | 5 to 9 | 29 to 60 | 5 to 7 | 27 to 47 | 1/12/0 |
-| TVP vz. 44 FUTURA | 8 | heavy | 4 to 7 | 34 to 66 | 4 to 6 | 30 to 54 | 2/11/0 |
-| vz. 44 FUTURA | 8 | td | 3 to 6 | 25 to 54 | 3 to 6 | 23 to 57 | 0/13/0 |
-| Yavuz | 8 | heavy | 4 to 8 | 35 to 76 | 4 to 6 | 31 to 57 | 2/11/0 |
-| BVP-78 | 9 | light | 29 to 220 | 9 to 63 | 29 to 143 | 9 to 42 | 0/11/0 |
-| Hetman | 9 | heavy | 2 to 9 | 7 to 102 | 2 to 6 | 7 to 55 | 1/9/1 |
-| Mızrak | 9 | td | 2 to 7 | 3 to 79 | 2 to 5 | 3 to 45 | 1/10/0 |
-| Orel | 9 | medium | 2 to 13 | 7 to 76 | 2 to 8 | 8 to 45 | 1/9/1 |
-| Praga SH-250 | 9 | spg | 1 to 3 | 5 to 46 | 1 to 3 | 5 to 39 | 0/2/9 |
-| Skoda T-28 | 9 | medium | 3 to 14 | 7 to 74 | 3 to 9 | 7 to 42 | 1/10/0 |
-| TNH Ta | 9 | medium | 2 to 12 | 4 to 65 | 2 to 8 | 4 to 36 | 1/9/1 |
-| TR-23 | 9 | light | 3 to 19 | 6 to 71 | 3 to 12 | 5 to 40 | 3/8/0 |
-| TVP 115 | 9 | heavy | 2 to 10 | 8 to 111 | 2 to 6 | 9 to 61 | 1/10/0 |
-| vz. 77 DANA | 9 | spg | 2 to 12 | 6 to 74 | 2 to 8 | 6 to 50 | 0/9/2 |
-| Fatih | 9 | heavy | 2 to 10 | 7 to 105 | 2 to 6 | 8 to 59 | 3/8/0 |
-| T105E1 | 9 | heavy | 2 to 9 | 9 to 104 | 2 to 7 | 10 to 69 | 2/9/0 |
-| Hançer | 10 | light | 7 to 13 | 29 to 56 | 7 to 12 | 29 to 55 | 1/7/2 |
-| IS-130 | 10 | heavy | 5 to 9 | 45 to 97 | 5 to 6 | 44 to 60 | 0/7/3 |
-| Praga TJ-100 | 10 | medium | 7 to 12 | 48 to 72 | 7 to 10 | 48 to 70 | 0/4/6 |
-| Praga TJ-120 | 10 | heavy | 5 to 9 | 35 to 71 | 5 to 7 | 33 to 53 | 3/7/0 |
-| ShKH vz. 64 | 10 | spg | 4 to 5 | 30 to 47 | 3 to 5 | 26 to 47 | 1/9/0 |
-| Skoda T-28 86 | 10 | medium | 7 to 12 | 42 to 66 | 6 to 10 | 27 to 61 | 0/8/2 |
-| Skoda T 60 | 10 | heavy | 6 to 10 | 34 to 58 | 6 to 9 | 30 to 56 | 7/3/0 |
-| Sturmkater 25 cm | 10 | spg | 2 to 5 | 20 to 53 | 2 to 4 | 20 to 46 | 6/4/0 |
-| T-55A | 10 | medium | 7 to 12 | 35 to 69 | 6 to 11 | 31 to 60 | 0/9/1 |
-| TNH Ta skarab | 10 | heavy | 5 to 9 | 37 to 81 | 5 to 8 | 35 to 65 | 0/7/3 |
-| X103D | 10 | heavy | 4 to 8 | 41 to 94 | 4 to 6 | 39 to 66 | 1/7/2 |
+| X1A2 | 7 | light | 5 to 15 | 21 to 78 | 5 to 8 | 19 to 36 | 1/7/2 |
+| 50 mm ShPLK 2,12 1020-LP | 7 | td | 16 to 30 | 21 to 44 | 15 to 20 | 19 to 28 | 0/8/2 |
+| 76,2 mm ShH 6,3 900-LP | 7 | td | 5 to 10 | 19 to 42 | 5 to 7 | 19 to 29 | 0/10/0 |
+| Barbaros | 7 | heavy | 4 to 9 | 27 to 88 | 3 to 5 | 24 to 40 | 0/10/0 |
+| Holub 2x75 | 7 | medium | 12 to 150501582 | 12 to 600 | 10 to 34 | 7 to 48 | 5/3/2 |
+| Jestřáb | 7 | medium | 6 to 17 | 30 to 95 | 6 to 8 | 26 to 43 | 0/9/1 |
+| M3U43 | 7 | heavy | 4 to 7 | 35 to 64 | 4 to 6 | 30 to 52 | 5/5/0 |
+| Semovente 105/40 | 7 | td | 4 to 7 | 23 to 53 | 3 to 5 | 19 to 35 | 0/9/1 |
+| Skoda T-40 | 7 | medium | 5 to 11 | 23 to 63 | 5 to 6 | 22 to 33 | 0/9/1 |
+| Triglav | 7 | medium | 5 to 13 | 26 to 83 | 5 to 7 | 25 to 38 | 1/8/1 |
+| Akıncı | 7 | light | 4 to 12 | 22 to 73 | 4 to 6 | 19 to 33 | 0/8/2 |
+| 100 mm ShPTK 16 900-TVP | 8 | td | 4 to 7 | 25 to 49 | 4 to 6 | 22 to 37 | 0/14/0 |
+| 152 mm ShKH 435 675 - TVP | 8 | spg | 3 to 5 | 17 to 45 | 3 to 5 | 16 to 39 | 1/13/0 |
+| BVP-64 | 8 | light | 9 to 30 | 22 to 101 | 8 to 17 | 18 to 54 | 1/12/1 |
+| Cihla | 8 | heavy | 4 to 7 | 30 to 65 | 4 to 5 | 26 to 43 | 0/14/0 |
+| Cotswold | 8 | medium | 6 to 10 | 26 to 55 | 5 to 8 | 23 to 45 | 0/14/0 |
+| LT-62B Vydra | 8 | light | 5 to 12 | 23 to 60 | 5 to 8 | 20 to 40 | 0/12/2 |
+| Praga TJ-88 | 8 | td | 6 to 11 | 25 to 52 | 5 to 7 | 20 to 32 | 0/11/3 |
+| Sipahi | 8 | medium | 4 to 7 | 28 to 68 | 4 to 6 | 28 to 50 | 0/11/3 |
+| Skoda T 27 | 8 | medium | 6 to 10 | 28 to 52 | 5 to 8 | 26 to 31 | 1/13/0 |
+| T-52 | 8 | medium | 5 to 9 | 30 to 63 | 5 to 7 | 27 to 48 | 0/14/0 |
+| TR-60 | 8 | heavy | 4 to 7 | 33 to 74 | 4 to 5 | 30 to 53 | 1/13/0 |
+| TR-38 | 8 | medium | 5 to 9 | 29 to 60 | 5 to 7 | 27 to 47 | 1/13/0 |
+| TVP vz. 44 FUTURA | 8 | heavy | 4 to 7 | 34 to 66 | 4 to 6 | 30 to 54 | 2/12/0 |
+| vz. 44 FUTURA | 8 | td | 3 to 6 | 25 to 54 | 3 to 6 | 23 to 57 | 0/14/0 |
+| Yavuz | 8 | heavy | 4 to 8 | 35 to 76 | 4 to 6 | 31 to 57 | 2/12/0 |
+| BVP-78 | 9 | light | 29 to 220 | 9 to 63 | 29 to 143 | 9 to 42 | 0/12/0 |
+| Hetman | 9 | heavy | 2 to 9 | 7 to 102 | 2 to 6 | 7 to 55 | 1/10/1 |
+| Mızrak | 9 | td | 2 to 7 | 3 to 79 | 2 to 5 | 3 to 45 | 1/11/0 |
+| Orel | 9 | medium | 2 to 13 | 7 to 76 | 2 to 8 | 8 to 45 | 1/10/1 |
+| Praga SH-250 | 9 | spg | 1 to 3 | 5 to 46 | 1 to 3 | 5 to 39 | 0/2/10 |
+| Skoda T-28 | 9 | medium | 3 to 14 | 7 to 74 | 3 to 9 | 7 to 42 | 1/11/0 |
+| TNH Ta | 9 | medium | 2 to 12 | 4 to 65 | 2 to 8 | 4 to 36 | 1/10/1 |
+| TR-23 | 9 | light | 3 to 19 | 6 to 71 | 3 to 12 | 5 to 40 | 4/8/0 |
+| TVP 115 | 9 | heavy | 2 to 10 | 8 to 111 | 2 to 6 | 9 to 61 | 1/11/0 |
+| Vercors | 9 | medium | 2 to 13 | 5 to 90 | 2 to 8 | 5 to 48 | 1/10/1 |
+| vz. 77 DANA | 9 | spg | 2 to 12 | 6 to 74 | 2 to 8 | 6 to 50 | 0/10/2 |
+| Fatih | 9 | heavy | 2 to 10 | 7 to 105 | 2 to 6 | 8 to 59 | 3/9/0 |
+| T105E1 | 9 | heavy | 2 to 9 | 9 to 104 | 2 to 7 | 10 to 69 | 2/10/0 |
+| Hançer | 10 | light | 7 to 13 | 29 to 56 | 7 to 12 | 29 to 55 | 1/8/2 |
+| IS-130 | 10 | heavy | 5 to 9 | 45 to 97 | 5 to 6 | 44 to 60 | 0/8/3 |
+| Kebne | 10 | medium | 7 to 12 | 31 to 65 | 6 to 10 | 29 to 55 | 0/10/1 |
+| Praga TJ-100 | 10 | medium | 7 to 12 | 48 to 72 | 7 to 10 | 48 to 70 | 0/5/6 |
+| Praga TJ-120 | 10 | heavy | 5 to 9 | 35 to 71 | 5 to 7 | 33 to 53 | 3/8/0 |
+| ShKH vz. 64 | 10 | spg | 4 to 5 | 30 to 47 | 3 to 5 | 26 to 47 | 1/10/0 |
+| Skoda T-28 86 | 10 | medium | 7 to 12 | 42 to 66 | 6 to 10 | 27 to 61 | 0/9/2 |
+| Skoda T 60 | 10 | heavy | 6 to 10 | 34 to 58 | 6 to 9 | 30 to 56 | 8/3/0 |
+| Sturmkater 25 cm | 10 | spg | 2 to 5 | 20 to 54 | 2 to 4 | 20 to 46 | 6/5/0 |
+| T-55A | 10 | medium | 7 to 12 | 35 to 69 | 6 to 11 | 31 to 60 | 0/10/1 |
+| TNH Ta skarab | 10 | heavy | 5 to 9 | 37 to 81 | 5 to 8 | 35 to 65 | 0/8/3 |
+| X103D | 10 | heavy | 4 to 8 | 41 to 94 | 4 to 6 | 39 to 66 | 1/8/2 |
 <!-- end -->
 
 The rules behind it:

@@ -1,0 +1,122 @@
+{
+ "id": "t7-triglav",
+ "tier": 7,
+ "class": "medium",
+ "hp": 1110,
+ "speed": 52,
+ "reverse": 20,
+ "power": 614,
+ "hull_turn": 45,
+ "turret_turn": 39,
+ "view_range": 360,
+ "concealment": {
+  "still": 0.24,
+  "moving": 0.15,
+  "fired": 0.07
+ },
+ "guns": [
+  {
+   "reload": 7.2,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.3,
+   "dispersion": 0.39,
+   "gun_turn": 31,
+   "ammo": 35,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      146,
+      137
+     ],
+     "damage": 211,
+     "module_damage": 137,
+     "velocity": 775,
+     "mass": 9.88,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      175,
+      164
+     ],
+     "damage": 169,
+     "module_damage": 110,
+     "velocity": 930,
+     "mass": 6.42,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      26,
+      26
+     ],
+     "damage": 274,
+     "module_damage": 178,
+     "velocity": 697,
+     "mass": 8.45,
+     "radius": 2.6
+    }
+   ]
+  },
+  {
+   "reload": 12.0,
+   "burst": 60,
+   "burst_gap": 0.11,
+   "aim_time": 1.2,
+   "dispersion": 0.7,
+   "gun_turn": 31,
+   "ammo": 2400,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      9,
+      5
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 755,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  },
+  {
+   "reload": 12.0,
+   "burst": 60,
+   "burst_gap": 0.11,
+   "aim_time": 1.2,
+   "dispersion": 0.7,
+   "gun_turn": 31,
+   "ammo": 2400,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      9,
+      5
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 755,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 220,
+  "ammo": 200,
+  "fuel": 170,
+  "turret-ring": 200,
+  "gun": 180,
+  "optics": 90,
+  "track-l": 170,
+  "track-r": 170
+ }
+}

@@ -107,15 +107,15 @@ class Hull:
             d.model("hull", [(box((-0.055, 0.028, 0.040), (0.055, 0.058, 0.0475)), GLASS, "glass")], here)
         d.optic("hull", frame((x, y + 0.05, z + 0.28)))
 
-    def eyes(self, d, scale=0.8):
-        """Eyes to tow it by, ahead and behind, and lamps behind."""
+    def eyes(self, d, scale=0.8, red=None):
+        """Eyes to tow it by, ahead and behind, and lamps behind at x = `red`."""
         n = np.array([self.sweep, 0, 1.0])
         for s in (-1, 1):
             x = self.tub * 0.62
             d.model("hull", parts.tow_loop(0.08), on((s * x, self.beak - 0.05, self.bow(x, self.beak) - 0.07), (0, 1, 0), n * [s, 1, 1]), scale)
             d.add("hull", box((s * x - 0.07, self.beak - 0.14, self.bow(x, self.beak) - 0.24), (s * x + 0.07, self.beak + 0.02, self.bow(x, self.beak) - 0.03)))
             d.model("hull", parts.tow_loop(0.08), frame((s * x, self.beak - 0.04, self.tail + 0.02), turn(y=180)), scale)
-            seat = d.seat("hull", (s * (self.tub + 0.08), (self.shelf + self.deck) / 2, self.tail - 2), (0, 0, 1), (0, 1, 0))
+            seat = d.seat("hull", (s * (red or self.tub + 0.08), (self.shelf + self.deck) / 2, self.tail - 2), (0, 0, 1), (0, 1, 0))
             d.model("hull", parts.tail_light(), seat @ frame((0, 0, 0), turn(x=-90)), 0.9)
 
     def engine(self, d, front, wide=0.30, tails=True):

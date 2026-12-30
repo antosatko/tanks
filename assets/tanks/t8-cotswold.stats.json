@@ -1,0 +1,145 @@
+{
+ "id": "t8-cotswold",
+ "tier": 8,
+ "class": "medium",
+ "hp": 1390,
+ "speed": 50,
+ "reverse": 19,
+ "power": 708,
+ "hull_turn": 44,
+ "turret_turn": 40,
+ "view_range": 370,
+ "concealment": {
+  "still": 0.24,
+  "moving": 0.14,
+  "fired": 0.08
+ },
+ "guns": [
+  {
+   "reload": 6.2,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.3,
+   "dispersion": 0.36,
+   "gun_turn": 32,
+   "ammo": 41,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      171,
+      160
+     ],
+     "damage": 218,
+     "module_damage": 142,
+     "velocity": 866,
+     "mass": 8.59,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      205,
+      192
+     ],
+     "damage": 174,
+     "module_damage": 113,
+     "velocity": 1039,
+     "mass": 5.59,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      25,
+      25
+     ],
+     "damage": 284,
+     "module_damage": 184,
+     "velocity": 779,
+     "mass": 7.35,
+     "radius": 2.5
+    }
+   ]
+  },
+  {
+   "reload": 12.0,
+   "burst": 60,
+   "burst_gap": 0.11,
+   "aim_time": 1.2,
+   "dispersion": 0.7,
+   "gun_turn": 32,
+   "ammo": 2400,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      9,
+      5
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 755,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  },
+  {
+   "reload": 12.0,
+   "burst": 60,
+   "burst_gap": 0.11,
+   "aim_time": 1.2,
+   "dispersion": 0.7,
+   "gun_turn": 32,
+   "ammo": 2400,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      9,
+      5
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 755,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  },
+  {
+   "reload": 9.5,
+   "burst": 30,
+   "burst_gap": 0.14,
+   "aim_time": 1.4,
+   "dispersion": 0.5,
+   "gun_turn": 32,
+   "ammo": 1500,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      28,
+      17
+     ],
+     "damage": 2,
+     "module_damage": 1,
+     "velocity": 880,
+     "mass": 0.075,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 280,
+  "ammo": 250,
+  "fuel": 210,
+  "turret-ring": 250,
+  "gun": 230,
+  "optics": 120,
+  "track-l": 210,
+  "track-r": 210
+ }
+}
