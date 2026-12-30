@@ -1,7 +1,7 @@
 {
   "id": "t6-tt-vz-41-2",
   "name": "TT vz. 41-2",
-  "tier": 6,
+  "tier": 5,
   "mass": 25723,
   "bounds": {"min": [-1.482, 0.0, -3.1], "max": [1.482, 2.502, 3.037]},
   "tracks": {"gauge": 2.26, "width": 0.4, "length": 3.999},

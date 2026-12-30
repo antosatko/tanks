@@ -19,8 +19,8 @@
    "reload": 12.8,
    "burst": 1,
    "burst_gap": 0,
-   "aim_time": 2.9,
-   "dispersion": 0.58,
+   "aim_time": 2.3,
+   "dispersion": 0.48,
    "gun_turn": 12,
    "ammo": 20,
    "shells": [

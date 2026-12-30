@@ -2,13 +2,13 @@
  "id": "t5-char-g1",
  "tier": 3,
  "class": "heavy",
- "hp": 350,
+ "hp": 380,
  "speed": 26,
  "reverse": 11,
  "power": 181,
  "hull_turn": 30,
  "turret_turn": 25,
- "view_range": 310,
+ "view_range": 311,
  "concealment": {
   "still": 0.11,
   "moving": 0.05,
@@ -16,7 +16,7 @@
  },
  "guns": [
   {
-   "reload": 10.8,
+   "reload": 11.8,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.7,
@@ -51,7 +51,7 @@
    ]
   },
   {
-   "reload": 25.9,
+   "reload": 8,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.3,

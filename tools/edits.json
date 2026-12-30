@@ -7987,11 +7987,15 @@
   ],
   "guns.0.aim_time": [
    4.4,
-   2.9
+   2.3
   ],
   "guns.0.reload": [
    14.9,
    12.8
+  ],
+  "guns.0.dispersion": [
+   0.58,
+   0.48
   ]
  },
  "t5-char-g1": {
@@ -8042,6 +8046,22 @@
   "tier": [
    5,
    3
+  ],
+  "guns.1.reload": [
+   25.9,
+   8
+  ],
+  "guns.0.reload": [
+   10.8,
+   11.8
+  ],
+  "hp": [
+   350,
+   380
+  ],
+  "view_range": [
+   310,
+   311
   ]
  },
  "t5-ptbk-2x": {
@@ -8317,148 +8337,87 @@
    840,
    770
   ],
-  "speed": [
-   61,
-   63
-  ],
-  "reverse": [
-   25,
-   26
-  ],
-  "power": [
-   213,
-   219
-  ],
-  "view_range": [
-   371,
-   381
-  ],
   "guns.0.reload": [
    6.5,
-   6.2
+   7.6
   ],
-  "guns.0.aim_time": [
-   2.1,
-   2
-  ],
-  "guns.0.dispersion": [
-   0.47,
-   0.46
-  ],
-  "guns.0.shells.0.damage": [
-   186,
-   188
-  ],
-  "guns.0.shells.0.module_damage": [
-   121,
-   122
-  ],
-  "guns.0.shells.1.damage": [
-   149,
-   150
-  ],
-  "guns.0.shells.1.module_damage": [
-   97,
-   98
-  ],
-  "guns.0.shells.2.damage": [
-   242,
-   244
-  ],
-  "guns.0.shells.2.module_damage": [
-   157,
-   158
-  ]
- },
- "t6-smk": {
-  "mounts.2.kind": [
-   "mmg",
-   "hmg",
-   {
-    "reload": 12.5,
-    "burst": 80,
-    "burst_gap": 0.09,
-    "aim_time": 1.2,
-    "dispersion": 0.6,
-    "gun_turn": 21,
-    "ammo": 3200,
-    "shells": [
-     {
-      "kind": "ap",
-      "pen": [
-       11,
-       6
-      ],
-      "damage": 1,
-      "module_damage": 1,
-      "velocity": 800,
-      "mass": 0.0115,
-      "radius": 0
-     }
-    ]
-   }
-  ],
-  "mounts.2.caliber": [
-   7.92,
-   15
-  ],
-  "guns.2.reload": [
-   9.5,
-   9.5
-  ],
-  "guns.2.burst": [
-   30,
-   30
-  ],
-  "guns.2.burst_gap": [
-   0.14,
-   0.14
-  ],
-  "guns.2.aim_time": [
-   1.4,
-   1.4
-  ],
-  "guns.2.dispersion": [
-   0.5,
-   0.5
-  ],
-  "guns.2.ammo": [
-   1500,
-   1500
-  ],
-  "guns.2.shells": [
+  "guns.0.shells": [
    [
     {
      "kind": "ap",
      "pen": [
-      28,
-      17
+      116,
+      109
      ],
-     "damage": 2,
-     "module_damage": 1,
-     "velocity": 880,
-     "mass": 0.075,
+     "damage": 186,
+     "module_damage": 121,
+     "velocity": 682,
+     "mass": 10.6,
      "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      140,
+      131
+     ],
+     "damage": 149,
+     "module_damage": 97,
+     "velocity": 818,
+     "mass": 6.87,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      27,
+      27
+     ],
+     "damage": 242,
+     "module_damage": 157,
+     "velocity": 613,
+     "mass": 9.04,
+     "radius": 2.7
     }
    ],
    [
     {
-     "kind": "ap",
+     "kind": "heat",
      "pen": [
-      28,
-      17
+      210,
+      210
      ],
-     "damage": 2,
-     "module_damage": 1,
-     "velocity": 880,
-     "mass": 0.075,
+     "damage": 200,
+     "module_damage": 110,
+     "velocity": 650,
+     "mass": 8.48,
      "radius": 0
     }
    ]
   ],
+  "guns.0.ammo": [
+   31,
+   29
+  ]
+ },
+ "t6-smk": {
   "tier": [
    6,
    5
+  ],
+  "guns.1.reload": [
+   21.7,
+   11
+  ]
+ },
+ "t6-tt-vz-41-2": {
+  "tier": [
+   6,
+   5
+  ],
+  "hp": [
+   610,
+   700
   ]
  },
  "t6-x1a2": {

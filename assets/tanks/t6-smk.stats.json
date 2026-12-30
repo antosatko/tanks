@@ -63,7 +63,7 @@
    ]
   },
   {
-   "reload": 21.7,
+   "reload": 11,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.2,
@@ -110,24 +110,24 @@
    ]
   },
   {
-   "reload": 9.5,
-   "burst": 30,
-   "burst_gap": 0.14,
-   "aim_time": 1.4,
-   "dispersion": 0.5,
+   "reload": 12.5,
+   "burst": 80,
+   "burst_gap": 0.09,
+   "aim_time": 1.2,
+   "dispersion": 0.6,
    "gun_turn": 21,
-   "ammo": 1500,
+   "ammo": 3200,
    "shells": [
     {
      "kind": "ap",
      "pen": [
-      28,
-      17
+      11,
+      6
      ],
-     "damage": 2,
+     "damage": 1,
      "module_damage": 1,
-     "velocity": 880,
-     "mass": 0.075,
+     "velocity": 800,
+     "mass": 0.0115,
      "radius": 0
     }
    ]
