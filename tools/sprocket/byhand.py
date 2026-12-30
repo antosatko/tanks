@@ -306,6 +306,17 @@ class Design:
             if p.node == node:
                 p.at[1, 3] = bend(p.at[1, 3])
 
+    def stretch(self, node, bend):
+        """Moves all that is on a node along the tank, as `settle` does up and down."""
+        for p in self.plates:
+            if p.node == node:
+                p.points[:, 2] = bend(p.points[:, 2])
+        for i, (n, shape, *rest) in enumerate(self.extras):
+            if n == node:
+                points = shape[0].copy()
+                points[..., 2] = bend(points[..., 2])
+                self.extras[i] = (n, (points, *shape[1:]), *rest)
+
     def lower(self, gun, by):
         """Lowers a gun with all that is on it."""
         self.settle(f"gun-{gun}", lambda y: y - by)
@@ -374,11 +385,11 @@ def pierced(low, high, r0, r1, count, hole, at, sides=12, squash=1.0, first=0.0)
     return flat(tris)
 
 
-def holed(count, hole, at, rubber=True, squash=1.0, hub=0.26, bolts=6, first=0.0):
+def holed(count, hole, at, rubber=True, squash=1.0, hub=0.26, bolts=6, first=0.0, flat_hub=False, face_to=0.88):
     """A pressed wheel with holes in its disc; sizes are shares of its radius."""
     def shape(wheel, x, sides, outer):
         r, w = wheel.radius, wheel.width
-        rim = r * (0.88 if rubber else 0.97)
+        rim = r * (face_to if rubber else 0.97)
         if not outer:
             return [(lathe([(x, rim * 0.80), (x, r), (x + w, r), (x + w, rim * 0.80), (x, rim * 0.80)], "x", sides), parts_rubber if rubber else PAINT, "rubber" if rubber else "paint")]
         face = x + w * 0.72
@@ -387,19 +398,21 @@ def holed(count, hole, at, rubber=True, squash=1.0, hub=0.26, bolts=6, first=0.0
         band = lathe([*([] if rubber else [(x, edge * 0.90), (x, edge)]), (x + w, edge), (x + w, edge * 0.93), (face, edge * 0.88)], "x", sides)
         disc = pierced(face - 0.02, face, r * hub * 0.9, edge * 0.91, count, r * hole, r * at, 5 if r < 0.2 else 8, squash, first)
         cap = lathe([(face, r * hub), (x + w * 0.98, r * hub * 0.92), (x + w * 1.05, r * hub * 0.55), (x + w * 1.15, 0)], "x", max(8, sides // 2))
+        if flat_hub:
+            cap = lathe([(face, r * hub), (x + w, r * hub), (x + w, 0)], "x", max(8, sides // 2 + 2))
         back = drum(r * 0.7, x, x + w * 0.2, "x", 8)
         heads = [move(box((x + w * 0.98, -0.010, -0.010), (x + w * 1.06, 0.010, 0.010)), frame((0, r * hub * 0.74 * np.cos(a), r * hub * 0.74 * np.sin(a)))) for a in np.arange(bolts) / max(bolts, 1) * TAU]
         return [*out, (back, HOLE, "metal"), (join(band, disc, cap, *heads), PAINT, "paint")]
     return shape
 
 
-def dished(rubber=True, bolts=8, hub=0.2, steps=((0.86, 0.95), (0.74, 0.62), (0.40, 0.42))):
+def dished(rubber=True, bolts=8, hub=0.2, steps=((0.86, 0.95), (0.74, 0.62), (0.40, 0.42)), inner=STEEL):
     """A closed wheel, its face a dish; `steps` are (share of the radius, share of the width)."""
     def shape(wheel, x, sides, outer):
         r, w = wheel.radius, wheel.width
         rim = r * (0.90 if rubber else 1.0)
         if not outer:
-            return [(drum(r, x, x + w, "x", sides), parts_rubber if rubber else STEEL, "rubber" if rubber else "metal")]
+            return [(drum(r, x, x + w, "x", sides), parts_rubber if rubber else inner, "rubber" if rubber else "metal" if inner is STEEL else "paint")]
         tyre = [(lathe([(x, rim), (x, r * 0.985), (x + w * 0.12, r), (x + w * 0.88, r), (x + w, r * 0.985), (x + w, rim)], "x", sides), parts_rubber, "rubber")] if rubber else []
         line = [(x, 0), (x, rim), (x + w, rim), *[(x + w * b, r * a) for a, b in steps], (x + w * 0.45, r * hub * 1.1), (x + w * 1.1, r * hub), (x + w * 1.25, r * hub * 0.8), (x + w * 1.25, 0)]
         far, deep = steps[0]

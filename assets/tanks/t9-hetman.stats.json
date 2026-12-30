@@ -20,19 +20,19 @@
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.8,
-   "dispersion": 0.4,
+   "dispersion": 0.37,
    "gun_turn": 23,
    "ammo": 29,
    "shells": [
     {
      "kind": "ap",
      "pen": [
-      227,
-      216
+      235,
+      225
      ],
      "damage": 379,
      "module_damage": 246,
-     "velocity": 863,
+     "velocity": 922,
      "mass": 26.3,
      "radius": 0
     },
@@ -44,7 +44,7 @@
      ],
      "damage": 493,
      "module_damage": 320,
-     "velocity": 776,
+     "velocity": 830,
      "mass": 22.5,
      "radius": 3.7
     }

@@ -24,6 +24,7 @@ class Look:
     scars: int = 8  # Hits by small shells and splinters.
     bolts: float = 0.0  # Metres between bolts along the edges, for tanks that lack them.
     kit: tuple = ()
+    blocks: bool = False  # Whether the belt is of thick links with open gaps between their ends.
 
 
 SAND, OCHRE, CREAM = (0.63, 0.53, 0.37), (0.58, 0.46, 0.27), (0.68, 0.62, 0.47)
@@ -119,9 +120,9 @@ LOOKS = {
     # Shaped by hand after pictures, in `designs/`, and painted as they are there.
     "t4-m1u37dk": Look(((0.300, 0.296, 0.200),), wear=0.42, dirt=0.46),
     "t7-semovente-105-40": Look(((0.205, 0.236, 0.165),), wear=0.28, dirt=0.38, mud="grey", scars=4),
-    "t8-t-52": Look(((0.600, 0.455, 0.275), (0.280, 0.190, 0.135), (0.345, 0.310, 0.165)), "patches", 0.55, 1.25, soft=0.012, rare=0.06, wheels=1, wear=0.34, dirt=0.44),
+    "t8-t-52": Look(((0.365, 0.325, 0.205), (0.610, 0.480, 0.290), (0.305, 0.228, 0.170), (0.280, 0.245, 0.205)), "patches", 0.62, 1.35, soft=0.012, rare=0.12, wheels=2, wear=0.18, dirt=0.30, blocks=True),
     "t8-cihla": Look(((0.285, 0.265, 0.225),), wear=0.38, dirt=0.34, scars=10),
-    "t9-hetman": Look(((0.505, 0.418, 0.280),), wear=0.30, dirt=0.36, mud="sand", scars=4),
+    "t9-hetman": Look(((0.455, 0.372, 0.250),), wear=0.16, dirt=0.18, mud="sand", scars=2, blocks=True),
     "t10-x103d": Look(((0.196, 0.222, 0.202), (0.30, 0.29, 0.26)), wheels=1, wear=0.26, dirt=0.34, mud="grey", scars=3),
     "t10-yavuz": Look(((0.49, 0.38, 0.24), (0.34, 0.25, 0.16), (0.60, 0.50, 0.34)), "patches", 1.35, 1.5, rare=0.10, wear=0.48, dirt=0.52, mud="sand", scars=14, kit=("links5:glacis", "cable:side", "smoke*:cheek", "tarp:bustle", "shackle*:front")),
 }

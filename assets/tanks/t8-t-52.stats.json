@@ -2,7 +2,7 @@
  "id": "t8-t-52",
  "tier": 8,
  "class": "medium",
- "hp": 1240,
+ "hp": 1200,
  "speed": 52,
  "reverse": 20,
  "power": 749,
@@ -10,41 +10,41 @@
  "turret_turn": 40,
  "view_range": 370,
  "concealment": {
-  "still": 0.24,
-  "moving": 0.14,
+  "still": 0.22,
+  "moving": 0.13,
   "fired": 0.06
  },
  "guns": [
   {
-   "reload": 8.4,
+   "reload": 8.7,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.4,
-   "dispersion": 0.37,
+   "dispersion": 0.38,
    "gun_turn": 32,
    "ammo": 34,
    "shells": [
     {
      "kind": "ap",
      "pen": [
-      182,
-      172
+      180,
+      170
      ],
      "damage": 266,
      "module_damage": 173,
-     "velocity": 846,
+     "velocity": 828,
      "mass": 14.5,
      "radius": 0
     },
     {
      "kind": "apcr",
      "pen": [
-      218,
-      206
+      215,
+      204
      ],
      "damage": 213,
      "module_damage": 138,
-     "velocity": 1015,
+     "velocity": 994,
      "mass": 9.43,
      "radius": 0
     },
@@ -56,7 +56,7 @@
      ],
      "damage": 346,
      "module_damage": 225,
-     "velocity": 761,
+     "velocity": 745,
      "mass": 12.4,
      "radius": 3.0
     }

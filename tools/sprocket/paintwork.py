@@ -124,7 +124,7 @@ class Paint:
 TRACK = 512
 
 
-def track_maps(links, seed, mud):
+def track_maps(links, seed, mud, blocks=False):
     """One metre of track by 1 in V as (colour in linear light, height in metres,
     roughness, metal, wear, dirt): the outer face of the links, the inner face with
     its guide teeth, and their edge."""
@@ -165,4 +165,10 @@ def track_maps(links, seed, mud):
     shade = np.clip(1 - np.clip(low * 60, 0, 0.75), 0.25, 1)
     roughness = 0.80 - 0.42 * worn + (0.95 - 0.80 + 0.42 * worn) * cover
     metal = (0.35 + 0.55 * worn) * (1 - cover)
+    if blocks:  # Seen from its side the belt is a row of blocks with bright edges and nothing between them.
+        ends = V >= 0.885
+        colour *= 1 - (ends * 0.55 + ~ends * 0.35)[..., None] * np.clip((mid - 0.33) / 0.03, 0, 1)[..., None]
+        colour *= 1 - 0.85 * (ends * np.clip((mid - 0.35) / 0.03, 0, 1))[..., None]
+        rim = ends * np.clip(1 - np.maximum(np.abs(V - 0.928) / 0.005, (mid - 0.34) / 0.02), 0, 1)
+        colour += (steel - colour) * (0.6 * rim)[..., None]
     return colour * (0.55 + 0.45 * shade)[..., None], high, roughness, metal, shade, worn, dirt

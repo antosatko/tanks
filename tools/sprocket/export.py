@@ -195,7 +195,7 @@ class Export:
                 low = step + 1
         self.triangles, self.step = soup.count(), best + 1
         links, look = self.tracks[0].links(), self.paint.look
-        colour, high, rough, metal, open_, wear, dirt = track_maps(links, self.paint.seed, look.dirt)
+        colour, high, rough, metal, open_, wear, dirt = track_maps(links, self.paint.seed, look.dirt, look.blocks)
         belt = (image(colour, 88, True), image(normals_of(high, len(high)), 88), image(np.stack([0 * rough, rough, metal], axis=-1), 88), image(np.stack([open_, wear, dirt], axis=-1), 88))
         images, painted, self.said = bake(soup, self.paint)
         file = gltf.File(belt, images)
