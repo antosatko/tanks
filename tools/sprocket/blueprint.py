@@ -14,9 +14,10 @@ from types import SimpleNamespace
 import numpy as np
 
 from parts import ROOF_GUNS
-from roster import ADDED, MOVED, REMOVED, ROSTER
+from roster import ADDED, MENDED, MOVED, REMOVED, ROSTER
 
 FACTIONS = Path.home() / "Documents/My Games/Sprocket/Factions"
+DOWNLOADS = Path.home() / "Downloads"  # Files not put into the game's folder yet.
 # A ring at least this wide, in mm, is a turret. Smaller ones are a trick to
 # hang a mantlet or a hull machine gun on.
 TURRET_RING = 400
@@ -39,7 +40,9 @@ def sources():
         if name := re.fullmatch(r"T(\d+) - (.+)", path.stem.strip()):
             add(path, int(name[1]), " ".join(name[2].split()))
     for (faction, file), (tier, name) in ROSTER.items():
-        add(FACTIONS / faction / "Blueprints/Vehicles" / f"{file}.blueprint", tier, name)
+        path = FACTIONS / faction / "Blueprints/Vehicles" / f"{file}.blueprint"
+        fresh = DOWNLOADS / path.name
+        add(fresh if faction == "downloads" and not path.exists() and fresh.exists() else path, tier, name)
     return dict(sorted(found.items()))
 
 
@@ -87,6 +90,9 @@ class Plates:
     def __init__(self, part, data, mirror=None):
         self.part, self.mirrored = part, mirror is not None
         points = np.array(data["mesh"]["vertices"], float).reshape(-1, 3) * part.scale
+        # A file may hold a broken point (NaN) that no plate uses.
+        if not (whole := np.isfinite(points).all(axis=1)).all():
+            points[~whole] = points[whole][0]
         points = points @ part.at[:3, :3].T + part.pos
         if mirror is not None:
             local = (points - mirror[:3, 3]) @ mirror[:3, :3]
@@ -225,7 +231,9 @@ class Tank:
         guns = [Gun(p, self.prints[p.data["cannonBlueprintVuid"]]) for p in self.having("cannonBlueprintVuid")]
         # The largest first, and of two alike the one that fires first.
         fires = lambda g: self.prints[g.part.data["cannonInstanceBlueprintVuid"]].get("fireGroup", 0)  # noqa: E731
-        guns.sort(key=lambda g: (-g.blueprint["caliber"], fires(g), g.part.pos[0]))
+        # A tank with nothing but 20 mm guns, which stand for machine guns, leads with the strongest.
+        small = max((g.blueprint["caliber"] for g in guns), default=0) <= 20
+        guns.sort(key=lambda g: (-g.blueprint["caliber"], -g.blueprint["breechLength"] if small else 0, fires(g), g.part.pos[0]))
         self.guns, self.turrets, rings = guns, [], {}
         for gun in guns:
             for part in gun.part.line():
@@ -312,6 +320,9 @@ class Tank:
                     if isinstance(gun, Launcher) and plates.node == self.moves[gun.part.id]:
                         plates.points = gun.level(plates.points)
                 self.plates.append(plates)
+        for points, thick in MENDED.get(self.name, ()):
+            self.plates[0].faces.append(list(points))
+            self.plates[0].thick.append([thick] * len(points))
 
     def _middle(self, part):
         """The frame whose x = 0 a mirrored part is mirrored in."""

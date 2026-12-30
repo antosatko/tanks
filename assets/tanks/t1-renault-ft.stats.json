@@ -1,0 +1,64 @@
+{
+ "id": "t1-renault-ft",
+ "tier": 1,
+ "class": "medium",
+ "hp": 190,
+ "speed": 43,
+ "reverse": 16,
+ "power": 47,
+ "hull_turn": 43,
+ "turret_turn": 36,
+ "view_range": 300,
+ "concealment": {
+  "still": 0.22,
+  "moving": 0.13,
+  "fired": 0.1
+ },
+ "guns": [
+  {
+   "reload": 2.4,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.1,
+   "dispersion": 0.53,
+   "gun_turn": 29,
+   "ammo": 63,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      29,
+      25
+     ],
+     "damage": 20,
+     "module_damage": 13,
+     "velocity": 639,
+     "mass": 0.734,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      11,
+      11
+     ],
+     "damage": 26,
+     "module_damage": 17,
+     "velocity": 575,
+     "mass": 0.628,
+     "radius": 1.1
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 20,
+  "ammo": 20,
+  "fuel": 10,
+  "turret-ring": 20,
+  "gun": 20,
+  "optics": 10,
+  "track-l": 10,
+  "track-r": 10
+ }
+}

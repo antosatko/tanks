@@ -1,0 +1,122 @@
+{
+ "id": "t7-44m-tas",
+ "tier": 7,
+ "class": "heavy",
+ "hp": 1240,
+ "speed": 36,
+ "reverse": 13,
+ "power": 528,
+ "hull_turn": 31,
+ "turret_turn": 27,
+ "view_range": 349,
+ "concealment": {
+  "still": 0.1,
+  "moving": 0.05,
+  "fired": 0.03
+ },
+ "guns": [
+  {
+   "reload": 7.6,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.5,
+   "dispersion": 0.4,
+   "gun_turn": 22,
+   "ammo": 36,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      155,
+      144
+     ],
+     "damage": 200,
+     "module_damage": 130,
+     "velocity": 877,
+     "mass": 7.42,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      186,
+      173
+     ],
+     "damage": 160,
+     "module_damage": 104,
+     "velocity": 1052,
+     "mass": 4.83,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      24,
+      24
+     ],
+     "damage": 260,
+     "module_damage": 169,
+     "velocity": 789,
+     "mass": 6.35,
+     "radius": 2.4
+    }
+   ]
+  },
+  {
+   "reload": 12.5,
+   "burst": 80,
+   "burst_gap": 0.09,
+   "aim_time": 1.2,
+   "dispersion": 0.6,
+   "gun_turn": 22,
+   "ammo": 3200,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      11,
+      6
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 800,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  },
+  {
+   "reload": 12.5,
+   "burst": 80,
+   "burst_gap": 0.09,
+   "aim_time": 1.2,
+   "dispersion": 0.6,
+   "gun_turn": 22,
+   "ammo": 3200,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      11,
+      6
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 800,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 270,
+  "ammo": 240,
+  "fuel": 200,
+  "turret-ring": 240,
+  "gun": 220,
+  "optics": 110,
+  "track-l": 200,
+  "track-r": 200
+ }
+}

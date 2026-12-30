@@ -1,0 +1,63 @@
+{
+ "id": "t4-shh-vz-38",
+ "tier": 4,
+ "class": "spg",
+ "hp": 540,
+ "speed": 39,
+ "reverse": 12,
+ "power": 92,
+ "hull_turn": 30,
+ "turret_turn": 14,
+ "view_range": 290,
+ "concealment": {
+  "still": 0.24,
+  "moving": 0.09,
+  "fired": 0.06
+ },
+ "guns": [
+  {
+   "reload": 15.5,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 4.6,
+   "dispersion": 0.69,
+   "gun_turn": 12,
+   "ammo": 20,
+   "shells": [
+    {
+     "kind": "he",
+     "pen": [
+      30,
+      30
+     ],
+     "damage": 306,
+     "module_damage": 199,
+     "velocity": 444,
+     "mass": 12.4,
+     "radius": 3.0
+    },
+    {
+     "kind": "heat",
+     "pen": [
+      74,
+      74
+     ],
+     "damage": 176,
+     "module_damage": 115,
+     "velocity": 399,
+     "mass": 11.6,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 100,
+  "ammo": 90,
+  "fuel": 70,
+  "gun": 80,
+  "optics": 40,
+  "track-l": 70,
+  "track-r": 70
+ }
+}

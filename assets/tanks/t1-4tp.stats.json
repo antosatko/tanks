@@ -1,0 +1,75 @@
+{
+ "id": "t1-4tp",
+ "tier": 1,
+ "class": "medium",
+ "hp": 190,
+ "speed": 46,
+ "reverse": 17,
+ "power": 63,
+ "hull_turn": 44,
+ "turret_turn": 36,
+ "view_range": 300,
+ "concealment": {
+  "still": 0.23,
+  "moving": 0.14,
+  "fired": 0.1
+ },
+ "guns": [
+  {
+   "reload": 7.5,
+   "burst": 30,
+   "burst_gap": 0.14,
+   "aim_time": 1.4,
+   "dispersion": 0.5,
+   "gun_turn": 29,
+   "ammo": 1500,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      28,
+      17
+     ],
+     "damage": 2,
+     "module_damage": 1,
+     "velocity": 880,
+     "mass": 0.075,
+     "radius": 0
+    }
+   ]
+  },
+  {
+   "reload": 12.5,
+   "burst": 80,
+   "burst_gap": 0.09,
+   "aim_time": 1.2,
+   "dispersion": 0.6,
+   "gun_turn": 29,
+   "ammo": 3200,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      11,
+      6
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 800,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 20,
+  "ammo": 20,
+  "fuel": 10,
+  "turret-ring": 20,
+  "gun": 20,
+  "optics": 10,
+  "track-l": 10,
+  "track-r": 10
+ }
+}

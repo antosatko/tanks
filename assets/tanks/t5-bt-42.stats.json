@@ -1,0 +1,64 @@
+{
+ "id": "t5-bt-42",
+ "tier": 5,
+ "class": "spg",
+ "hp": 710,
+ "speed": 42,
+ "reverse": 13,
+ "power": 248,
+ "hull_turn": 32,
+ "turret_turn": 15,
+ "view_range": 299,
+ "concealment": {
+  "still": 0.18,
+  "moving": 0.07,
+  "fired": 0.04
+ },
+ "guns": [
+  {
+   "reload": 16.0,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 4.6,
+   "dispersion": 0.69,
+   "gun_turn": 12,
+   "ammo": 20,
+   "shells": [
+    {
+     "kind": "he",
+     "pen": [
+      34,
+      34
+     ],
+     "damage": 400,
+     "module_damage": 260,
+     "velocity": 500,
+     "mass": 18.4,
+     "radius": 3.4
+    },
+    {
+     "kind": "heat",
+     "pen": [
+      96,
+      96
+     ],
+     "damage": 230,
+     "module_damage": 150,
+     "velocity": 450,
+     "mass": 17.2,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 120,
+  "ammo": 110,
+  "fuel": 90,
+  "turret-ring": 110,
+  "gun": 100,
+  "optics": 50,
+  "track-l": 90,
+  "track-r": 90
+ }
+}

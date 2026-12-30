@@ -1,0 +1,76 @@
+{
+ "id": "t6-pz-iv-h",
+ "tier": 6,
+ "class": "medium",
+ "hp": 970,
+ "speed": 49,
+ "reverse": 19,
+ "power": 336,
+ "hull_turn": 43,
+ "turret_turn": 38,
+ "view_range": 350,
+ "concealment": {
+  "still": 0.21,
+  "moving": 0.12,
+  "fired": 0.07
+ },
+ "guns": [
+  {
+   "reload": 5.7,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.2,
+   "dispersion": 0.43,
+   "gun_turn": 30,
+   "ammo": 35,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      121,
+      113
+     ],
+     "damage": 162,
+     "module_damage": 105,
+     "velocity": 770,
+     "mass": 6.12,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      146,
+      135
+     ],
+     "damage": 129,
+     "module_damage": 84,
+     "velocity": 925,
+     "mass": 3.98,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      22,
+      22
+     ],
+     "damage": 210,
+     "module_damage": 137,
+     "velocity": 693,
+     "mass": 5.23,
+     "radius": 2.2
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 180,
+  "ammo": 160,
+  "fuel": 140,
+  "turret-ring": 160,
+  "gun": 150,
+  "optics": 80,
+  "track-l": 140,
+  "track-r": 140
+ }
+}

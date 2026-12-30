@@ -1,0 +1,51 @@
+{
+ "id": "t1-tks",
+ "tier": 1,
+ "class": "td",
+ "hp": 160,
+ "speed": 41,
+ "reverse": 13,
+ "power": 47,
+ "hull_turn": 36,
+ "turret_turn": 20,
+ "view_range": 285,
+ "concealment": {
+  "still": 0.45,
+  "moving": 0.23,
+  "fired": 0.2
+ },
+ "guns": [
+  {
+   "reload": 7.0,
+   "burst": 30,
+   "burst_gap": 0.14,
+   "aim_time": 1.4,
+   "dispersion": 0.5,
+   "gun_turn": 16,
+   "ammo": 1500,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      28,
+      17
+     ],
+     "damage": 2,
+     "module_damage": 1,
+     "velocity": 880,
+     "mass": 0.075,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 20,
+  "ammo": 20,
+  "fuel": 10,
+  "gun": 20,
+  "optics": 10,
+  "track-l": 10,
+  "track-r": 10
+ }
+}

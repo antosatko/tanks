@@ -62,6 +62,31 @@ ROSTER = {
     ("downloads", "BVP-64"): (8, "BVP-64"),
     ("downloads", "BVP-78"): (9, "BVP-78"),
     ("Czechoslovakia", "TT vz.41-2"): (6, "TT vz. 41-2"),
+    ("downloads", "Renault FT"): (1, "Renault FT"),
+    ("downloads", "LT vz. 25"): (1, "LT vz. 25"),
+    ("downloads", "Praga MT vz. 27"): (1, "Praga MT vz. 27"),
+    ("downloads", "4TP"): (1, "4TP"),
+    ("downloads", "TKS"): (1, "TKS"),
+    ("downloads", "Lt vz. 24"): (2, "Lt vz. 24"),
+    ("downloads", "7TP"): (2, "7TP"),
+    ("downloads", "Vickers Mk. E"): (2, "Vickers Mk. E"),
+    ("downloads", "LT vz. 35"): (2, "LT vz. 35"),
+    ("downloads", "Škoda Š-I-D"): (2, "Škoda Š-I-D"),
+    ("downloads", "LT vz. 38"): (3, "LT vz. 38"),
+    ("downloads", "LT-10"): (3, "LT-10"),
+    ("downloads", "Škoda MT vz. 36"): (3, "Škoda MT vz. 36"),
+    ("downloads", "SHH vz. 34"): (3, "ShH vz. 34"),
+    ("downloads", "SHH vz. 38"): (4, "ShH vz. 38"),
+    ("downloads", "Tatra T-III"): (4, "Tatra T-III"),
+    ("downloads", "Pz. IV D"): (5, "Pz. IV D"),
+    ("downloads", "St vz. 41"): (5, "St vz. 41"),
+    ("downloads", "BT-42"): (5, "BT-42"),
+    ("downloads", "Pz. IV H"): (6, "Pz. IV H"),
+    ("downloads", "SHPTK vz. 40"): (6, "ShPTK vz. 40"),
+    ("downloads", "25TP K.S.U.S"): (6, "25TP KSUS"),
+    ("downloads", "Š-IV-A"): (6, "Škoda Š-IV-A"),
+    ("downloads", "Škoda T-24 hist."): (6, "Škoda T-24"),
+    ("downloads", "44M Tas"): (7, "44M Tas"),
 }
 # Tanks moved since, so that every class has some in most tiers: this counts, not
 # the table above or the tier in a file's name.
@@ -85,3 +110,6 @@ REMOVED = {"Tatra TT vz. 34"}
 # Parts of our own for what a blueprint leaves open: by the tank's name, the
 # start of the model's GUID in parts.py, and where it lies on the hull.
 ADDED = {"T-12": [("deck0000", (0.0, 1.18, -1.38))]}
+# Plates that a blueprint's hull lacks: by the tank's name, the hull's points,
+# in order as seen from outside, and the thickness in mm.
+MENDED = {"St vz. 41": [((42, 6, 104, 43), 40)]}  # The left wall over the track; the right one has it.

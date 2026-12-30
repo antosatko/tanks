@@ -1,0 +1,75 @@
+{
+ "id": "t6-shptk-vz-40",
+ "tier": 6,
+ "class": "td",
+ "hp": 760,
+ "speed": 42,
+ "reverse": 14,
+ "power": 262,
+ "hull_turn": 34,
+ "turret_turn": 21,
+ "view_range": 332,
+ "concealment": {
+  "still": 0.38,
+  "moving": 0.19,
+  "fired": 0.12
+ },
+ "guns": [
+  {
+   "reload": 7.4,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.2,
+   "dispersion": 0.38,
+   "gun_turn": 17,
+   "ammo": 29,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      143,
+      133
+     ],
+     "damage": 201,
+     "module_damage": 131,
+     "velocity": 810,
+     "mass": 8.59,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      171,
+      160
+     ],
+     "damage": 161,
+     "module_damage": 105,
+     "velocity": 973,
+     "mass": 5.59,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      25,
+      25
+     ],
+     "damage": 261,
+     "module_damage": 170,
+     "velocity": 729,
+     "mass": 7.35,
+     "radius": 2.5
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 180,
+  "ammo": 160,
+  "fuel": 140,
+  "gun": 150,
+  "optics": 80,
+  "track-l": 140,
+  "track-r": 140
+ }
+}

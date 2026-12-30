@@ -383,8 +383,11 @@ def main():
             print(line, flush=True)
     import byhand  # The tanks shaped by hand stay in the list.
 
-    done = sorted(i for i in {*every, *byhand.ids()} if (OUT / f"{i}.glb").exists() and (OUT / f"{i}.json").exists())
-    (OUT / "index.json").write_text(json.dumps(done, indent=2) + "\n", encoding="utf-8", newline="\n")
+    # So do those whose blueprints are on another computer.
+    index = OUT / "index.json"
+    listed = json.loads(index.read_text(encoding="utf-8")) if index.exists() else []
+    done = sorted(i for i in {*every, *byhand.ids(), *listed} if (OUT / f"{i}.glb").exists() and (OUT / f"{i}.json").exists())
+    index.write_text(json.dumps(done, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,76 @@
+{
+ "id": "t5-pz-iv-d",
+ "tier": 5,
+ "class": "medium",
+ "hp": 740,
+ "speed": 51,
+ "reverse": 19,
+ "power": 296,
+ "hull_turn": 44,
+ "turret_turn": 37,
+ "view_range": 340,
+ "concealment": {
+  "still": 0.2,
+  "moving": 0.12,
+  "fired": 0.07
+ },
+ "guns": [
+  {
+   "reload": 6.5,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.2,
+   "dispersion": 0.44,
+   "gun_turn": 30,
+   "ammo": 31,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      109,
+      101
+     ],
+     "damage": 145,
+     "module_damage": 94,
+     "velocity": 770,
+     "mass": 6.12,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      131,
+      121
+     ],
+     "damage": 116,
+     "module_damage": 76,
+     "velocity": 925,
+     "mass": 3.98,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      22,
+      22
+     ],
+     "damage": 189,
+     "module_damage": 123,
+     "velocity": 693,
+     "mass": 5.23,
+     "radius": 2.2
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 140,
+  "ammo": 130,
+  "fuel": 100,
+  "turret-ring": 130,
+  "gun": 120,
+  "optics": 60,
+  "track-l": 100,
+  "track-r": 100
+ }
+}

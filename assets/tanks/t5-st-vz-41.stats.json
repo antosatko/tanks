@@ -1,0 +1,76 @@
+{
+ "id": "t5-st-vz-41",
+ "tier": 5,
+ "class": "medium",
+ "hp": 640,
+ "speed": 46,
+ "reverse": 18,
+ "power": 254,
+ "hull_turn": 41,
+ "turret_turn": 37,
+ "view_range": 340,
+ "concealment": {
+  "still": 0.22,
+  "moving": 0.13,
+  "fired": 0.07
+ },
+ "guns": [
+  {
+   "reload": 7.5,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.2,
+   "dispersion": 0.45,
+   "gun_turn": 30,
+   "ammo": 31,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      107,
+      99
+     ],
+     "damage": 145,
+     "module_damage": 94,
+     "velocity": 747,
+     "mass": 6.12,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      128,
+      119
+     ],
+     "damage": 116,
+     "module_damage": 76,
+     "velocity": 896,
+     "mass": 3.98,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      22,
+      22
+     ],
+     "damage": 189,
+     "module_damage": 123,
+     "velocity": 672,
+     "mass": 5.23,
+     "radius": 2.2
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 140,
+  "ammo": 130,
+  "fuel": 100,
+  "turret-ring": 130,
+  "gun": 120,
+  "optics": 60,
+  "track-l": 100,
+  "track-r": 100
+ }
+}

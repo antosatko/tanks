@@ -1,0 +1,122 @@
+{
+ "id": "t6-25tp-ksus",
+ "tier": 6,
+ "class": "medium",
+ "hp": 1020,
+ "speed": 42,
+ "reverse": 16,
+ "power": 311,
+ "hull_turn": 38,
+ "turret_turn": 38,
+ "view_range": 350,
+ "concealment": {
+  "still": 0.18,
+  "moving": 0.11,
+  "fired": 0.06
+ },
+ "guns": [
+  {
+   "reload": 5.7,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.2,
+   "dispersion": 0.44,
+   "gun_turn": 30,
+   "ammo": 35,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      123,
+      114
+     ],
+     "damage": 162,
+     "module_damage": 105,
+     "velocity": 788,
+     "mass": 6.12,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      148,
+      137
+     ],
+     "damage": 129,
+     "module_damage": 84,
+     "velocity": 946,
+     "mass": 3.98,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      22,
+      22
+     ],
+     "damage": 210,
+     "module_damage": 137,
+     "velocity": 709,
+     "mass": 5.23,
+     "radius": 2.2
+    }
+   ]
+  },
+  {
+   "reload": 9.5,
+   "burst": 30,
+   "burst_gap": 0.14,
+   "aim_time": 1.4,
+   "dispersion": 0.5,
+   "gun_turn": 30,
+   "ammo": 1500,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      28,
+      17
+     ],
+     "damage": 2,
+     "module_damage": 1,
+     "velocity": 880,
+     "mass": 0.075,
+     "radius": 0
+    }
+   ]
+  },
+  {
+   "reload": 9.5,
+   "burst": 30,
+   "burst_gap": 0.14,
+   "aim_time": 1.4,
+   "dispersion": 0.5,
+   "gun_turn": 30,
+   "ammo": 1500,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      28,
+      17
+     ],
+     "damage": 2,
+     "module_damage": 1,
+     "velocity": 880,
+     "mass": 0.075,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 180,
+  "ammo": 160,
+  "fuel": 140,
+  "turret-ring": 160,
+  "gun": 150,
+  "optics": 80,
+  "track-l": 140,
+  "track-r": 140
+ }
+}

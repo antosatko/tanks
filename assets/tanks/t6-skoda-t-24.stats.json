@@ -1,0 +1,76 @@
+{
+ "id": "t6-skoda-t-24",
+ "tier": 6,
+ "class": "medium",
+ "hp": 980,
+ "speed": 48,
+ "reverse": 18,
+ "power": 448,
+ "hull_turn": 43,
+ "turret_turn": 38,
+ "view_range": 350,
+ "concealment": {
+  "still": 0.18,
+  "moving": 0.11,
+  "fired": 0.06
+ },
+ "guns": [
+  {
+   "reload": 6.0,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.2,
+   "dispersion": 0.43,
+   "gun_turn": 30,
+   "ammo": 35,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      117,
+      108
+     ],
+     "damage": 162,
+     "module_damage": 105,
+     "velocity": 722,
+     "mass": 6.12,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      140,
+      130
+     ],
+     "damage": 129,
+     "module_damage": 84,
+     "velocity": 867,
+     "mass": 3.98,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      22,
+      22
+     ],
+     "damage": 210,
+     "module_damage": 137,
+     "velocity": 650,
+     "mass": 5.23,
+     "radius": 2.2
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 180,
+  "ammo": 160,
+  "fuel": 140,
+  "turret-ring": 160,
+  "gun": 150,
+  "optics": 80,
+  "track-l": 140,
+  "track-r": 140
+ }
+}

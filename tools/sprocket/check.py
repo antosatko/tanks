@@ -29,6 +29,8 @@ THIN = 0.10  # Mudguards are single sheets, whose underside shows from below.
 # from below pass.
 OPEN_TOPPED = {"t7-50-mm-shplk-2-12-1020-lp": 0.045, "t6-pz-hb-155": 0.09, "t6-smk": 0.025}
 INSIDE_SEEN = {"t3-gmc-m67": 0.12}
+# How far a muzzle may be from the middle of its mount: a machine gun at the edge of a wide turret.
+ASIDE = {"t7-44m-tas": 0.7}
 
 
 class Check:
@@ -121,7 +123,7 @@ class Check:
             for key in ("pitch", "yaw"):
                 self.must(gun[key][0] <= gun[key][1], f"json: {name} {key} {gun[key]}")
             tip = np.array(gun["muzzle"])
-            self.must(tip[2] < -0.2 and max(abs(tip[:2])) < 0.5, f"json: the muzzle of {name} is at {tip}")
+            self.must(tip[2] < -0.2 and max(abs(tip[:2])) < ASIDE.get(self.id, 0.5), f"json: the muzzle of {name} is at {tip}")
             mine = [s for s in model.surfaces if s.node == name]
             points = np.concatenate([s.points for s in mine]) if mine else np.zeros((1, 3))
             ahead = points[(np.abs(points[:, :2] - tip[:2]) < gun["caliber"] / 1000 * 2 + 0.05).all(axis=1), 2]

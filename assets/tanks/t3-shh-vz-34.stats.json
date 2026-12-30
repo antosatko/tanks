@@ -1,0 +1,63 @@
+{
+ "id": "t3-shh-vz-34",
+ "tier": 3,
+ "class": "spg",
+ "hp": 380,
+ "speed": 39,
+ "reverse": 12,
+ "power": 61,
+ "hull_turn": 32,
+ "turret_turn": 14,
+ "view_range": 282,
+ "concealment": {
+  "still": 0.34,
+  "moving": 0.14,
+  "fired": 0.09
+ },
+ "guns": [
+  {
+   "reload": 15.3,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 4.4,
+   "dispersion": 0.75,
+   "gun_turn": 12,
+   "ammo": 20,
+   "shells": [
+    {
+     "kind": "he",
+     "pen": [
+      30,
+      30
+     ],
+     "damage": 231,
+     "module_damage": 150,
+     "velocity": 418,
+     "mass": 12.4,
+     "radius": 3.0
+    },
+    {
+     "kind": "heat",
+     "pen": [
+      57,
+      57
+     ],
+     "damage": 133,
+     "module_damage": 87,
+     "velocity": 376,
+     "mass": 11.6,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 70,
+  "ammo": 60,
+  "fuel": 50,
+  "gun": 60,
+  "optics": 30,
+  "track-l": 50,
+  "track-r": 50
+ }
+}
