@@ -118,6 +118,10 @@ LOOKS = {
     "t10-t105e1": Look((DRAB, (0.155, 0.15, 0.12), FIELD), "patches", 1.05, 2.0, soft=0.02, rare=0.12, wear=0.45, dirt=0.48),
     "t10-tnh-ta-skarab": Look((SAND, BROWN, GREEN), "stripes", 2.3, wheels=2, rare=0.0, wear=0.40, dirt=0.45, kit=("pick:guard", "tarp6:deck", "shackle*:front")),
     # Shaped by hand after pictures, in `designs/`, and painted as they are there.
+    "t3-postolka": Look(((0.500, 0.420, 0.265), (0.290, 0.305, 0.200), (0.330, 0.215, 0.145)), "patches", 0.62, 1.5, rare=0.02, wear=0.34, dirt=0.34, scars=5),
+    "t5-krahujec": Look(((0.255, 0.275, 0.190), (0.410, 0.355, 0.225)), "stripes", 1.10, soft=0.05, rare=0.30, wear=0.36, dirt=0.40, scars=9),
+    "t7-jestrab": Look(((0.300, 0.325, 0.235), (0.150, 0.165, 0.128)), "stripes", 1.05, soft=0.02, rare=0.02, wear=0.28, dirt=0.30, scars=5),
+    "t9-orel": Look(((0.290, 0.326, 0.334), (0.150, 0.168, 0.178)), "stripes", 1.24, soft=0.02, rare=-0.03, wear=0.24, dirt=0.22, mud="grey", scars=5),
     "t2-m1u34": Look(((0.318, 0.312, 0.212),), wear=0.44, dirt=0.46),
     "t5-m2u40": Look(((0.290, 0.288, 0.194),), wear=0.40, dirt=0.46),
     "t7-m3u43": Look(((0.272, 0.276, 0.184),), wear=0.34, dirt=0.44),

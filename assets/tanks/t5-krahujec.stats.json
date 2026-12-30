@@ -1,0 +1,122 @@
+{
+ "id": "t5-krahujec",
+ "tier": 5,
+ "class": "light",
+ "hp": 640,
+ "speed": 63,
+ "reverse": 25,
+ "power": 255,
+ "hull_turn": 53,
+ "turret_turn": 44,
+ "view_range": 360,
+ "concealment": {
+  "still": 0.34,
+  "moving": 0.29,
+  "fired": 0.14
+ },
+ "guns": [
+  {
+   "reload": 4.7,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 1.9,
+   "dispersion": 0.45,
+   "gun_turn": 36,
+   "ammo": 45,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      91,
+      82
+     ],
+     "damage": 100,
+     "module_damage": 65,
+     "velocity": 754,
+     "mass": 2.69,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      109,
+      99
+     ],
+     "damage": 80,
+     "module_damage": 52,
+     "velocity": 905,
+     "mass": 1.75,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      17,
+      17
+     ],
+     "damage": 129,
+     "module_damage": 84,
+     "velocity": 679,
+     "mass": 2.3,
+     "radius": 1.7
+    }
+   ]
+  },
+  {
+   "reload": 12.0,
+   "burst": 60,
+   "burst_gap": 0.11,
+   "aim_time": 1.2,
+   "dispersion": 0.7,
+   "gun_turn": 36,
+   "ammo": 2400,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      9,
+      5
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 755,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  },
+  {
+   "reload": 12.0,
+   "burst": 60,
+   "burst_gap": 0.11,
+   "aim_time": 1.2,
+   "dispersion": 0.7,
+   "gun_turn": 36,
+   "ammo": 2400,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      9,
+      5
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 755,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 120,
+  "ammo": 110,
+  "fuel": 90,
+  "turret-ring": 110,
+  "gun": 100,
+  "optics": 50,
+  "track-l": 90,
+  "track-r": 90
+ }
+}

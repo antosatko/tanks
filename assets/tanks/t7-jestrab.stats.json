@@ -1,0 +1,122 @@
+{
+ "id": "t7-jestrab",
+ "tier": 7,
+ "class": "medium",
+ "hp": 1070,
+ "speed": 55,
+ "reverse": 21,
+ "power": 507,
+ "hull_turn": 47,
+ "turret_turn": 39,
+ "view_range": 360,
+ "concealment": {
+  "still": 0.25,
+  "moving": 0.15,
+  "fired": 0.09
+ },
+ "guns": [
+  {
+   "reload": 5.8,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.2,
+   "dispersion": 0.4,
+   "gun_turn": 31,
+   "ammo": 41,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      135,
+      125
+     ],
+     "damage": 176,
+     "module_damage": 114,
+     "velocity": 763,
+     "mass": 6.12,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      162,
+      150
+     ],
+     "damage": 141,
+     "module_damage": 91,
+     "velocity": 915,
+     "mass": 3.98,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      22,
+      22
+     ],
+     "damage": 228,
+     "module_damage": 148,
+     "velocity": 687,
+     "mass": 5.23,
+     "radius": 2.2
+    }
+   ]
+  },
+  {
+   "reload": 12.0,
+   "burst": 60,
+   "burst_gap": 0.11,
+   "aim_time": 1.2,
+   "dispersion": 0.7,
+   "gun_turn": 31,
+   "ammo": 2400,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      9,
+      5
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 755,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  },
+  {
+   "reload": 12.5,
+   "burst": 80,
+   "burst_gap": 0.09,
+   "aim_time": 1.2,
+   "dispersion": 0.6,
+   "gun_turn": 31,
+   "ammo": 3200,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      11,
+      6
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 800,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 220,
+  "ammo": 200,
+  "fuel": 170,
+  "turret-ring": 200,
+  "gun": 180,
+  "optics": 90,
+  "track-l": 170,
+  "track-r": 170
+ }
+}

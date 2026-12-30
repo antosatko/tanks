@@ -16,6 +16,8 @@ from paintwork import linear, noise, step
 
 SIZE, PAD, QUALITY = 1536, 4, 80
 SMALL = 0.010  # Square metres: less than this gets no place in the texture.
+LARGE = 0.15  # Square metres from which a plate is looked at in more than its middle.
+CORNERS = np.array([[0.8, 0.1, 0.1], [0.1, 0.8, 0.1], [0.1, 0.1, 0.8], [0.45, 0.45, 0.1], [0.1, 0.45, 0.45], [0.45, 0.1, 0.45]])
 REACH, RAYS = 0.9, 48  # How far away things still shade, in metres.
 BLOCK = 32  # Pixels of the patch each kind of surface has for its small parts.
 BAND = 0.06  # Metres from an edge that are looked at.
@@ -343,6 +345,12 @@ def bake(soup, paint):
         order = np.argsort(own, kind="stable")
         ends = np.searchsorted(own[order], np.arange(len(total) + 1))
         hidden = np.bincount(own, area * dark(part.node, tris.mean(1), flat)) / np.maximum(total, 1e-12)
+        # A box on the middle of a large plate does not hide the plate: look nearer its corners too.
+        for c in np.flatnonzero((total > LARGE) & (hidden >= 0.75)):
+            pick = order[ends[c] : ends[c + 1]]
+            spots = np.concatenate([np.tensordot(tris[pick], w, (1, 0)) for w in CORNERS])
+            much = shade(spots, np.tile(flat[pick], (len(CORNERS), 1)), *solid[part.node], ways, np.zeros(len(spots)), REACH)
+            hidden[c] = min(hidden[c], np.average(much, weights=np.tile(area[pick], len(CORNERS))))
         wheel = part.node.startswith("wheel")
         for c in np.flatnonzero((total > (SMALL * 0.6 if wheel else SMALL)) & (hidden < 0.75)):
             pick = order[ends[c] : ends[c + 1]]
