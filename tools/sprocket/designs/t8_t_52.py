@@ -8,7 +8,7 @@ from byhand import SHAPED, Design, dished, few, frame, mesh, on, plates, toothed
 from parts import CANVAS, DARK, GLASS, HOLE, LINK, PAINT, STEEL
 from shapes import TAU, box, drum, flat, join, lathe, move, panel, pipe, rod
 
-SAND = (0.62, 0.49, 0.31)
+SAND = (0.50, 0.40, 0.25)
 
 
 def link(wide=0.40, long=0.135):

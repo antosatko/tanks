@@ -120,7 +120,7 @@ LOOKS = {
     # Shaped by hand after pictures, in `designs/`, and painted as they are there.
     "t4-m1u37dk": Look(((0.300, 0.296, 0.200),), wear=0.42, dirt=0.46),
     "t7-semovente-105-40": Look(((0.205, 0.236, 0.165),), wear=0.28, dirt=0.38, mud="grey", scars=4),
-    "t8-t-52": Look(((0.365, 0.325, 0.205), (0.610, 0.480, 0.290), (0.305, 0.228, 0.170), (0.280, 0.245, 0.205)), "patches", 0.62, 1.35, soft=0.012, rare=0.12, wheels=2, wear=0.18, dirt=0.30, blocks=True),
+    "t8-t-52": Look(((0.270, 0.240, 0.150), (0.225, 0.165, 0.122), (0.440, 0.340, 0.205), (0.200, 0.176, 0.146)), "patches", 0.62, 1.35, soft=0.012, rare=0.16, wheels=1, wear=0.18, dirt=0.30, blocks=True),
     "t8-cihla": Look(((0.285, 0.265, 0.225),), wear=0.38, dirt=0.34, scars=10),
     "t9-hetman": Look(((0.455, 0.372, 0.250),), wear=0.16, dirt=0.18, mud="sand", scars=2, blocks=True),
     "t10-x103d": Look(((0.196, 0.222, 0.202), (0.30, 0.29, 0.26)), wheels=1, wear=0.26, dirt=0.34, mud="grey", scars=3),
