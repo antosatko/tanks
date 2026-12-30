@@ -1,0 +1,122 @@
+{
+ "id": "t7-m3u43",
+ "tier": 7,
+ "class": "heavy",
+ "hp": 990,
+ "speed": 40,
+ "reverse": 14,
+ "power": 623,
+ "hull_turn": 33,
+ "turret_turn": 27,
+ "view_range": 349,
+ "concealment": {
+  "still": 0.12,
+  "moving": 0.06,
+  "fired": 0.04
+ },
+ "guns": [
+  {
+   "reload": 11.3,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.6,
+   "dispersion": 0.42,
+   "gun_turn": 22,
+   "ammo": 32,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      154,
+      144
+     ],
+     "damage": 229,
+     "module_damage": 149,
+     "velocity": 791,
+     "mass": 10.6,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      185,
+      173
+     ],
+     "damage": 183,
+     "module_damage": 119,
+     "velocity": 950,
+     "mass": 6.87,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      27,
+      27
+     ],
+     "damage": 297,
+     "module_damage": 193,
+     "velocity": 712,
+     "mass": 9.04,
+     "radius": 2.7
+    }
+   ]
+  },
+  {
+   "reload": 12.0,
+   "burst": 60,
+   "burst_gap": 0.11,
+   "aim_time": 1.2,
+   "dispersion": 0.7,
+   "gun_turn": 22,
+   "ammo": 2400,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      9,
+      5
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 755,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  },
+  {
+   "reload": 9.5,
+   "burst": 30,
+   "burst_gap": 0.14,
+   "aim_time": 1.4,
+   "dispersion": 0.5,
+   "gun_turn": 22,
+   "ammo": 1500,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      28,
+      17
+     ],
+     "damage": 2,
+     "module_damage": 1,
+     "velocity": 880,
+     "mass": 0.075,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 270,
+  "ammo": 240,
+  "fuel": 200,
+  "turret-ring": 240,
+  "gun": 220,
+  "optics": 110,
+  "track-l": 200,
+  "track-r": 200
+ }
+}
