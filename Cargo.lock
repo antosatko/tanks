@@ -5365,7 +5365,7 @@ dependencies = [
 
 [[package]]
 name = "tanks"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bevy",
  "tanks-game",
@@ -5373,7 +5373,7 @@ dependencies = [
 
 [[package]]
 name = "tanks-core"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "glam",
  "serde",
@@ -5382,7 +5382,7 @@ dependencies = [
 
 [[package]]
 name = "tanks-game"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bevy",
  "serde",
@@ -5394,7 +5394,7 @@ dependencies = [
 
 [[package]]
 name = "tanks-net"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "glam",
  "postcard",
@@ -5408,7 +5408,7 @@ dependencies = [
 
 [[package]]
 name = "tanks-server"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "tanks-core",
  "tanks-net",
@@ -5416,7 +5416,7 @@ dependencies = [
 
 [[package]]
 name = "tanks-sim"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "glam",
  "serde",
