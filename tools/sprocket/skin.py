@@ -1,5 +1,8 @@
 """What is drawn of the plates, guns and markings: triangles with their colours."""
 
+import json
+from pathlib import Path
+
 import numpy as np
 
 import parts
@@ -53,7 +56,7 @@ class Soup:
 
 def made(plates, tier):
     """Plates smoothed over their edges stand for cast steel, but not on early tanks."""
-    return CAST if tier > 4 and plates.smooth >= 20 and len(plates.faces) > 12 and not plates.rivets.get("nodes") else ROLLED
+    return CAST if tier > 4 and not getattr(plates, "polished", False) and plates.smooth >= 20 and len(plates.faces) > 12 and not plates.rivets.get("nodes") else ROLLED
 
 
 def surface(plates):
@@ -359,7 +362,29 @@ def crescent(colour, x, size):
     return colour, [[a, b, d, c] for a, b, c, d in zip(outer, outer[1:], inner, inner[1:])]
 
 
+def chequers():
+    """The Polish air force's mark: each square with a border of the other colour."""
+    out = []
+    for x, y, one, two in ((-1, 0, WHITE, RED), (0, 0, RED, WHITE), (-1, -1, RED, WHITE), (0, -1, WHITE, RED)):
+        a, b = (x + 0.16 if x else 0.0), (y + 0.16 if y else 0.0)
+        out += [fine(bar(two, x, y, x + 1, y + 1), 5), fine(bar(one, a, b, a + 0.84, b + 0.84), 5)]
+    return out
+
+
+def written(name):
+    """White letters, brushed on: from `lettering.json`, rows of runs as shares of the width."""
+    rows = json.loads(Path(__file__).with_name("lettering.json").read_text(encoding="utf-8"))[name]
+    return [(WHITE, [[(x0, y0), (x1, y0), (x1, y1), (x0, y1)] for x0, y0, x1, y1 in rows])]
+
+
 MARKINGS = {
+    "szachownica": chequers(),
+    "swiss": [fine(bar(RED, -0.9, -0.9, 0.9, 0.9)), *[fine(b) for b in cross(WHITE, 0.6, 0.18)]],
+    "regno": [fine(bar(LEAF, -1, -0.7, -0.33, 0.7), 2), fine(bar(WHITE, -0.33, -0.7, 0.33, 0.7), 2), fine(bar(RED, 0.33, -0.7, 1, 0.7), 2), bar(RED, -0.2, -0.32, 0.2, 0.28), *cross(WHITE, 0.17, 0.05), bar(YELLOW, -0.18, 0.32, 0.18, 0.46)],
+    "platoon": [bar(RED, -1, -0.8, 1, 0.55), bar(WHITE, -0.13, -0.8, 0.13, 0.55), bar(WHITE, -0.1, 0.68, 0.1, 0.95)],
+    "targa": [bar(WHITE, -1, -0.25, 1, 0.25), bar(RED, -0.95, -0.2, -0.45, 0.2), *[bar(BLACK, x, -0.15, x + 0.10, 0.15) for x in (-0.3, -0.1, 0.1, 0.3, 0.5, 0.7)]],
+    "usque": written("usque"),
+    "wlasnosc": written("wlasnosc"),
     "czech_round": [disc(WHITE, 0, 1, 30, 150), disc(BLUE, 0, 1, 150, 270), disc(RED, 0, 1, 270, 390)],
     "Romania": [disc(BLUE, 0, 0.36), disc(YELLOW, 0.36, 0.70), disc(RED, 0.70, 1.0)],
     "Iran": [disc(RED, 0, 0.36), disc(WHITE, 0.36, 0.70), disc(LEAF, 0.70, 1.0)],

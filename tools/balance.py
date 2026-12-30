@@ -117,6 +117,12 @@ CLASSES = {
     "t10-tnh-ta-skarab": "heavy",
     "t9-tvp-115": "heavy",
     "t10-yavuz": "heavy",
+    "t4-m1u37dk": "heavy",
+    "t7-semovente-105-40": "td",
+    "t8-t-52": "medium",
+    "t8-cihla": "heavy",
+    "t9-hetman": "heavy",
+    "t10-x103d": "heavy",
 }
 
 # Exceptions to the rules. "shell": the kind loaded first; any other key

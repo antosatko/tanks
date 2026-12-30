@@ -1,0 +1,98 @@
+{
+ "id": "t7-semovente-105-40",
+ "tier": 7,
+ "class": "td",
+ "hp": 930,
+ "speed": 46,
+ "reverse": 15,
+ "power": 550,
+ "hull_turn": 36,
+ "turret_turn": 21,
+ "view_range": 342,
+ "concealment": {
+  "still": 0.37,
+  "moving": 0.19,
+  "fired": 0.1
+ },
+ "guns": [
+  {
+   "reload": 9.5,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.3,
+   "dispersion": 0.36,
+   "gun_turn": 17,
+   "ammo": 26,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      163,
+      155
+     ],
+     "damage": 282,
+     "module_damage": 183,
+     "velocity": 712,
+     "mass": 16.8,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      196,
+      186
+     ],
+     "damage": 226,
+     "module_damage": 147,
+     "velocity": 854,
+     "mass": 10.9,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      32,
+      32
+     ],
+     "damage": 366,
+     "module_damage": 238,
+     "velocity": 641,
+     "mass": 14.4,
+     "radius": 3.1
+    }
+   ]
+  },
+  {
+   "reload": 12.5,
+   "burst": 80,
+   "burst_gap": 0.09,
+   "aim_time": 1.2,
+   "dispersion": 0.6,
+   "gun_turn": 17,
+   "ammo": 3200,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      11,
+      6
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 800,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 220,
+  "ammo": 200,
+  "fuel": 170,
+  "gun": 180,
+  "optics": 90,
+  "track-l": 170,
+  "track-r": 170
+ }
+}

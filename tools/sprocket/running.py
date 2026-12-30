@@ -24,6 +24,7 @@ BOGIES = {"c9314baa": (0.987, 0.405, 0.453, 0.220), "b84298aa": (1.312, 0.553, 0
 FOURS = {"a5d242f0": (0.66, 0.171, 0.0855, 0.0516)}
 DRIVE = {"d3ba78e2": 0.875, "8b31d0e4": 0.875, "e856f182": 0.875, "470581da": 1.0, "0bc468a8": 0.875}  # Belt's share of the radius.
 SPOKED = {"ed05e419": 10, "2567dca8": 6, "24b12a20": 5, "ebbca166": 5}
+SHAPED = {}  # Wheels that a design by hand shapes itself: by kind, a function like `_disc`.
 
 
 class Wheel:
@@ -250,7 +251,9 @@ def model(wheel, wide, sides):
     for i, x in enumerate(wheel.discs):
         outer = i == len(wheel.discs) - 1
         x -= wheel.inner + wide / 2
-        if wheel.kind in DRIVE:
+        if wheel.kind in SHAPED:
+            out += SHAPED[wheel.kind](wheel, x, sides, outer)
+        elif wheel.kind in DRIVE:
             out += _drive(wheel, x, sides)
         elif wheel.kind in SPOKED:
             out += _spoked(wheel, x, sides, SPOKED[wheel.kind], outer)

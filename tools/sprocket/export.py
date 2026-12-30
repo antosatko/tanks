@@ -381,7 +381,9 @@ def main():
     with ProcessPoolExecutor(min(7, len(wanted))) as pool:
         for line in pool.map(export, wanted):
             print(line, flush=True)
-    done = sorted(i for i in every if (OUT / f"{i}.glb").exists() and (OUT / f"{i}.json").exists())
+    import byhand  # The tanks shaped by hand stay in the list.
+
+    done = sorted(i for i in {*every, *byhand.ids()} if (OUT / f"{i}.glb").exists() and (OUT / f"{i}.json").exists())
     (OUT / "index.json").write_text(json.dumps(done, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 

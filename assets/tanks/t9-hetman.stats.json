@@ -1,0 +1,87 @@
+{
+ "id": "t9-hetman",
+ "tier": 9,
+ "class": "heavy",
+ "hp": 1480,
+ "speed": 38,
+ "reverse": 14,
+ "power": 840,
+ "hull_turn": 32,
+ "turret_turn": 29,
+ "view_range": 369,
+ "concealment": {
+  "still": 0.11,
+  "moving": 0.06,
+  "fired": 0.02
+ },
+ "guns": [
+  {
+   "reload": 13.4,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.8,
+   "dispersion": 0.4,
+   "gun_turn": 23,
+   "ammo": 29,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      227,
+      216
+     ],
+     "damage": 379,
+     "module_damage": 246,
+     "velocity": 863,
+     "mass": 26.3,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      37,
+      37
+     ],
+     "damage": 493,
+     "module_damage": 320,
+     "velocity": 776,
+     "mass": 22.5,
+     "radius": 3.7
+    }
+   ]
+  },
+  {
+   "reload": 9.5,
+   "burst": 30,
+   "burst_gap": 0.14,
+   "aim_time": 1.4,
+   "dispersion": 0.5,
+   "gun_turn": 23,
+   "ammo": 1500,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      28,
+      17
+     ],
+     "damage": 2,
+     "module_damage": 1,
+     "velocity": 880,
+     "mass": 0.075,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 400,
+  "ammo": 360,
+  "fuel": 300,
+  "turret-ring": 360,
+  "gun": 330,
+  "optics": 160,
+  "track-l": 300,
+  "track-r": 300
+ }
+}

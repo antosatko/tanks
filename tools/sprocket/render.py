@@ -81,7 +81,10 @@ void main() {
 
 class Studio:
     def __init__(self, wide, high):
-        self.gl = moderngl.create_context(standalone=True)
+        try:
+            self.gl = moderngl.create_context(standalone=True)
+        except Exception:  # Without a screen.
+            self.gl = moderngl.create_context(standalone=True, backend="egl")
         self.gl.enable(moderngl.DEPTH_TEST)
         self.size, self.kept = (wide, high), {}
         self.program = self.gl.program(vertex_shader=VERTEX, fragment_shader=FRAGMENT)
@@ -89,7 +92,8 @@ class Studio:
         self.depth = self.gl.depth_texture((2048, 2048))
         self.depth.compare_func = ""
         self.shadow = self.gl.framebuffer(depth_attachment=self.depth)
-        self.many = self.gl.framebuffer([self.gl.renderbuffer(self.size, samples=8)], self.gl.depth_renderbuffer(self.size, samples=8))
+        samples = min(8, self.gl.max_samples)
+        self.many = self.gl.framebuffer([self.gl.renderbuffer(self.size, samples=samples)], self.gl.depth_renderbuffer(self.size, samples=samples))
         self.plain = self.gl.framebuffer([self.gl.renderbuffer(self.size)])
 
     def shoot(self, scene, turn, high, flat_view=False):
@@ -198,9 +202,18 @@ def armoured(id_):
     return scene
 
 
+def _font():
+    for name in ("arial.ttf", "LiberationSans-Regular.ttf"):
+        try:
+            return ImageFont.truetype(name, 14)
+        except OSError:
+            pass
+    return ImageFont.load_default(14)
+
+
 def sheet(ids, scene_of, path, across, note, cell=(440, 270)):
     """Two pictures for each tank, with its id over them."""
-    studio, font = Studio(cell[0] * 2, cell[1] * 2), ImageFont.truetype("arial.ttf", 14)
+    studio, font = Studio(cell[0] * 2, cell[1] * 2), _font()
     rows = -(-len(ids) // across)
     out = Image.new("RGB", (across * (2 * cell[0] + 8), rows * (cell[1] + 26) + 24), (32, 34, 36))
     pen = ImageDraw.Draw(out)

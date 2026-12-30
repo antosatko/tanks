@@ -51,6 +51,10 @@ the two formulas for chips and dirt; change them together.
 How each tank is painted, worn and fitted out stands in `tools/sprocket/looks.py`,
 and the fittings its `kit` can name in `tools/sprocket/fittings.py`.
 
+A tank without a blueprint is shaped by hand in `tools/sprocket/designs/<id>.py`, with `_` for `-`: its `build()`
+returns a `Design` of `tools/sprocket/byhand.py`. `python tools/sprocket/byhand.py [part of an id ...]` exports these
+tanks just as `export.py` does the others.
+
 ### `<id>.json`: the shape the simulation uses
 
 Written by the exporter.
