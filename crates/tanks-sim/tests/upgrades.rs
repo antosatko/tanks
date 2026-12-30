@@ -53,7 +53,7 @@ fn better_tools_mend_sooner_and_further() {
     assert!((share(&b.vehicles[1]) - 0.5).abs() < 0.01);
 
     let mut b = pair("t7-skoda-t-40", &["spare-tracks"]);
-    let shapes = mended(&mut b, ModuleKind::TrackL, 6.0);
+    let shapes = mended(&mut b, ModuleKind::TrackL, 2.4);
     assert_ne!(shapes[0], Shape::Broken);
     assert_eq!(shapes[1], Shape::Broken);
 }

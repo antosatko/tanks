@@ -531,7 +531,7 @@ impl Vehicle {
             let (worn, most) = (m.full * 0.5, m.full * perks.mend_to);
             if m.hp < most {
                 let time = if m.kind.is_track() {
-                    9.0 * perks.track_mend
+                    3.6 * perks.track_mend
                 } else {
                     16.0
                 };
