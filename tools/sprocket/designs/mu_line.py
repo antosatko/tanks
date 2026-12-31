@@ -1,4 +1,4 @@
-"""What the tanks of the M1U34's line share: riveted walls, bogies of two wheels on upright
+"""What the tanks of the Kosmaj's line share: riveted walls, bogies of two wheels on upright
 springs, long mudguards that carry bins and drums, lamps under hoods, a gun in a rolling mantlet
 over a trough for its recoil cylinder. Each function adds one such thing to a design."""
 

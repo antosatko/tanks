@@ -1,4 +1,4 @@
-"""Avala: our own idea of a Yugoslav medium. The bogies and guards of the M1U34 under a hull
+"""Avala: our own idea of a Yugoslav medium. The bogies and guards of the Kosmaj under a hull
 with a sloped bow, a longer gun, and a small turret with a machine gun on the great one's roof."""
 
 import numpy as np

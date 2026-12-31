@@ -117,7 +117,7 @@ CLASSES = {
     "t10-tnh-ta-skarab": "heavy",
     "t9-tvp-115": "heavy",
     "t10-yavuz": "heavy",
-    "t2-m1u34": "light",
+    "t2-kosmaj": "light",
     "t3-postolka": "light",
     "t5-krahujec": "light",
     "t7-jestrab": "medium",

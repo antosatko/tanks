@@ -1,10 +1,11 @@
-"""M1U34: our own idea of where the Yugoslav line began. A small scout with its turret to the
+"""Kosmaj: our own idea of where the Yugoslav line began. A small scout with its turret to the
 left of the middle, so that the bow gunner finds room beside it, and a rail for an aerial on top."""
 
 import numpy as np
 
 import mu_line as mu
 import parts
+import tvp_line as tvp
 from byhand import Design, frame, on, plates
 from parts import DARK
 from shapes import box, drum, move, pipe, rod
@@ -12,7 +13,7 @@ from shapes import box, drum, move, pipe, rod
 
 def build():
     mu.wheels()
-    d = Design("t2-m1u34", "M1U34", 2, 5600, {"cylinders": 7, "cylinderDisplacement": 1.55, "tech": 0.5, "targetMaxRPM": 2300})
+    d = Design("t2-kosmaj", "Kosmaj", 2, 5600, {"cylinders": 7, "cylinderDisplacement": 1.55, "tech": 0.5, "targetMaxRPM": 2300})
     skin = plates(22, 14, 12, 8, 8)
     side, y0 = 0.84, 1.08
     # A riveted box, a tall step before the crew, a low deck behind.
@@ -83,4 +84,8 @@ def build():
     d.inside("fuel", (-0.72, 0.42, -0.95), (-0.40, 0.95, -0.45))
     d.optic("hull", frame((-0.36, 1.24, 1.42)))
     d.optic("turret-0", frame((x + 0.20, 1.88, 0.40)))
+    # The partisans' star on the turret, the flag on the bow and behind.
+    tvp.signs(d, "partisan", 1.60, 0.52, (0.22, 0.22))
+    tvp.sign(d, "yugoslavia", (0.0, 0.775, 6), (0, 0, -1), (0.24, 0.15), "hull")
+    tvp.sign(d, "yugoslavia", (0.62, 0.80, -6), (0, 0, 1), (0.18, 0.11), "hull")
     return d

@@ -126,7 +126,7 @@ LOOKS = {
     "t8-cotswold": Look(((0.150, 0.195, 0.145),), wear=0.32, dirt=0.40, mud="grey", scars=5),
     "t9-vercors": Look(((0.300, 0.305, 0.195),), wear=0.24, dirt=0.32, mud="grey", scars=4),
     "t10-kebne": Look(((0.215, 0.255, 0.190), (0.610, 0.620, 0.590)), "splinter", 1.10, 1.5, soft=0.02, rare=0.02, wear=0.26, dirt=0.24, mud="grey", scars=3),
-    "t2-m1u34": Look(((0.318, 0.312, 0.212),), wear=0.44, dirt=0.46),
+    "t2-kosmaj": Look(((0.318, 0.312, 0.212),), wear=0.44, dirt=0.46),
     "t5-avala": Look(((0.290, 0.288, 0.194),), wear=0.40, dirt=0.46),
     "t7-durmitor": Look(((0.272, 0.276, 0.184),), wear=0.34, dirt=0.44),
     "t7-semovente-105-40": Look(((0.205, 0.236, 0.165),), wear=0.28, dirt=0.38, mud="grey", scars=4),
