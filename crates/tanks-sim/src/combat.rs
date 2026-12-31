@@ -31,6 +31,14 @@ fn chance(kind: ModuleKind) -> f32 {
     }
 }
 
+/// What high explosive that bursts on a plate of `thick` mm does behind it.
+fn outside(s: &Shell, thick: f32) -> f32 {
+    match s.stats.kind {
+        ShellKind::He => (s.stats.damage * 0.5 - 1.1 * thick).max(0.0),
+        _ => 0.0,
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct Shell {
     pub id: u32,
@@ -217,7 +225,20 @@ impl Battle {
             let log = &mut self.vehicles[i].log;
             log.strike(blow);
             if hit != Hit::Pierced && s.stats.kind != ShellKind::Flame {
-                log.blocked += s.stats.damage * self.rules.damage_scale;
+                // High explosive does some harm all the same.
+                let done = if hit == Hit::Stopped {
+                    outside(s, out.thick)
+                } else {
+                    0.0
+                };
+                let amount = (s.stats.damage - done) * self.rules.damage_scale;
+                log.blocked += amount;
+                self.events.push(Event::Blocked {
+                    tank: i as u8,
+                    by: s.by,
+                    shell: s.id,
+                    amount,
+                });
             }
         }
         for kind in &out.modules {
@@ -262,9 +283,7 @@ impl Battle {
             }
             Verdict::Stopped => {
                 if s.stats.kind == ShellKind::He {
-                    let through = 1.1 * out.thick;
-                    let amount = s.stats.damage * 0.5 - through;
-                    self.hurt(i, amount, s.by, Reason::Shell);
+                    self.hurt(i, outside(s, out.thick), s.by, Reason::Shell);
                     self.blast(s, pos, Some(i));
                 }
                 Some(false)
@@ -372,7 +391,21 @@ impl Battle {
         if v.fire <= 0.0 && v.alive() {
             v.fire = 8.0;
             v.fire_by = by;
-            self.events.push(Event::Fire { tank: i as u8 });
+            self.events.push(Event::Fire { tank: i as u8, by });
+        }
+    }
+
+    /// Tells what the fire in a tank has done since the last time.
+    pub(crate) fn tell_burnt(&mut self, i: usize) {
+        let v = &mut self.vehicles[i];
+        let amount = std::mem::take(&mut v.burnt);
+        if amount > 0.0 {
+            self.events.push(Event::Damage {
+                tank: i as u8,
+                by: v.fire_by,
+                amount,
+                reason: Reason::Fire,
+            });
         }
     }
 
@@ -426,7 +459,12 @@ impl Battle {
                 killer.log.killed.push(i as u8);
             }
         }
-        if reason != Reason::Fire || dead {
+        if reason == Reason::Fire {
+            self.vehicles[i].burnt += taken;
+            if dead {
+                self.tell_burnt(i);
+            }
+        } else {
             self.events.push(Event::Damage {
                 tank: i as u8,
                 by,
@@ -449,7 +487,129 @@ mod tests {
     use tanks_core::{Assets, Rules};
 
     use super::*;
-    use crate::Entry;
+    use crate::{DT, Entry};
+
+    /// Two tanks of two teams, and the shell of the second one's gun flying at
+    /// the front of the first, able to go through `pen` mm.
+    fn shot_at(kind: ShellKind, pen: f32, scale: f32) -> Battle {
+        let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets");
+        let assets = Assets::load(root).unwrap();
+        let tank = assets.tank("t7-skoda-t-40").unwrap();
+        let entries = (0..2).map(|team| Entry {
+            name: String::new(),
+            team,
+            tank: tank.clone(),
+            bot: false,
+        });
+        let rules = Rules {
+            countdown: 0,
+            damage_scale: scale,
+            ..Rules::default()
+        };
+        let map = assets.map(&assets.maps[0]).unwrap();
+        let mut b = Battle::new(map, rules, entries.collect(), 1);
+        b.step(DT);
+        b.take_events();
+        let mut stats = *b.vehicles[1].shell(0);
+        (stats.kind, stats.pen, stats.radius) = (kind, [pen; 2], 0.0);
+        let hull = b.vehicles[0].places.hull;
+        let from = hull.transform_point3(Vec3::new(0.0, 1.2, -8.0));
+        let to = hull.transform_point3(Vec3::new(0.0, 1.2, 0.0));
+        b.shells.push(Shell {
+            id: 77,
+            by: 1,
+            stats,
+            caliber: 76.0,
+            from,
+            pos: from,
+            vel: (to - from).normalize() * stats.velocity,
+            age: 0.0,
+            vigor: 1.0,
+            past: 1,
+            main: true,
+        });
+        for _ in 0..3 {
+            b.fly(DT);
+        }
+        b
+    }
+
+    /// Damage and blocked damage in the events, both by the second tank to the first.
+    fn told(b: &Battle) -> (f32, f32) {
+        let mut sums = (0.0, 0.0);
+        for e in &b.events {
+            match *e {
+                Event::Damage {
+                    tank: 0,
+                    by: 1,
+                    amount,
+                    ..
+                } => sums.0 += amount,
+                Event::Blocked {
+                    tank: 0,
+                    by: 1,
+                    shell: 77,
+                    amount,
+                } => sums.1 += amount,
+                _ => {}
+            }
+        }
+        sums
+    }
+
+    #[test]
+    fn armour_blocks_what_the_shell_would_have_done() {
+        let b = shot_at(ShellKind::Ap, 1.0, 0.5);
+        let full = b.vehicles[1].shell(0).damage * 0.5;
+        assert_eq!(told(&b), (0.0, full));
+        assert_eq!(b.vehicles[0].log.blocked, full);
+        assert_eq!(b.vehicles[1].damage_done, 0.0);
+    }
+
+    #[test]
+    fn a_shell_that_pierces_is_not_blocked() {
+        let b = shot_at(ShellKind::Ap, 2000.0, 1.0);
+        let (done, blocked) = told(&b);
+        assert!(done > 0.0 && blocked == 0.0);
+        assert_eq!(b.vehicles[0].log.blocked, 0.0);
+        assert_eq!(b.vehicles[1].damage_done, done);
+    }
+
+    #[test]
+    fn high_explosive_blocks_only_what_it_did_not_do() {
+        let b = shot_at(ShellKind::He, 1.0, 1.0);
+        let (done, blocked) = told(&b);
+        let full = b.vehicles[1].shell(0).damage;
+        assert!(blocked >= full / 2.0);
+        assert!((done + blocked - full).abs() < 0.01);
+    }
+
+    #[test]
+    fn a_fire_tells_all_it_did_once_a_second() {
+        let mut b = shot_at(ShellKind::Ap, 1.0, 1.0);
+        b.take_events();
+        let before = b.vehicles[0].hp;
+        b.ignite(0, 1);
+        for _ in 0..(9.0 / DT) as usize {
+            b.step(DT);
+        }
+        let told: Vec<f32> = b
+            .events
+            .iter()
+            .filter_map(|e| match e {
+                Event::Damage {
+                    reason: Reason::Fire,
+                    amount,
+                    ..
+                } => Some(*amount),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(told.len(), 8);
+        let lost = before - b.vehicles[0].hp;
+        assert!((told.iter().sum::<f32>() - lost).abs() < 0.1);
+        assert!((b.vehicles[1].damage_done - lost).abs() < 0.1);
+    }
 
     #[test]
     fn a_rack_that_blows_out_costs_health_and_shells_but_not_the_tank() {

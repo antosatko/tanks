@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use tanks_core::{Rules, Setup};
 use tanks_sim::{Event, Felled, Input, Vehicle, Winner, drive::Body, record::Blow, vehicle::Shape};
 
-pub const VERSION: u32 = 11;
+pub const VERSION: u32 = 12;
 /// Tells this game's packets from others, and one version's from another's.
 pub const PROTOCOL: u64 = 0x7A4E_4B53_0000_0000 | VERSION as u64;
 pub const DEFAULT_PORT: u16 = 27020;
@@ -306,6 +306,17 @@ pub struct Own {
     pub guns: Vec<OwnGun>,
     /// In the order of `ModuleKind::ALL`, leaving out those it lacks.
     pub modules: Vec<Shape>,
+    /// What it has done in this battle.
+    pub sums: Sums,
+}
+
+/// A tank's running totals.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Sums {
+    pub damage: f32,
+    /// What the shells that its armour stopped would have done.
+    pub blocked: f32,
+    pub kills: u32,
 }
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize)]
@@ -350,6 +361,11 @@ impl Own {
             quiet: v.quiet,
             guns: guns.collect(),
             modules: v.modules.iter().map(|m| m.shape()).collect(),
+            sums: Sums {
+                damage: v.damage_done,
+                blocked: v.log.blocked,
+                kills: v.kills,
+            },
         }
     }
 
@@ -358,6 +374,8 @@ impl Own {
         v.body = self.body();
         v.turrets.clone_from(&self.turrets);
         v.quiet = self.quiet;
+        (v.damage_done, v.kills) = (self.sums.damage, self.sums.kills);
+        v.log.blocked = self.sums.blocked;
         for (g, own) in v.guns.iter_mut().zip(&self.guns) {
             (g.yaw, g.pitch, g.bloom) = (own.yaw, own.pitch, own.bloom);
             (g.reload, g.shell) = (own.reload, own.shell);

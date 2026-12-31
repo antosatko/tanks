@@ -98,6 +98,8 @@ pub struct Vehicle {
     pub fire: f32,
     /// Who set it on fire.
     pub fire_by: u8,
+    /// What the fire did since it was last told: that happens once a second.
+    pub burnt: f32,
     /// The enemy whose shell last struck it, the way it came from, and when.
     pub shot: Option<(u8, Vec3, f32)>,
     /// Seconds under water.
@@ -159,6 +161,7 @@ impl Vehicle {
             hp: tank.stats.hp,
             fire: 0.0,
             fire_by: 0,
+            burnt: 0.0,
             shot: None,
             drowning: 0.0,
             input: Input::default(),

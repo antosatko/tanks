@@ -101,8 +101,17 @@ pub enum Event {
         kind: ModuleKind,
         shape: Shape,
     },
+    /// Armour stopped the shell of the last impact, or some of what it would
+    /// have done.
+    Blocked {
+        tank: u8,
+        by: u8,
+        shell: u32,
+        amount: f32,
+    },
     Fire {
         tank: u8,
+        by: u8,
     },
     Killed {
         tank: u8,
@@ -458,9 +467,14 @@ impl Battle {
         }
         let v = &mut self.vehicles[i];
         if v.fire > 0.0 {
+            let before = v.fire;
             v.fire -= dt;
+            let second = v.fire.ceil() < before.ceil();
             let (by, burn) = (v.fire_by, v.tank.stats.hp * 0.025 * dt);
             self.hurt(i, burn, by, Reason::Fire);
+            if second {
+                self.tell_burnt(i);
+            }
         }
     }
 

@@ -16,7 +16,9 @@ session, the battlefield and the tanks; nothing in the game depends on it.
 | `garage/mine.rs` `mine/paint.rs` `mine/loadout.rs` | the player's own garage: its frame, the paint page, the upgrades page |
 | `garage/paints.rs` `garage/coat.rs` | ready-made and random paints; putting a look on the tank on show |
 | `hud.rs` `sight.rs` `markers.rs` `minimap.rs` | the battle's figures, cross and ring, names, map |
-| `status.rs` `result.rs` | hits and why they failed, kills, teams, hints; result and `Esc` menu |
+| `strikes.rs` | puts the battle's events together, blow by blow; no drawing in it |
+| `feed.rs` `marks.rs` | the cards beside the cross and the kills; the hit marker and where blows come from |
+| `status.rs` `result.rs` | teams, hints; result and `Esc` menu |
 | `report.rs` | the card when the own tank is destroyed; the result's page "Your battle" |
 | `preferences.rs` `saved.rs` | name, address, tank, bot skill, hints, volume and mouse preferences: `tanks/player.txt` in the user's settings folder |
 | `setups.rs` (beside `ui.rs`) | each tank's paint and upgrades, and the favourites: `tanks/setups.json` in the same folder |
@@ -33,6 +35,19 @@ session, the battlefield and the tanks; nothing in the game depends on it.
   list are made once, then hidden, marked and reordered.
 - **Words.** Say what the player can do, in plain words. Explain a term with
   `tips::term`. Saira has no check marks, stars or up and down triangles.
+
+## News in a battle
+
+- **Right of the cross**: what the player's shells did, with the damage and, if they failed, why. **Left**: what was
+  done to the player, by whom, what the armour blocked, and what the crew has mended. Three cards a side for 4.5 s,
+  7 s with an explanation; the newest is on top. Machine guns, flames and fires add up in one card.
+- **Around the cross**: four strokes, white for harm, yellow for none, red for a kill; a mark 150 px out points to
+  where a blow came from, red if it did harm and green if not.
+- **Bottom left**: damage, blocked damage and kills so far, from the server (`Own::sums`).
+- **Top**: being seen, burning, and bases being taken or slipping away. Kills stand beside the list of enemies.
+- `Cue` in `sounds.rs` plays two notes: being seen, a kill, a part broken, a part mended.
+
+The middle, 190 px to each side of the cross, stays free of boxes.
 
 ## Alone against bots
 

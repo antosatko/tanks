@@ -17,13 +17,17 @@ use crate::{
 
 pub fn plugin(app: &mut App) {
     app.init_resource::<Bank>()
+        .add_message::<Cue>()
         .add_systems(
             Update,
             react.in_set(Step::Show).run_if(in_state(Screen::Battle)),
         )
         .add_systems(
             Update,
-            warn.in_set(Step::Show).run_if(in_state(Screen::Battle)),
+            (found, chime)
+                .chain()
+                .in_set(Step::Show)
+                .run_if(in_state(Screen::Battle)),
         )
         .add_systems(
             Update,
@@ -172,22 +176,55 @@ fn react(
     }
 }
 
-/// Two rising notes when the enemy has found the own tank.
-fn warn(
+/// News that a few notes tell the player, besides what the battle itself sounds like.
+#[derive(Message, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Cue {
+    /// The enemy has found the own tank.
+    Spotted,
+    Kill,
+    /// A part of the own tank.
+    Broken,
+    Mended,
+}
+
+impl Cue {
+    /// Two notes, in hertz: good news and warnings rise, losses fall.
+    fn notes(self) -> [f32; 2] {
+        match self {
+            Self::Spotted => [620.0, 930.0],
+            Self::Kill => [784.0, 1175.0],
+            Self::Broken => [330.0, 220.0],
+            Self::Mended => [440.0, 554.0],
+        }
+    }
+}
+
+/// Notices when the enemy finds the own tank.
+fn found(
     field: Res<Battlefield>,
     tanks: Res<Tanks>,
-    saved: Res<Saved>,
-    time: Res<Time>,
-    args: Res<crate::args::Args>,
     mut was: Local<bool>,
-    mut second: Local<Option<f32>>,
-    mut pitches: ResMut<Assets<Pitch>>,
-    mut commands: Commands,
+    mut cues: MessageWriter<Cue>,
 ) {
     let own = field.you.and_then(|i| tanks.list.get(i));
     let seen = own.is_some_and(|t| t.spotted && t.hp > 0);
-    let began = seen && !*was;
+    if seen && !std::mem::replace(&mut *was, seen) {
+        cues.write(Cue::Spotted);
+    }
     *was = seen;
+}
+
+/// Plays the notes of the last news, the second a little after the first.
+fn chime(
+    mut cues: MessageReader<Cue>,
+    saved: Res<Saved>,
+    time: Res<Time>,
+    args: Res<crate::args::Args>,
+    mut second: Local<Option<(f32, f32)>>,
+    mut pitches: ResMut<Assets<Pitch>>,
+    mut commands: Commands,
+) {
+    let cue = cues.read().last();
     if args.shots.is_some() {
         return;
     }
@@ -199,14 +236,15 @@ fn warn(
             DespawnOnExit(Screen::Battle),
         ));
     };
-    if began {
-        note(620.0);
-        *second = Some(0.15);
+    if let Some(cue) = cue {
+        let [first, next] = cue.notes();
+        note(first);
+        *second = Some((0.15, next));
     }
-    if let Some(left) = &mut *second {
+    if let Some((left, tone)) = &mut *second {
         *left -= time.delta_secs();
         if *left <= 0.0 {
-            note(930.0);
+            note(*tone);
             *second = None;
         }
     }
