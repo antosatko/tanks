@@ -4,11 +4,12 @@
 pub mod detail;
 pub mod list;
 pub mod mine;
+pub mod offer;
 mod ratings;
 mod studio;
 mod tree;
 
-use std::sync::Arc;
+use std::{collections::BTreeMap, sync::Arc};
 
 use bevy::prelude::*;
 use tanks_core::{Class, Look, Tank};
@@ -18,7 +19,7 @@ pub use ratings::Ratings;
 pub use studio::Pad;
 
 use super::{lobby::roman, saved::Saved};
-use crate::{Screen, args::Args, session::Session};
+use crate::{Screen, account::Account, args::Args, session::Session};
 
 pub fn plugin(app: &mut App) {
     let tanks = app
@@ -32,7 +33,10 @@ pub fn plugin(app: &mut App) {
         .add_systems(OnEnter(Screen::Lobby), |mut g: ResMut<Garage>| {
             g.settled = false
         })
-        .add_systems(Update, settle.run_if(in_state(Screen::Lobby)))
+        .add_systems(
+            Update,
+            (lock, settle.run_if(in_state(Screen::Lobby))).chain(),
+        )
         .add_plugins((studio::plugin, list::plugin, tree::plugin, mine::plugin));
 }
 
@@ -74,6 +78,8 @@ pub struct Filter {
     pub classes: Vec<Class>,
     /// Only the special tanks.
     pub special: bool,
+    /// Only those that the account owns.
+    pub owned: bool,
     pub favourites: bool,
     /// Only what may play in the next match.
     pub fitting: bool,
@@ -103,6 +109,8 @@ pub struct Garage {
     pub pasted: u32,
     /// Goes to the next or the last tank of the list.
     pub step: i32,
+    /// The tanks that the account lacks, and whether each can be unlocked at once.
+    pub locked: BTreeMap<String, bool>,
     /// Whether a tank has been looked for since the lobby came up.
     pub settled: bool,
 }
@@ -110,9 +118,22 @@ pub struct Garage {
 /// Why a special tank stays out, short enough for its card.
 pub const SPECIAL_OFF: &str = "Specials are off";
 
+/// Why a tank that the account lacks stays out.
+pub const LOCKED: &str = "Locked";
+pub const UNLOCKS: &str = "Can be unlocked";
+
 impl Garage {
+    /// Whether the account lacks a tank, in a few words.
+    pub fn lock(&self, tank: &Tank) -> Option<&'static str> {
+        let affords = self.locked.get(&tank.shape.id)?;
+        Some(if *affords { UNLOCKS } else { LOCKED })
+    }
+
     /// Why a tank cannot play in the next match, in a few words.
     pub fn misfit(&self, tank: &Tank, lobby: &LobbyState) -> Option<&'static str> {
+        if let Some(why) = self.lock(tank) {
+            return Some(why);
+        }
         let tiers = lobby.rules.tiers(lobby.tier);
         match tank.shape.tier {
             _ if tank.special && !lobby.rules.special => Some(SPECIAL_OFF),
@@ -135,7 +156,9 @@ impl Garage {
             return;
         };
         let Some(lobby) = &session.lobby else {
-            saved.tank = id.to_string();
+            if self.lock(&tank).is_none() {
+                saved.tank = id.to_string();
+            }
             return;
         };
         if self.misfit(&tank, lobby).is_some() {
@@ -173,7 +196,23 @@ pub fn tiers(lobby: &LobbyState) -> String {
     format!("tiers {} to {}", roman(*t.start()), roman(*t.end()))
 }
 
-/// Finds a tank to start with: the last one, else a medium one that fits.
+/// Keeps up with what the account owns and can pay.
+fn lock(account: Res<Account>, session: Res<Session>, mut garage: ResMut<Garage>) {
+    let Some(files) = &session.files else { return };
+    if account.is_changed() || garage.is_changed() {
+        let ids = files.tanks.iter().map(|t| &t.shape.id);
+        let locked = ids
+            .filter(|id| !account.owns(id))
+            .map(|id| (id.clone(), account.affords(id)));
+        let locked = locked.collect();
+        if garage.locked != locked {
+            garage.locked = locked;
+        }
+    }
+}
+
+/// Finds a tank to start with: the last one, else one of the highest tier that fits,
+/// a medium one if there is any.
 fn settle(
     args: Res<Args>,
     mut session: ResMut<Session>,
@@ -187,20 +226,13 @@ fn settle(
         return;
     };
     let fits = |t: &&Arc<Tank>| garage.misfit(t, lobby).is_none();
-    let middle = if garage.solo { 4 } else { 1 };
     let known = |id: &str| files.tank(id).filter(fits);
     let tank = (args.tank.as_deref().and_then(known))
         .or_else(|| picked(&session).and_then(known))
         .or_else(|| known(&saved.tank))
         .or_else(|| {
-            let mut own = files
-                .tanks
-                .iter()
-                .filter(fits)
-                .filter(|t| t.shape.tier >= middle);
-            own.clone()
-                .find(|t| t.stats.class == Class::Medium)
-                .or_else(|| own.next())
+            let rank = |t: &&Arc<Tank>| (t.shape.tier, t.stats.class == Class::Medium);
+            files.tanks.iter().filter(fits).max_by_key(rank)
         });
     let id = tank.map(|t| t.shape.id.clone());
     garage.settled = true;

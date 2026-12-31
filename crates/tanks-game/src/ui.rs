@@ -31,7 +31,7 @@ use self::{
     help::Help,
     saved::Saved,
 };
-use crate::{args::Args, controls::Paused, session::Session, setups::Setups};
+use crate::{account::Account, args::Args, controls::Paused, session::Session, setups::Setups};
 
 pub fn plugin(app: &mut App) {
     app.init_resource::<Typed>()
@@ -79,6 +79,7 @@ enum Act {
     ByTier(u8),
     ByClass(Class),
     OnlySpecial,
+    OnlyOwned,
     OnlyFavourites,
     OnlyFitting,
     ShowAll,
@@ -94,6 +95,11 @@ enum Act {
     Tree(bool),
     /// Shows a nation in the tech tree, by its place among all.
     Nation(usize),
+    /// Pays for a tank.
+    Unlock(String),
+    /// Goes on with another account on this computer.
+    Account(String),
+    NewAccount,
     /// Opens a page of the player's own garage, or closes it.
     Mine(Option<mine::Page>),
     /// Marks the tank on show as a favourite, or no longer.
@@ -128,6 +134,8 @@ enum Field {
     Chat,
     Search,
     Number,
+    /// The name of a new account.
+    Account,
 }
 
 /// What stands in the text fields, kept while they are off the screen.
@@ -140,6 +148,7 @@ struct Typed {
     chat: String,
     search: String,
     number: String,
+    account: String,
 }
 
 impl Typed {
@@ -152,6 +161,7 @@ impl Typed {
             Field::Chat => &mut self.chat,
             Field::Search => &mut self.search,
             Field::Number => &mut self.number,
+            Field::Account => &mut self.account,
         }
     }
 }
@@ -180,6 +190,7 @@ fn listen(
             Field::Chat => Act::Say,
             Field::Admin => Act::BecomeAdmin,
             Field::Address => Act::Join,
+            Field::Account => Act::NewAccount,
             Field::Name | Field::Password | Field::Search | Field::Number => return,
         };
         commands.queue(move |world: &mut World| world.run_system_cached_with(perform, act));
@@ -231,12 +242,15 @@ fn perform(
     mut help: ResMut<Help>,
     mut own: ResMut<result::Own>,
     mut settings: ResMut<settings::SettingsMenu>,
+    mut account: ResMut<Account>,
     mut fields: Query<(&Field, &mut EditableText)>,
     mut exit: MessageWriter<AppExit>,
 ) {
     if act == Act::SaveName {
-        // The main menu stays behind the sheet, so keep both name fields equal.
-        let name = typed.name.trim().to_string();
+        // What stands in the field is the name the account got.
+        account.rename(&typed.name);
+        saved.name = account.name.clone();
+        let name = account.name.clone();
         for (field, mut text) in &mut fields {
             if *field == Field::Name {
                 text.editor_mut().set_text(&name);
@@ -252,10 +266,10 @@ fn perform(
         }
     };
     if matches!(act, Act::Play | Act::Host | Act::Join) {
-        saved.name = typed.name.trim().to_string();
         saved.address = typed.address.trim().to_string();
         *garage = Garage {
             solo: act == Act::Play,
+            locked: std::mem::take(&mut garage.locked),
             ..default()
         };
         typed.search.clear();
@@ -263,7 +277,7 @@ fn perform(
     match act {
         Act::Play | Act::Host => {
             let mut config = ServerConfig {
-                name: format!("{}'s game", typed.name),
+                name: format!("{}'s game", account.name),
                 ..default()
             };
             if args.shots.is_some() {
@@ -281,10 +295,14 @@ fn perform(
                 config.rules.bot_skill = saved.skill;
             } else {
                 config.password = typed.password.clone();
+                // Of a tier for which the host has a tank; the rules change it.
+                let own = session.files.as_ref().and_then(|f| f.tank(&saved.tank));
+                let own = own.filter(|t| account.owns(&t.shape.id));
+                config.rules.tier = own.map_or(1, |t| t.shape.tier);
             }
-            session.host(config, &typed.name);
+            session.host(config, &account.name);
         }
-        Act::Join => session.join(&typed.address, &typed.name, &typed.password),
+        Act::Join => session.join(&typed.address, &account.name, &typed.password),
         Act::Quit => {
             exit.write(AppExit::Success);
         }
@@ -302,6 +320,7 @@ fn perform(
         Act::ByTier(tier) => toggle(&mut garage.filter.tiers, tier),
         Act::ByClass(class) => toggle(&mut garage.filter.classes, class),
         Act::OnlySpecial => garage.filter.special = !garage.filter.special,
+        Act::OnlyOwned => garage.filter.owned = !garage.filter.owned,
         Act::OnlyFavourites => garage.filter.favourites = !garage.filter.favourites,
         Act::OnlyFitting => garage.filter.fitting = !garage.filter.fitting,
         Act::ShowAll => {
@@ -332,6 +351,23 @@ fn perform(
                 saved.sprung = rules.sprung;
             }
         }),
+        Act::Unlock(tank) => {
+            if account.unlock(&tank) {
+                garage.locked.remove(&tank);
+                garage.choose(&tank, &mut session, &mut saved);
+            }
+        }
+        Act::Account(name) => {
+            account.change(&name);
+            saved.name = account.name.clone();
+            typed.name = account.name.clone();
+        }
+        Act::NewAccount => {
+            account.change(&std::mem::take(&mut typed.account));
+            wipe(Field::Account);
+            saved.name = account.name.clone();
+            typed.name = account.name.clone();
+        }
         Act::Tree(open) => garage.tree = open,
         Act::Nation(n) => garage.nation = n,
         Act::Mine(page) => garage.mine = page,
@@ -370,7 +406,7 @@ fn perform(
         }
         Act::Settings(open) => settings.open = open,
         Act::SettingsTab(tab) => settings.tab = tab,
-        Act::SaveName => saved.name = typed.name.trim().to_string(),
+        Act::SaveName => typed.name = account.name.clone(),
         Act::Setting(setting) => match setting {
             settings::Setting::Hints => saved.hinted = !saved.hinted,
             settings::Setting::MasterVolume(value) => saved.master_volume = value.min(100),

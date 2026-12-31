@@ -1,6 +1,7 @@
 //! Data shared by every crate: the asset formats of `docs/design/formats.md`,
 //! read from disk, and the rules of a match.
 
+pub mod economy;
 pub mod files;
 pub mod map;
 pub mod paints;

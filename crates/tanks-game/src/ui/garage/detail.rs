@@ -4,9 +4,10 @@
 use bevy::prelude::*;
 use tanks_core::{Class, GunKind, ShellKind, Tank};
 
-use super::{Garage, Ratings, list, ratings::damage, tiers};
+use super::{Garage, Ratings, list, offer, ratings::damage, tiers};
 use crate::{
-    deeds::{Deed, Deeds},
+    account::Account,
+    deeds::Deed,
     session::Session,
     ui::{Act, lobby::roman, rules::Rule, theme::*, tips},
 };
@@ -18,7 +19,7 @@ pub fn scenes(
     session: &Session,
     garage: &Garage,
     ratings: &Ratings,
-    deeds: &Deeds,
+    account: &Account,
 ) -> Scenes {
     let (tier, class) = (tank.shape.tier, tank.stats.class);
     let mut all: Scenes = Vec::new();
@@ -31,7 +32,9 @@ pub fn scenes(
             @tips::term(list::class(class), 16.0, INK, tip)
         ]
     }));
-    if let Some(lobby) = garage.bound(session)
+    if !account.owns(&tank.shape.id) {
+        all.extend(offer::scenes(tank, session, account));
+    } else if let Some(lobby) = garage.bound(session)
         && garage.misfit(tank, lobby).is_some()
     {
         let odd = tank.special && !lobby.rules.special;
@@ -75,7 +78,7 @@ pub fn scenes(
             ]
         }));
     }
-    if let Some(deed) = deeds.of(&tank.shape.id) {
+    if let Some(deed) = account.deed(&tank.shape.id) {
         record(deed, &mut all);
     }
     let text = if garage.exact {

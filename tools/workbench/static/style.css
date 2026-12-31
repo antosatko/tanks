@@ -89,7 +89,7 @@ div.maps { display: grid; grid-template-columns: repeat(auto-fill, minmax(480px,
 .treeboard { overflow-x: auto; } .treegrid { position: relative; display: grid; column-gap: 8px; row-gap: 12px; width: max-content; margin: 0 auto; } .treegrid > svg { position: absolute; left: 0; top: 0; pointer-events: none; } .treegrid path { fill: none; stroke: #8a8462; stroke-width: 2; }
 .nations { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; } .nations button.on { outline: 2px solid var(--gold); outline-offset: -2px; }
 .linehead select { width: 100%; padding: 2px 4px; margin-top: 3px; font-size: 12px; opacity: .8; }
-.linehead input { width: 100%; padding: 3px 6px; font-size: 14px; } .linehead span { display: flex; justify-content: center; }
+.linehead span { display: flex; justify-content: center; }
 .treegrid .tier { padding-top: 26px; font-size: 24px; } .slot { min-height: 92px; border-radius: 8px; } .slot.aim { outline: 2px dashed var(--gold); outline-offset: -2px; } .slot.apart { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-content: start; padding-left: 10px; border-left: 1px dashed var(--line); border-radius: 0; }
 .slot .card { position: relative; height: 92px; overflow: hidden; background: var(--panel); cursor: grab; } .slot .card:hover { transform: none; background: var(--raised); } .slot .card .title { font-size: 12.5px; line-height: 1.1; } .slot .card.from { outline: 2px solid var(--gold); outline-offset: -2px; } .slot.apart .card { opacity: .85; }
 .slot .card { user-select: none; touch-action: none; } .linking .card { cursor: pointer; } .slot.can { background: rgba(255, 190, 60, .09); } .slot.can.aim { background: rgba(255, 190, 60, .28); } .slot .card.gone { opacity: .25; }

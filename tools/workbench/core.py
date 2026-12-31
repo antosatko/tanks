@@ -564,9 +564,9 @@ def save_tree(data: Any) -> dict:
         raise WorkbenchError("The tree needs lines and links")
     known, seen, lines, links = set(tank_ids()), set(), [], []
     for line in data["lines"]:
-        name, tanks = (line.get("name"), line.get("tanks")) if isinstance(line, dict) else (None, None)
-        if not isinstance(name, str) or not name.strip() or len(name) > 40 or not isinstance(tanks, list):
-            raise WorkbenchError("Every line needs a name of up to 40 letters and its tanks")
+        tanks = line.get("tanks") if isinstance(line, dict) else None
+        if not isinstance(tanks, list):
+            raise WorkbenchError("Every line needs its tanks")
         nation = line.get("nation", "")
         if not isinstance(nation, str) or len(nation) > 40:
             raise WorkbenchError("A nation needs a name of up to 40 letters")
@@ -576,7 +576,7 @@ def save_tree(data: Any) -> dict:
             if id_ in seen:
                 raise WorkbenchError(f"{id_} stands in the tree twice")
             seen.add(id_)
-        lines.append({"name": name.strip(), "nation": nation.strip() or "Other nations", "tanks": tanks})
+        lines.append({"nation": nation.strip() or "Other nations", "tanks": tanks})
     for link in data["links"]:
         if not isinstance(link, list) or len(link) != 2 or any(not isinstance(i, str) for i in link):
             raise WorkbenchError("A link needs two tanks")

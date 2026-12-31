@@ -15,11 +15,11 @@ use bevy::{
 };
 use tanks_core::{Tank, setup::SLOTS};
 
-use super::{Garage, Pad, Ratings, detail, list};
+use super::{Garage, Pad, Ratings, detail, list, offer};
 use crate::{
     Screen,
+    account::Account,
     args::Args,
-    deeds::Deeds,
     session::Session,
     setups::Setups,
     ui::{
@@ -238,7 +238,7 @@ fn refresh(
     garage: Res<Garage>,
     setups: Res<Setups>,
     ratings: Res<Ratings>,
-    deeds: Res<Deeds>,
+    account: Res<Account>,
     screen: Res<State<Screen>>,
     mut rated: Local<bool>,
     mut sections: Query<(Entity, &Section, &mut Shown)>,
@@ -249,7 +249,7 @@ fn refresh(
     let fresh = sections.iter().any(|s| s.2.0.is_none())
         || *rated != ratings.ready()
         || screen.is_changed();
-    if !(fresh || garage.is_changed() || setups.is_changed()) {
+    if !(fresh || garage.is_changed() || setups.is_changed() || account.is_changed()) {
         return;
     }
     *rated = ratings.ready();
@@ -280,14 +280,25 @@ fn refresh(
     for (entity, section, mut shown) in &mut sections {
         let key = match section {
             Section::Head => format!("{page:?}{lobby}"),
-            Section::Title => format!("{id}{:?}{}", setup.upgrades, setup.look.is_some()),
+            Section::Title => format!(
+                "{id}{:?}{}{}",
+                setup.upgrades,
+                setup.look.is_some(),
+                offer::purse(&account)
+            ),
             Section::Foot => format!("{favourite}{lobby}"),
             Section::Left => match page {
                 Page::Tank | Page::Paint => format!("{page:?}"),
                 Page::Upgrades => format!("{page:?}{id}{:?}", setup.upgrades),
             },
             Section::Right => match page {
-                Page::Tank => format!("{page:?}{id}{}{}", garage.exact, *rated),
+                Page::Tank => format!(
+                    "{page:?}{id}{}{}{}{:?}",
+                    garage.exact,
+                    *rated,
+                    offer::purse(&account),
+                    garage.locked.get(id)
+                ),
                 Page::Paint => paint::key(id, &setup, &garage),
                 Page::Upgrades => format!("{page:?}{id}{:?}", setup.upgrades),
             },
@@ -298,13 +309,16 @@ fn refresh(
         shown.0 = Some(key);
         let scenes: Vec<Box<dyn Scene>> = match (section, page) {
             (Section::Head, _) => vec![head(page, lobby)],
-            (Section::Title, _) => title(tank, setup.look.is_some(), setup.upgrades.len()),
+            (Section::Title, _) => {
+                let purse = offer::purse(&account);
+                title(tank, purse, setup.look.is_some(), setup.upgrades.len())
+            }
             (Section::Foot, _) => foot(favourite, lobby),
             (Section::Left, Page::Tank) => Vec::new(),
             (Section::Left, Page::Paint) => paint::ready_made(),
             (Section::Left, Page::Upgrades) => loadout::choice(files, tank, &setup),
             (Section::Right, Page::Tank) => {
-                detail::scenes(tank, &session, &garage, &ratings, &deeds)
+                detail::scenes(tank, &session, &garage, &ratings, &account)
             }
             (Section::Right, Page::Paint) => {
                 let name = |id: &str| {
@@ -349,7 +363,7 @@ fn head(page: Page, lobby: bool) -> Box<dyn Scene> {
     })
 }
 
-fn title(tank: &Tank, painted: bool, upgrades: usize) -> Vec<Box<dyn Scene>> {
+fn title(tank: &Tank, purse: String, painted: bool, upgrades: usize) -> Vec<Box<dyn Scene>> {
     let kind = format!(
         "Tier {} · {}{}",
         roman(tank.shape.tier),
@@ -363,6 +377,7 @@ fn title(tank: &Tank, painted: bool, upgrades: usize) -> Vec<Box<dyn Scene>> {
     };
     let made = format!("{paint} · {upgrades} of {SLOTS} upgrades");
     vec![
+        Box::new(words(purse, 16.0, GOOD)),
         Box::new(words(tank.shape.name.clone(), 32.0, INK)),
         Box::new(words(kind, 17.0, ACCENT)),
         Box::new(words(made, 15.0, QUIET)),

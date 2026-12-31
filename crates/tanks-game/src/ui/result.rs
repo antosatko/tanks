@@ -6,7 +6,7 @@ use tanks_sim::Winner;
 
 use super::{Act, report, theme::*, tips};
 use crate::{
-    Screen, Step,
+    Screen, Step, account,
     controls::Paused,
     deeds::Latest,
     session::{Battlefield, Session},
@@ -106,6 +106,8 @@ fn sheet(
                     @button(leave, Act::Leave, false)
                     --
                     @words("The battle goes on meanwhile.", 15.0, QUIET)
+                    --
+                    @words("Who leaves before the end earns nothing.", 15.0, QUIET)
                 })
                 Node { width: px(310) }
             },
@@ -190,6 +192,18 @@ fn result(
         rows
     };
     let mut praise: Vec<Box<dyn Scene>> = Vec::new();
+    if latest.pay != default() {
+        let earned = format!("Earned: {}", account::sum(latest.pay));
+        let more = if latest.unlocks {
+            "You can unlock another tank: see the tech tree."
+        } else {
+            ""
+        };
+        praise.push(Box::new(bsn! {
+            Node { column_gap: px(16), align_items: AlignItems::Center }
+            Children [ @words(earned, 19.0, GOOD) -- @words(more, 15.0, GOOD) ]
+        }));
+    }
     if !latest.medals.is_empty() {
         let medals: Vec<_> = latest
             .medals

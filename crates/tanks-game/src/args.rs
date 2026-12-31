@@ -3,6 +3,7 @@
 //! - `--host` hosts and joins, `--join <address>` joins
 //! - `--name <name>`, `--tank <id>`, `--map <id>`, `--tier <1-10>`, `--now`
 //! - `--team <1-15>`, `--countdown <seconds>`, `--capture <seconds>` change those rules
+//! - `--all-tanks` lets every tank be played, whatever the account owns
 //! - `--press <words>` presses buttons one after another, for tests
 //! - `--size <width>x<height>` sizes the window, for tests
 //! - `--view <x>,<z>,<up>,<yaw>,<pitch>` takes the next screenshot from there, metres above the ground and
@@ -21,7 +22,7 @@ use bevy::{
 };
 use tanks_net::{ClientMsg, ServerConfig};
 
-use crate::{Screen, session::Session};
+use crate::{Screen, account::Account, session::Session};
 
 const HELP: &str = "Options:
   --host            host a game and join it
@@ -36,6 +37,7 @@ const HELP: &str = "Options:
   --plain           tanks of a hosted battle drive without springs
   --time <s>        seconds after which a hosted battle is a draw, 60 at least
   --now             start the match at once
+  --all-tanks       play every tank, whatever your account owns
   --press <words>   press the button with these words; may be repeated
   --size <w>x<h>    size of the window, for example 2560x1440
   --view <x>,<z>,<up>,<yaw>,<pitch>
@@ -59,6 +61,7 @@ pub struct Args {
     pub time: Option<u32>,
     pub plain: bool,
     pub now: bool,
+    pub all_tanks: bool,
     /// Buttons to press, one a second, by their words.
     pub press: Vec<String>,
     pub size: Option<(u32, u32)>,
@@ -80,6 +83,7 @@ impl Args {
                 "--host" => args.host = true,
                 "--press" => args.press.extend(words.next()),
                 "--now" => args.now = true,
+                "--all-tanks" => args.all_tanks = true,
                 "--join" => args.join = words.next(),
                 "--name" => args.name = words.next(),
                 "--tank" => args.tank = words.next(),
@@ -141,8 +145,8 @@ fn bare(args: Res<Args>, mut roots: Query<&mut Visibility, (With<Node>, Without<
     }
 }
 
-fn begin(args: Res<Args>, mut session: ResMut<Session>) {
-    let name = args.name.clone().unwrap_or_else(|| "Player".into());
+fn begin(args: Res<Args>, account: Res<Account>, mut session: ResMut<Session>) {
+    let name = account.name.clone();
     if args.host {
         let mut config = ServerConfig {
             name: format!("{name}'s game"),

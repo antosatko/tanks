@@ -1,24 +1,31 @@
-//! The tech tree: the tanks of a nation in lines from tier I down, over the
-//! lobby, and a button for each nation. A click chooses a tank as in the list.
+//! The tech tree: the tanks of a nation in columns from tier I down, over the
+//! lobby, and a button for each nation. A click chooses a tank as in the list, and
+//! one that is locked can be unlocked here.
 
 use bevy::{
     input_focus::tab_navigation::TabIndex, picking::hover::Hovered, prelude::*, ui_widgets::Button,
 };
-use tanks_core::{Assets as Files, Tank, tree::Tree};
+use tanks_core::{
+    Assets as Files, Tank,
+    tree::{Tree, ways},
+};
 
-use super::{Garage, picked};
+use super::{Garage, offer, picked};
 use crate::{
     Screen,
+    account::Account,
     session::Session,
     ui::{Act, lobby::roman, theme::*},
 };
 
 /// A card, and from one card to the next.
 const CARD: Vec2 = Vec2::new(74.0, 80.0);
-const STEP: Vec2 = Vec2::new(79.0, 95.0);
-/// Room for the tiers at the left and for the names of the lines on top.
+const STEP: Vec2 = Vec2::new(79.0, 99.0);
+/// Between lines beside each other that run across.
+const LANE: f32 = 5.0;
+/// Room for the tiers at the left and for a word on top.
 const LEFT: f32 = 30.0;
-const TOP: f32 = 36.0;
+const TOP: f32 = 24.0;
 /// Cards beside each other among the tanks that stand apart.
 const APART: usize = 2;
 const LINE: Color = Color::srgb(0.5, 0.48, 0.36);
@@ -44,6 +51,17 @@ struct Picture(usize);
 /// Tells about the chosen tank.
 #[derive(Component, Clone, Copy, Debug, Default)]
 struct Remark;
+
+#[derive(Component, Clone, Copy, Debug, Default)]
+struct Purse;
+
+/// Holds the button that unlocks the chosen tank, and what it was made for.
+#[derive(Component, Clone, Debug, Default)]
+struct Unlock(Option<String>);
+
+/// The name on a card, whose colour tells whether the tank is the player's.
+#[derive(Component, Clone, Copy, Debug, Default)]
+struct Name(usize);
 
 fn close(keys: Res<ButtonInput<KeyCode>>, mut garage: ResMut<Garage>) {
     if garage.tree && keys.just_pressed(KeyCode::Escape) {
@@ -77,9 +95,7 @@ fn show(
     let nations = tree.nations();
     let (size, contents) = drawing(files, &tree, nations.get(nation).copied());
     let tabs: Vec<Box<dyn Scene>> = (nations.iter().enumerate())
-        .map(|(n, name)| -> Box<dyn Scene> {
-            Box::new(small(*name, Act::Nation(n), n == nation))
-        })
+        .map(|(n, name)| -> Box<dyn Scene> { Box::new(small(*name, Act::Nation(n), n == nation)) })
         .collect();
     let wide = size.x + 10.0;
     commands.spawn_scene(bsn! {
@@ -101,14 +117,23 @@ fn show(
             Children [
                 @words("Tech tree", 24.0, ACCENT)
                 --
-                @words("Experimental: every tank can be played at once.", 15.0, QUIET)
+                @words("", 16.0, GOOD)
+                Purse
+                --
+                @words("White: yours. Green: you can unlock it now. Grey: locked.", 14.0, QUIET)
                 --
                 Node { flex_grow: 1.0 }
                 --
+                @button("To the garage", Act::Tree(false), false)
+            ]
+            --
+            Node { min_height: px(30), align_items: AlignItems::Center, column_gap: px(12) }
+            Children [
                 @words("", 16.0, INK)
                 Remark
                 --
-                @button("To the garage", Act::Tree(false), false)
+                Unlock(None)
+                Node { flex_shrink: 0.0 }
             ]
             --
             Node { width: percent(100), flex_wrap: FlexWrap::Wrap, justify_content: JustifyContent::Center, column_gap: px(6), row_gap: px(4) }
@@ -156,34 +181,32 @@ fn drawing(files: &Files, tree: &Tree, nation: Option<&str>) -> (Vec2, Vec<Box<d
         }
         out.push(label(roman(tier), at + Vec2::new(4.0, 24.0), LEFT, ACCENT));
     }
-    for (n, line) in lines.iter().map(|l| &tree.lines[*l]).enumerate() {
-        let at = Vec2::new(column(n), 3.0);
-        out.push(label(&line.name, at, CARD.x, INK));
-    }
     let apart = Vec2::new(column(lines.len()) + 4.0, 3.0);
-    out.push(label("Apart and special", apart, CARD.x * 2.0, INK));
+    out.push(label("Apart, for silver only", apart, CARD.x * 2.0, INK));
 
-    // Down from the one, across right below it, and down to the other.
-    let line = |i: usize| shown.placed.iter().find(|p| p.0 == i).map_or(0, |p| p.1);
-    let foot = |i: usize| {
-        let x = column(line(i)) + CARD.x / 2.0;
-        Vec2::new(x, row(&files.tanks[i]))
+    let tier = |i: usize| files.tanks[i].shape.tier.max(1);
+    let spot = |i: usize| {
+        let line = shown.placed.iter().find(|p| p.0 == i);
+        (line.map_or(0, |p| p.1), tier(i))
     };
-    for &(a, b) in &shown.links {
-        let (from, to) = (foot(a) + Vec2::Y * CARD.y, foot(b));
-        let turn = from.y + (STEP.y - CARD.y) / 2.0;
-        let (left, right) = (from.x.min(to.x), from.x.max(to.x));
-        out.push(bar(from, Vec2::new(2.0, turn - from.y), LINE));
+    let cards: Vec<_> = shown.placed.iter().map(|p| spot(p.0)).collect();
+    let links: Vec<_> = (shown.links.iter())
+        .map(|&(a, b)| (spot(a), spot(b)))
+        .collect();
+    let top = |tier: u8| TOP + f32::from(tier - 1) * STEP.y;
+    for way in ways(&cards, &links) {
+        let x = |n: usize| column(n) + CARD.x / 2.0 - 1.0;
+        let (from, to) = (x(way.from.0), x(way.to.0));
+        let (high, low) = (top(way.from.1) + CARD.y, top(way.to.1));
+        let turn = top(way.below) + CARD.y + 4.0 + way.lane as f32 * LANE;
+        let across = Vec2::new((from - to).abs() + 2.0, 2.0);
         out.push(bar(
-            Vec2::new(left, turn),
-            Vec2::new(right - left + 2.0, 2.0),
+            Vec2::new(from, high),
+            Vec2::new(2.0, turn - high),
             LINE,
         ));
-        out.push(bar(
-            Vec2::new(to.x, turn),
-            Vec2::new(2.0, to.y - turn),
-            LINE,
-        ));
+        out.push(bar(Vec2::new(from.min(to), turn), across, LINE));
+        out.push(bar(Vec2::new(to, turn), Vec2::new(2.0, low - turn), LINE));
     }
     for &(i, n) in &shown.placed {
         let at = Vec2::new(column(n), row(&files.tanks[i]));
@@ -276,6 +299,7 @@ fn card(i: usize, tank: &Tank, at: Vec2, size: Vec2) -> Box<dyn Scene> {
             {picture}
             --
             @words(name, 12.0, INK)
+            Name(i)
             template(|_| Ok(bevy::text::LineHeight::Px(12.5)))
             template(|_| Ok(TextLayout::justify(Justify::Center)))
         ]
@@ -289,9 +313,16 @@ fn mark(
     new: Query<(), Added<Card>>,
     mut cards: Query<(&Card, &mut Chosen)>,
     mut pictures: Query<(&Picture, &mut ImageNode)>,
+    account: Res<Account>,
+    mut names: Query<(&Name, &mut TextColor), Without<Remark>>,
     mut remark: Query<(&mut Text, &mut TextColor), With<Remark>>,
+    mut purse: Query<&mut Text, (With<Purse>, Without<Remark>)>,
+    mut unlock: Query<(Entity, &mut Unlock)>,
+    mut commands: Commands,
 ) {
-    if !garage.tree || !(session.is_changed() || garage.is_changed() || !new.is_empty()) {
+    if !garage.tree
+        || !(session.is_changed() || garage.is_changed() || account.is_changed() || !new.is_empty())
+    {
         return;
     }
     let (Some(files), Some(lobby)) = (&session.files, &session.lobby) else {
@@ -304,10 +335,44 @@ fn mark(
         let fits = garage.misfit(&files.tanks[*i], lobby).is_none();
         image.color = Color::WHITE.with_alpha(if fits { 1.0 } else { 0.35 });
     }
+    for (Name(i), mut color) in &mut names {
+        let paint = match garage.lock(&files.tanks[*i]) {
+            None => INK,
+            Some(super::UNLOCKS) => GOOD,
+            Some(_) => QUIET,
+        };
+        color.set_if_neq(TextColor(paint));
+    }
+    for mut text in &mut purse {
+        text.0 = offer::purse(&account);
+    }
     let viewed = garage.viewed.as_ref().and_then(|id| files.tank(id));
+    let affords = viewed.filter(|t| account.affords(&t.shape.id));
+    for (place, mut shown) in &mut unlock {
+        let now = affords.map(|t| t.shape.id.clone());
+        if shown.0 != now {
+            let button = now
+                .clone()
+                .map(|id| button("Unlock it", Act::Unlock(id), false));
+            shown.0 = now;
+            let button: Vec<Box<dyn Scene>> = button
+                .into_iter()
+                .map(|b| Box::new(b) as Box<dyn Scene>)
+                .collect();
+            refill(&mut commands, place, button);
+        }
+    }
     for (mut text, mut color) in &mut remark {
         let (now, paint) = match viewed {
             None => (String::new(), INK),
+            Some(t) if garage.lock(t).is_some() => {
+                let color = if affords.is_some() { GOOD } else { BAD };
+                let name = &t.shape.name;
+                (
+                    format!("{name}: {}", offer::terms(t, files, &account)),
+                    color,
+                )
+            }
             Some(t) => match garage.misfit(t, lobby) {
                 Some(why) => (format!("{}: {why}", t.shape.name), BAD),
                 None if picked(&session) == Some(t.shape.id.as_str()) => {

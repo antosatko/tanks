@@ -32,7 +32,7 @@ pub const KEYS: [(&str, &str); 11] = [
     ("Esc", "menu"),
 ];
 
-const BATTLE: [&str; 10] = [
+const BATTLE: [&str; 11] = [
     "Two teams, one life each. You win by destroying all enemies, or by standing in their base until it is taken. A hit on you takes away what you had captured.",
     "Look at a target with the cross. The turret follows, and the ring shows where the shot will land. Wait until it has shrunk.",
     "The ring's colour is your chance to pierce: green good, yellow even, red poor.",
@@ -43,6 +43,7 @@ const BATTLE: [&str; 10] = [
     "Stand still to be hard to see. Leafy bushes hide what is behind them, better the darker they are: pale, green, dark with red berries. Grass, fences and tree trunks hide nothing.",
     "Bushes you can see through are close to you. They hide you until you fire; one 15 m or more ahead hides you even then.",
     "On the map, the white circle is how far you see, the yellow one how close enemies must come to see you in the open.",
+    "Damage, kills, spotting and blocked shells bring silver and experience once the battle is over, and half as much again if you win. They unlock tanks in the tech tree.",
 ];
 
 const WORDS: [&str; 7] = [

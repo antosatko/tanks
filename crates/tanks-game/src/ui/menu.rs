@@ -7,30 +7,35 @@ use super::{
     garage::{
         Garage,
         mine::{self, Beneath, Page},
+        offer,
     },
     saved::Saved,
     theme::*,
 };
-use crate::{Screen, args::Args, session::Session};
+use crate::{Screen, account::Account, args::Args, session::Session};
 
 pub fn plugin(app: &mut App) {
     app.add_systems(OnEnter(Screen::Menu), open.run_if(not(mine::open)))
-        .add_systems(Update, notice.run_if(in_state(Screen::Menu)));
+        .add_systems(Update, (notice, accounts).run_if(in_state(Screen::Menu)));
 }
 
 #[derive(Component, Clone, Copy, Default)]
 struct Notice;
+
+#[derive(Component, Clone, Copy, Default)]
+struct Accounts;
 
 pub fn open(
     mut typed: ResMut<Typed>,
     mut garage: ResMut<Garage>,
     args: Res<Args>,
     saved: Res<Saved>,
+    account: Res<Account>,
     mut commands: Commands,
 ) {
     garage.viewed = None;
-    if typed.name.is_empty() {
-        typed.name = args.name.clone().unwrap_or_else(|| saved.name.clone());
+    typed.name = account.name.clone();
+    if typed.address.is_empty() {
         typed.address = args.join.clone().unwrap_or_else(|| saved.address.clone());
     }
     let field = |label: &str, field: Field, text: String| {
@@ -45,7 +50,6 @@ pub fn open(
             ]
         }
     };
-    let name = field("Your name", Field::Name, typed.name.clone());
     let address = field("Host's address", Field::Address, typed.address.clone());
     let password = field("Password, if any", Field::Password, typed.password.clone());
     commands.spawn_scene(bsn! {
@@ -62,11 +66,22 @@ pub fn open(
         Pickable::IGNORE
         DespawnOnExit::<Screen>(Screen::Menu)
         Children [
+            Accounts
+            Node {
+                position_type: PositionType::Absolute,
+                top: px(24),
+                right: px(24),
+                width: px(360),
+                padding: UiRect::all(px(12)),
+                flex_direction: FlexDirection::Column,
+                row_gap: px(7),
+                border_radius: BorderRadius::all(px(4)),
+            }
+            BackgroundColor(PANEL)
+            --
             @words("TANKS", 68.0, ACCENT)
             --
             @words("Two teams, one life each. Destroy the enemy or take their base.", 18.0, INK)
-            --
-            {name}
             --
             @main_button("Play against bots", Act::Play)
             Node { width: px(400) }
@@ -107,6 +122,46 @@ pub fn open(
             })
         ]
     });
+}
+
+/// Who plays, what they have, and the other accounts on this computer.
+fn accounts(account: Res<Account>, places: Query<(Entity, Ref<Accounts>)>, mut commands: Commands) {
+    for (place, new) in &places {
+        if !(new.is_added() || account.is_changed()) {
+            continue;
+        }
+        let others: Vec<Box<dyn Scene>> = (account.others().iter())
+            .map(|n| -> Box<dyn Scene> { Box::new(small(n, Act::Account(n.clone()), false)) })
+            .collect();
+        let change = when(
+            !others.is_empty(),
+            bsn_list! {
+                @words("Change to", 14.0, QUIET)
+                --
+                Node { column_gap: px(5), row_gap: px(5), flex_wrap: FlexWrap::Wrap }
+                Children [ {others} ]
+            },
+        );
+        refill(
+            &mut commands,
+            place,
+            bsn_list! {
+                @words(account.name.clone(), 22.0, ACCENT)
+                --
+                @words(offer::purse(&account), 15.0, INK)
+                --
+                {change}
+                --
+                @row(bsn_list! {
+                    @input(Field::Account, String::new(), 200.0)
+                    --
+                    @small("New account", Act::NewAccount, false)
+                })
+                --
+                @words("Kept on this computer, without a password.", 13.0, QUIET)
+            },
+        );
+    }
 }
 
 fn notice(session: Res<Session>, mut texts: Query<&mut Text, With<Notice>>) {

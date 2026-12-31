@@ -143,7 +143,7 @@ fn general(saved: &Saved, typed: &Typed) -> Vec<Box<dyn Scene>> {
         Node { align_items: AlignItems::Center, column_gap: px(8) }
         Children [
             Node { width: px(120), flex_shrink: 0.0 }
-            Children [ @words("Your name", 15.0, QUIET) ]
+            Children [ @words("Account name", 15.0, QUIET) ]
             --
             @input(Field::Name, typed.name.clone(), 250.0)
             --

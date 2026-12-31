@@ -114,9 +114,9 @@ list with the tick "Special" on a tank's page.
 
 ### `tree.json`: the tech tree
 
-`lines`, from left to right, each a `name`, its `nation` and the ids of its `tanks`; `links`, pairs of ids
-of a tank and one it leads to. The row is the tank's tier. A line holds one tank a tier; any
-more, and tanks in no line, stand apart at the right. It only shows: nothing is unlocked.
+`lines`, from left to right, each its `nation` and the ids of its `tanks`; `links`, pairs of ids
+of a tank and one it leads to, which must be of a higher tier. The row is the tank's tier. A line holds one tank a tier; any
+more, and tanks in no line, stand apart at the right. Links tell what has to be unlocked before a tank (`economy.rs`).
 Game and workbench show a tab for each nation, in the order in which the lines first name them.
 The workbench edits it on the page "Tech tree".
 

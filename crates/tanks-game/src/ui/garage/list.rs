@@ -5,7 +5,7 @@ use bevy::{
 };
 use tanks_core::{Assets as Files, Class, Tank};
 
-use super::{Garage, Sort, picked, ratings::damage};
+use super::{Garage, Sort, UNLOCKS, picked, ratings::damage};
 use crate::{
     Screen,
     session::Session,
@@ -178,6 +178,7 @@ fn wanted(tank: &Tank, garage: &Garage, setups: &Setups, search: &str, fits: boo
     (f.tiers.is_empty() || f.tiers.contains(&tank.shape.tier))
         && (f.classes.is_empty() || f.classes.contains(&tank.stats.class))
         && (tank.special || !f.special)
+        && (garage.lock(tank).is_none() || !f.owned)
         && (setups.favourite(&tank.shape.id) || !f.favourites)
         && (fits || !f.fitting)
         && plain(search)
@@ -235,13 +236,14 @@ fn arrange(
     }
     let pick = picked(&session);
     let key = format!(
-        "{:?}{:?}{:?}{pick:?}{}{:?}{}{:?}",
+        "{:?}{:?}{:?}{pick:?}{}{:?}{}{:?}{:?}",
         garage.filter,
         garage.sort,
         garage.viewed,
         typed.search,
         lobby.map(|l| (l.rules.tiers(l.tier), l.rules.special)),
         garage.solo,
+        garage.locked,
         files
             .tanks
             .iter()
@@ -255,7 +257,7 @@ fn arrange(
     let misfits: Vec<_> = files
         .tanks
         .iter()
-        .map(|t| garage.misfit(t, lobby?))
+        .map(|t| lobby.map_or_else(|| garage.lock(t), |l| garage.misfit(t, l)))
         .collect();
     let mut shown = 0;
     for (_, Card(i), mut node, mut chosen) in &mut cards {
@@ -274,6 +276,7 @@ fn arrange(
     for (Remark(i), mut text, mut color) in &mut remarks {
         let own = pick == Some(files.tanks[*i].shape.id.as_str());
         let (now, paint) = match misfits[*i] {
+            Some(UNLOCKS) => (UNLOCKS, GOOD),
             Some(why) => (why, BAD),
             None if own => ("Your tank", ACCENT),
             None if setups.favourite(&files.tanks[*i].shape.id) => ("Favourite", QUIET),
@@ -377,6 +380,8 @@ fn controls(
                 --
                 @small("Special", Act::OnlySpecial, f.special)
                 tips::Tip(tips::SPECIAL)
+                --
+                @small("Yours", Act::OnlyOwned, f.owned)
                 --
                 @small("Favourites", Act::OnlyFavourites, f.favourites)
                 --

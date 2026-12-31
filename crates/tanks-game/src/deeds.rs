@@ -1,22 +1,18 @@
-//! What the player has done with each tank, kept on this computer: battles, bests
-//! and medals. It is only to be proud of; nothing depends on it.
+//! What the player has done with each tank: battles, bests and medals. It is only
+//! to be proud of. The end of a battle is reckoned here, too, with its pay.
 
-use std::{collections::BTreeMap, fs, path::PathBuf};
+use std::collections::BTreeMap;
 
 use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
+use tanks_core::economy::{Sum, Work};
 use tanks_net::{Report, Score};
 use tanks_sim::Winner;
 
-use crate::{Screen, Step, args::Args, preferences, session::Battlefield, setups};
+use crate::{Screen, Step, account::Account, session::Battlefield};
 
 pub fn plugin(app: &mut App) {
-    // Tests neither depend on what the player has done nor add to it.
-    let test = app.world().resource::<Args>().shots.is_some();
-    let file = preferences::folder().map(|f| f.join("deeds.json"));
-    let deeds = file.filter(|_| !test).map(Deeds::open).unwrap_or_default();
-    app.insert_resource(deeds)
-        .init_resource::<Latest>()
+    app.init_resource::<Latest>()
         .add_systems(OnEnter(Screen::Battle), |mut latest: ResMut<Latest>| {
             *latest = default();
         })
@@ -154,47 +150,6 @@ impl Deed {
     }
 }
 
-#[derive(Resource, Clone, Debug, Default)]
-pub struct Deeds {
-    /// By the tank's id.
-    tanks: BTreeMap<String, Deed>,
-    file: Option<PathBuf>,
-}
-
-impl Deeds {
-    pub fn of(&self, tank: &str) -> Option<&Deed> {
-        self.tanks.get(tank)
-    }
-
-    /// A damaged file is set aside, as that with the setups is.
-    fn open(file: PathBuf) -> Self {
-        let tanks = match fs::read(&file) {
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => default(),
-            Err(e) => {
-                warn!("{} cannot be read: {e}", file.display());
-                return default();
-            }
-            Ok(text) => match serde_json::from_slice(&text) {
-                Ok(tanks) => tanks,
-                Err(_) if setups::set_aside(&file).is_ok() => default(),
-                Err(_) => return default(),
-            },
-        };
-        Self {
-            tanks,
-            file: Some(file),
-        }
-    }
-
-    fn save(&self) {
-        let Some(file) = &self.file else { return };
-        let text = serde_json::to_string_pretty(&self.tanks).unwrap_or_default();
-        if let Err(e) = setups::save(file, &text) {
-            warn!("{} cannot be written: {e}", file.display());
-        }
-    }
-}
-
 /// What came of the battle that has just ended.
 #[derive(Resource, Clone, Debug, Default)]
 pub struct Latest {
@@ -202,6 +157,9 @@ pub struct Latest {
     pub medals: Vec<Medal>,
     /// What was better than ever before with this tank.
     pub news: Vec<String>,
+    pub pay: Sum,
+    /// Whether a tank can be unlocked now that could not be before.
+    pub unlocks: bool,
 }
 
 /// `tiers` and `teams` are those of all tanks, in the order of `scores`.
@@ -246,7 +204,7 @@ fn earned(
     all.into_iter().filter(|m| m.1).map(|m| m.0).collect()
 }
 
-fn reckon(field: Res<Battlefield>, mut latest: ResMut<Latest>, mut deeds: ResMut<Deeds>) {
+fn reckon(field: Res<Battlefield>, mut latest: ResMut<Latest>, mut account: ResMut<Account>) {
     let Some((winner, scores)) = &field.over else {
         return;
     };
@@ -273,9 +231,23 @@ fn reckon(field: Res<Battlefield>, mut latest: ResMut<Latest>, mut deeds: ResMut
         spotted: own.spotted,
         hp,
     };
-    let deed = deeds.tanks.entry(tank.shape.id.clone()).or_default();
-    latest.news = deed.add(&feat, &latest.medals);
-    deeds.save();
+    let health: f32 = field.tanks.iter().map(|t| t.0.stock().stats.hp).sum();
+    let work = Work {
+        tier: tank.shape.tier,
+        damage: own.damage,
+        spotted: own.spotted,
+        blocked: own.blocked,
+        kills: own.kills,
+        health: health / field.tanks.len().max(1) as f32,
+        won,
+        bots: field.start.rules.bot_skill,
+        seconds: field.time,
+    };
+    latest.pay = work.pay();
+    let id = &tank.shape.id;
+    let before = account.affordable();
+    latest.news = account.earn(latest.pay, id, |deed| deed.add(&feat, &latest.medals));
+    latest.unlocks = account.affordable() > before;
 }
 
 #[cfg(test)]

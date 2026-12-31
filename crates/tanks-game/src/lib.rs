@@ -1,5 +1,6 @@
 //! The client: draws the battle, takes the player's input, and shows menus.
 
+mod account;
 mod aim;
 mod args;
 mod camera;
@@ -117,7 +118,13 @@ pub fn run() {
         )
         .add_systems(Update, come_forward.run_if(in_front))
         .insert_resource(args)
-        .insert_resource(ClearColor(world::SKY))
+        .add_plugins(game)
+        .run();
+}
+
+/// All but the engine. It needs the resource `Args`.
+fn game(app: &mut App) {
+    app.insert_resource(ClearColor(world::SKY))
         .insert_resource(Time::<Fixed>::from_hz(RATE as f64))
         .init_state::<Screen>()
         .configure_sets(
@@ -139,7 +146,212 @@ pub fn run() {
             aim::plugin,
             effects::plugin,
             sounds::plugin,
-            ui::plugin,
-        ))
-        .run();
+            (ui::plugin, account::plugin),
+        ));
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::{Duration, Instant};
+
+    use bevy::{
+        render::settings::Backends,
+        ui::UiGlobalTransform,
+        ui_widgets::{Activate, Button},
+        winit::WinitPlugin,
+    };
+    use tanks_core::economy::Sum;
+
+    use super::*;
+    use crate::account::Account;
+
+    /// Everything but a window, sound and a graphics card.
+    fn bare() -> App {
+        let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets");
+        // The game looks for its files from here.
+        std::env::set_current_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../..")).unwrap();
+        let mut app = App::new();
+        app.add_plugins(
+            DefaultPlugins
+                .set(RenderPlugin {
+                    render_creation: RenderCreation::Automatic(Box::new(WgpuSettings {
+                        backends: None::<Backends>,
+                        ..default()
+                    })),
+                    ..default()
+                })
+                .set(AssetPlugin {
+                    file_path: root.into(),
+                    ..default()
+                })
+                .disable::<WinitPlugin>()
+                .disable::<bevy::audio::AudioPlugin>()
+                .disable::<bevy::log::LogPlugin>(),
+        );
+        // As for screenshots: neither the player's files nor their usual port are touched.
+        app.insert_resource(args::Args {
+            shots: Some(default()),
+            ..default()
+        });
+        // What the sounds need of the plugin left out.
+        app.init_resource::<GlobalVolume>()
+            .init_asset::<AudioSource>();
+        app.add_plugins(game);
+        // Parts of the engine that draw a battle miss the graphics card.
+        app.set_error_handler(|error, context| {
+            let text = error.to_string();
+            let missing = text.contains("Resource does not exist");
+            assert!(missing, "{context}: {text}");
+        });
+        app.finish();
+        app.cleanup();
+        app
+    }
+
+    fn texts(app: &mut App) -> Vec<String> {
+        let mut all = app.world_mut().query::<&Text>();
+        let all = all.iter(app.world()).map(|t| t.0.clone());
+        all.filter(|t| !t.is_empty()).collect()
+    }
+
+    fn until_true(app: &mut App, done: impl Fn(&mut World) -> bool) {
+        let start = Instant::now();
+        while !done(app.world_mut()) {
+            let late = start.elapsed() > Duration::from_secs(40);
+            assert!(!late, "it does not come: {:#?}", texts(app));
+            app.update();
+            std::thread::sleep(Duration::from_millis(5));
+        }
+    }
+
+    /// Runs until a text begins with these words.
+    fn until(app: &mut App, words: &str) {
+        until_true(app, |world| {
+            let mut all = world.query::<&Text>();
+            all.iter(world).any(|t| t.0.starts_with(words))
+        });
+    }
+
+    fn says(world: &World, e: Entity, words: &str) -> bool {
+        let below = world.get::<Children>(e);
+        world.get::<Text>(e).is_some_and(|t| t.0 == words)
+            || below.is_some_and(|c| c.iter().any(|c| says(world, c, words)))
+    }
+
+    /// Presses the newest button with these words, as that lies on top.
+    fn press(app: &mut App, words: &str) {
+        let world = app.world_mut();
+        let mut buttons = world.query_filtered::<Entity, With<Button>>();
+        let all: Vec<Entity> = buttons.iter(world).collect();
+        let entity = all.into_iter().rfind(|b| says(world, *b, words));
+        let entity = entity.unwrap_or_else(|| panic!("no button {words}"));
+        world.trigger(Activate { entity });
+        app.update();
+        app.update();
+    }
+
+    /// Lets the fonts load, then finds words that stand outside the window or on others.
+    fn fits(app: &mut App, page: &str) {
+        for _ in 0..60 {
+            app.update();
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        let world = app.world_mut();
+        let mut windows = world.query::<&Window>();
+        let room = windows.single(world).unwrap().size();
+        let mut all = world.query::<(
+            &Text,
+            &ComputedNode,
+            &UiGlobalTransform,
+            &InheritedVisibility,
+            Option<&ChildOf>,
+        )>();
+        for (text, node, at, seen, parent) in all.iter(world) {
+            // What scrolls may lie outside.
+            let mut up = parent;
+            let mut rolls = false;
+            while let Some(p) = up {
+                rolls |= world.get::<ScrollPosition>(p.parent()).is_some()
+                    && world
+                        .get::<bevy::ui_widgets::ScrollArea>(p.parent())
+                        .is_some();
+                up = world.get::<ChildOf>(p.parent());
+            }
+            if text.0.is_empty() || rolls || node.is_empty() || !seen.get() {
+                continue;
+            }
+            let half = node.size() / 2.0 * node.inverse_scale_factor;
+            let at = at.translation * node.inverse_scale_factor;
+            let (from, to) = (at - half, at + half);
+            let inside = from.min_element() >= -1.0 && to.x <= room.x + 1.0 && to.y <= room.y + 1.0;
+            assert!(inside, "{page}: \"{}\" at {from} to {to} of {room}", text.0);
+        }
+    }
+
+    /// From the menu through the tech tree to a tank unlocked and picked, and through a
+    /// battle to its pay.
+    #[test]
+    fn a_tank_is_unlocked_and_a_battle_is_paid_for() {
+        let mut app = bare();
+        let pay = Sum {
+            experience: 700,
+            silver: 5_000,
+        };
+        let account = app.world().resource::<Account>().loose(pay);
+        app.insert_resource(account);
+        until(&mut app, "Ann");
+        assert!(texts(&mut app).contains(&"7,000 silver · 700 experience".into()));
+        fits(&mut app, "menu");
+
+        press(&mut app, "Play against bots");
+        until(&mut app, "Start the battle");
+        until(&mut app, "Can be unlocked");
+        assert!(texts(&mut app).contains(&"Locked".into()));
+        press(&mut app, "LT vz. 35");
+        until(
+            &mut app,
+            "Not yours yet. It costs 600 experience and 4,000 silver.",
+        );
+
+        fits(&mut app, "lobby");
+
+        press(&mut app, "Tech tree");
+        until(&mut app, "LT vz. 35: 600 experience and 4,000 silver");
+        let texts_ = texts(&mut app);
+        for theme in ["Raptors", "Siege", "Casemates"] {
+            assert!(!texts_.iter().any(|t| t == theme));
+        }
+        press(&mut app, "Unlock it");
+        until(&mut app, "Your tank: LT vz. 35");
+        let account = app.world().resource::<Account>();
+        assert!(account.owns("t2-lt-vz-35"));
+        assert_eq!((account.silver(), account.experience()), (3_000, 100));
+
+        // Each nation's page, and then back out.
+        for nation in ["Germany", "Turkey", "Other nations", "Czechoslovakia"] {
+            press(&mut app, nation);
+            until(&mut app, "White: yours.");
+            fits(&mut app, nation);
+        }
+        press(&mut app, "To the garage");
+        press(&mut app, "My garage");
+        until(&mut app, "Back to the lobby");
+        fits(&mut app, "my garage");
+        press(&mut app, "Back to the lobby");
+        until(&mut app, "Start the battle");
+
+        // Paid by the second, as nothing is hit.
+        press(&mut app, "Start the battle");
+        until_true(&mut app, |world| {
+            let field = world.get_resource::<session::Battlefield>();
+            field.is_some_and(|f| f.time > 5.0)
+        });
+        let mut session = app.world_mut().resource_mut::<session::Session>();
+        session.send(tanks_net::ClientMsg::EndMatch);
+        until(&mut app, "Earned: ");
+        let account = app.world().resource::<Account>();
+        assert!(account.experience() > 100 && account.silver() > 3_000);
+        assert_eq!(account.deed("t2-lt-vz-35").unwrap().battles, 1);
+        fits(&mut app, "result");
+    }
 }

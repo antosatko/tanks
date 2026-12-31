@@ -22,7 +22,9 @@ session, the battlefield and the tanks; nothing in the game depends on it.
 | `report.rs` | the card when the own tank is destroyed; the result's page "Your battle" |
 | `preferences.rs` `saved.rs` | name, address, tank, bot skill, hints, volume and mouse preferences: `tanks/player.txt` in the user's settings folder |
 | `setups.rs` (beside `ui.rs`) | each tank's paint and upgrades, and the favourites: `tanks/setups.json` in the same folder |
-| `deeds.rs` (beside `ui.rs`) | battles, bests, medals and gun marks of each tank: `tanks/deeds.json` in the same folder |
+| `account.rs` (beside `ui.rs`) | silver, experience, owned tanks and records of each account: `tanks/accounts.json` in the same folder |
+| `deeds.rs` (beside `ui.rs`) | battles, bests, medals and gun marks of each tank, and the reckoning after a battle |
+| `garage/offer.rs` | what the account holds, and the price of a tank |
 
 ## Rules
 
@@ -58,14 +60,36 @@ The middle, 190 px to each side of the cross, stays free of boxes.
 
 "Play against bots" hosts on a free port for one player, with a lobby of 600 s so
 that the player starts the match. The match tier follows the tank picked, so every
-tank fits, except the special ones, which wait for the rule "Special tanks" (off at first,
+tank of the account fits, except the special ones, which wait for the rule "Special tanks" (off at first,
 remembered once changed). In other games, tanks outside the match's tiers can be viewed but are
 dimmed, say why, and are not sent to the server.
 
 ## Tech tree
 
-The button "Tech tree" in the lobby lays `garage/tree.rs` over it: `tree.json` as lines from tier I down, lights left. A
-click chooses a tank as in the list; pale ones do not fit the match. Esc closes it.
+The button "Tech tree" in the lobby lays `garage/tree.rs` over it: `tree.json` as columns from tier I down, lights left.
+A click chooses a tank as in the list; pale ones do not fit the match. White names are the player's, green ones can be
+unlocked at once, grey ones are locked. Esc closes it. `tree::ways` in `tanks-core` finds how a line runs, so that none
+passes behind a tank it does not lead to; the workbench does the same in `app.js`.
+
+## Accounts and what they earn
+
+An account is a name on this computer, without a password. The menu's box at the top right changes between them and
+begins new ones; the settings rename one. Accounts live only in the client: the server neither knows nor checks them.
+Before there were accounts, records were in `deeds.json`; the first account takes them over. A damaged file is set aside
+like that of the setups. Paints, upgrades and favourites belong to the computer, not to an account.
+
+The rules are in `economy.rs` of `tanks-core`:
+
+- A battle that is seen to its end brings experience and silver for damage, spotting, blocked shells and kills, measured
+  by the mean health of the tanks in it; half as much again for a victory, 0.8 with easy bots and 1.25 with hard ones.
+  Silver also grows with the tank's tier.
+- Tier I tanks in the tree are everybody's. Any other is unlocked in one step, for experience and silver, from a tank
+  that leads to it; tiers skipped on the way are paid for in experience, too.
+- What nothing leads to, apart or at the head of a nation, costs silver only, but twice as much.
+- An average bot's pay takes about 100 battles from tier I to tier X.
+
+A tank that is locked can be viewed and painted, but not picked. If a match has no tier the account owns a tank of, the
+server gives one at random, as to anybody without a choice. `--all-tanks` lets every tank be played.
 
 ## My garage
 
@@ -104,6 +128,9 @@ look as a `paint::Coat`.
 `assets/tanks/thumbs/<id>.webp`. Without one, a card shows the tier instead.
 
 ## Trying it
+
+The test in `tanks-game`'s `lib.rs` runs the client without window, sound and graphics card: from the menu through the
+tech tree to a battle and its pay, and checks that no words leave a window of 1280 x 720.
 
 `--shots <folder> <seconds>... --size 2560x1440 --press "Play against bots"`
 runs hidden and saves pictures. `--press` also takes `Esc`, `find:<words>`,

@@ -12,13 +12,13 @@ use super::{
     garage::{
         Garage, Pad, Ratings, Tab, detail, list,
         mine::{self, Beneath, Page},
-        picked, tiers,
+        offer, picked, tiers,
     },
     rules::Rule,
     theme::*,
     tips,
 };
-use crate::{Screen, deeds::Deeds, session::Session};
+use crate::{Screen, account::Account, session::Session};
 
 pub fn plugin(app: &mut App) {
     app.add_systems(OnEnter(Screen::Lobby), open.run_if(not(mine::open)))
@@ -158,14 +158,14 @@ fn refresh(
     session: Res<Session>,
     garage: Res<Garage>,
     ratings: Res<Ratings>,
-    deeds: Res<Deeds>,
+    account: Res<Account>,
     mut rated: Local<bool>,
     mut sections: Query<(Entity, &Section, &mut Shown)>,
     mut chat: Query<&mut Node, With<ChatLine>>,
     mut commands: Commands,
 ) {
     let fresh = sections.iter().any(|s| s.2.0.is_none()) || *rated != ratings.ready();
-    if !(fresh || session.is_changed() || garage.is_changed()) {
+    if !(fresh || session.is_changed() || garage.is_changed() || account.is_changed()) {
         return;
     }
     *rated = ratings.ready();
@@ -194,7 +194,9 @@ fn refresh(
             Section::Head => format!("{}{fits:?}{solo}", lobby.map),
             Section::Title => {
                 let odd = lobby.rules.special;
-                format!("{:?}{:?}{fits:?}{odd}", garage.viewed, picked(&session))
+                let (purse, lock) = (offer::purse(&account), viewed.map(|t| garage.lock(t)));
+                let own = picked(&session);
+                format!("{:?}{own:?}{fits:?}{odd}{purse}{lock:?}", garage.viewed)
             }
             Section::Action => {
                 format!(
@@ -207,8 +209,13 @@ fn refresh(
             Section::Tabs => format!("{tab:?}{}", lobby.players.len()),
             Section::Side => match tab {
                 Tab::Tank => format!(
-                    "{:?}{fits:?}{}{admin}{}{}",
-                    garage.viewed, garage.exact, *rated, lobby.rules.special
+                    "{:?}{fits:?}{}{admin}{}{}{}{:?}",
+                    garage.viewed,
+                    garage.exact,
+                    *rated,
+                    lobby.rules.special,
+                    offer::purse(&account),
+                    viewed.map(|t| garage.lock(t))
                 ),
                 Tab::Players => format!("{:?}{:?}", lobby.players, session.chat),
                 Tab::Rules => format!("{:?}{admin}{}", lobby.rules, garage.more_rules),
@@ -220,12 +227,17 @@ fn refresh(
         shown.0 = Some(key);
         let scenes: Vec<Box<dyn Scene>> = match section {
             Section::Head => vec![Box::new(head(&session, lobby, solo))],
-            Section::Title => title(&session, &garage, lobby, viewed.map(|t| &**t)),
+            Section::Title => {
+                let mut all: Vec<Box<dyn Scene>> =
+                    vec![Box::new(words(offer::purse(&account), 16.0, GOOD))];
+                all.extend(title(&session, &garage, lobby, viewed.map(|t| &**t)));
+                all
+            }
             Section::Action => action(lobby, &files.maps, admin, solo, ready),
             Section::Tabs => vec![Box::new(tabs(lobby, tab, solo))],
             Section::Side => match (tab, viewed) {
                 (Tab::Tank, Some(tank)) => {
-                    detail::scenes(tank, &session, &garage, &ratings, &deeds)
+                    detail::scenes(tank, &session, &garage, &ratings, &account)
                 }
                 (Tab::Tank, None) => vec![Box::new(words("Choose a tank on the left.", 16.0, INK))],
                 (Tab::Players, _) => players(&session, lobby),
@@ -320,11 +332,13 @@ fn title(
     let files = session.files.as_ref();
     let own = picked(session).and_then(|id| files?.tank(id));
     let own = own.filter(|t| garage.misfit(t, lobby).is_none());
-    let (line, color) = match (garage.misfit(tank, lobby), own) {
-        (Some(why), Some(own)) => (
-            format!("{why} for this match. You will play {}.", own.shape.name),
-            BAD,
-        ),
+    let why = match garage.misfit(tank, lobby) {
+        Some(_) if garage.lock(tank).is_some() => Some("Not yours yet".to_string()),
+        Some(why) => Some(format!("{why} for this match")),
+        None => None,
+    };
+    let (line, color) = match (why, own) {
+        (Some(why), Some(own)) => (format!("{why}. You will play {}.", own.shape.name), BAD),
         (Some(why), None) => (
             format!("{why}. Without a choice, you get a tank at random."),
             BAD,
