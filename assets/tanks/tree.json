@@ -28,7 +28,8 @@
   {"name": "Artillery", "nation": "Switzerland", "tanks": ["t6-pz-hb-155"]},
   {"name": "Mediums", "nation": "Romania", "tanks": ["t9-tr-38"]},
   {"name": "Heavies", "nation": "Romania", "tanks": ["t8-tr-60"]},
-  {"name": "Heavies", "nation": "Poland", "tanks": ["t9-hetman", "t10-x103d"]},
+  {"name": "Mediums", "nation": "Poland", "tanks": ["t8-t-52"]},
+  {"name": "Heavies", "nation": "Poland", "tanks": ["t8-cihla", "t9-hetman", "t10-x103d"]},
   {"name": "France", "nation": "Other nations", "tanks": ["t5-char-g1", "t9-vercors"]},
   {"name": "Britain", "nation": "Other nations", "tanks": ["t8-cotswold"]},
   {"name": "Sweden", "nation": "Other nations", "tanks": ["t10-kebne"]},
@@ -98,6 +99,7 @@
   ["t2-praga-mt-vz-30", "t3-lt-vz-28"],
   ["t7-skoda-t-40", "t9-tvp-vz-44-futura"],
   ["t9-tvp-vz-44-futura", "t9-tvp-115"],
-  ["t7-76-2-mm-shh-6-3-900-lp", "t9-vz-44-futura"]
+  ["t7-76-2-mm-shh-6-3-900-lp", "t9-vz-44-futura"],
+  ["t8-cihla", "t9-hetman"]
  ]
 }
