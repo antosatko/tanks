@@ -27,8 +27,8 @@
     {
      "kind": "ap",
      "pen": [
-      32,
-      24
+      42,
+      31
      ],
      "damage": 10,
      "module_damage": 6,

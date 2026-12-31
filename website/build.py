@@ -40,7 +40,7 @@ def plates(tank):
                     "tris": [x for t in group["tris"] for x in t[:3]], "thick": [t[3] for t in group["tris"]]})
     for m in tank["modules"]:
         if m["kind"].startswith("track"):
-            out.append({"node": m["node"], "layer": "track", "box": [round(x * 1000) for x in (*m["min"], *m["max"])]})
+            out.append({"node": m["node"], "layer": "track", "mm": balance.track(tank), "box": [round(x * 1000) for x in (*m["min"], *m["max"])]})
     return out
 
 

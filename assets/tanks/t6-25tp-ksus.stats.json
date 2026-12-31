@@ -2,7 +2,7 @@
  "id": "t6-25tp-ksus",
  "tier": 5,
  "class": "medium",
- "hp": 730,
+ "hp": 740,
  "speed": 42,
  "reverse": 16,
  "power": 296,
@@ -27,8 +27,8 @@
     {
      "kind": "ap",
      "pen": [
-      110,
-      102
+      125,
+      115
      ],
      "damage": 145,
      "module_damage": 94,
@@ -39,8 +39,8 @@
     {
      "kind": "apcr",
      "pen": [
-      132,
-      123
+      149,
+      139
      ],
      "damage": 116,
      "module_damage": 76,

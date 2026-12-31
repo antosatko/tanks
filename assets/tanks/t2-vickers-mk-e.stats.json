@@ -2,7 +2,7 @@
  "id": "t2-vickers-mk-e",
  "tier": 2,
  "class": "medium",
- "hp": 330,
+ "hp": 340,
  "speed": 41,
  "reverse": 16,
  "power": 66,
@@ -16,7 +16,7 @@
  },
  "guns": [
   {
-   "reload": 5.1,
+   "reload": 4.9,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.0,
@@ -27,8 +27,8 @@
     {
      "kind": "ap",
      "pen": [
-      41,
-      37
+      52,
+      46
      ],
      "damage": 59,
      "module_damage": 38,

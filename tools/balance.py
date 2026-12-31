@@ -241,6 +241,7 @@ POINTS = {
     # 0.84 times in 95, its first as a tank destroyer.
     "t7-katzchen-38t": (6, 12),
     # From 400 battles of bots on 2026-12-31: the damage of their battles, as a multiple of the tier's.
+    "t2-kosmaj": (2, -21),  # Its armour was cut on purpose: health and gun do not make up for it.
     "t2-t-12": (2, 12),  # 0.74
     "t6-smk": (5, -12),  # 1.29
     "t6-shptk-vz-40": (6, -6),  # 1.44
@@ -328,6 +329,11 @@ def engine_kw(e):
 BOX = [(0, 2, 6, 4), (1, 5, 7, 3), (0, 4, 5, 1), (2, 3, 7, 6), (0, 1, 3, 2), (4, 6, 7, 5)]
 
 
+def track(tank):
+    """Millimetres that a track costs a shell."""
+    return COMBAT["track"] + COMBAT["track_per_tier"] * tank["tier"]
+
+
 def surfaces(tank):
     """(node, kind, points, triangles) of the armour and of the two tracks."""
     for g in tank["armor"]:
@@ -336,7 +342,7 @@ def surfaces(tank):
         if m["kind"].startswith("track"):
             lo, hi = m["min"], m["max"]
             points = [[(lo, hi)[i >> 2][0], (lo, hi)[i >> 1 & 1][1], (lo, hi)[i & 1][2]] for i in range(8)]
-            tris = [t for a, b, c, d in BOX for t in ((a, b, c, 0), (a, c, d, 0))]
+            tris = [t for a, b, c, d in BOX for t in ((a, b, c, track(tank)), (a, c, d, track(tank)))]
             yield m["node"], m["kind"], points, tris
 
 
@@ -418,7 +424,7 @@ def hit_effect(way, shell, calibre, pen):
         return chance + (1 - chance) * max(0, COMBAT["he_stopped"] - COMBAT["he_armour"] * thick / shell["damage"])
     need, fade = 0, 0
     for what, thick, cos, gap in way:
-        cost = COMBAT["track"] if what.startswith("track") else plate(thick, cos, kind, calibre)
+        cost = thick if what.startswith("track") else plate(thick, cos, kind, calibre)
         if cost is None:
             return 0
         need += cost
@@ -482,11 +488,16 @@ def shell(kind, pen, damage, velocity, mass, radius=0):
             "velocity": round(velocity), "mass": float(f"{mass:.3g}"), "radius": round(radius, 1)}
 
 
+def lifted(tier):
+    """How much more than its share of the tier's armour a cannon pierces."""
+    return T["cannon_lift"][tier - 1]
+
+
 def cannon_shells(gun, cls, tier, first):
     d, rules = gun["caliber"], T["shells"]
     v0, mass = muzzle_velocity(gun), PHYS["shell_mass"] * d ** 3
     real = [demarre(speed_at(v0, mass, d, x), mass, d) for x in (100, 500)]
-    pen = fit("pen", cls, tier, real[0], FIT["pen"])
+    pen = fit("pen", cls, tier, real[0], FIT["pen"]) * lifted(tier)
     pens = [pen, pen * real[1] / real[0]]
     alpha = fit("alpha", cls, tier, raw_alpha(d), FIT["alpha"])
     if is_auto(gun):
@@ -692,7 +703,9 @@ def budget(tank, stats, taken):
     dpm = s["damage"] * g["burst"] * n * 60 / g["reload"]
     best = 0
     for sh in g["shells"]:
-        share = mix(reference_open(w["reference_front"], tier, sh["pen"][0]), reference_open(w["reference_side"], tier, sh["pen"][0]))
+        # All cannons got their lift, so none pays for it.
+        pen = sh["pen"][0] / (lifted(tier) if tank["guns"][0]["kind"] == "cannon" and sh["kind"] != "he" else 1)
+        share = mix(reference_open(w["reference_front"], tier, pen), reference_open(w["reference_side"], tier, pen))
         if sh["kind"] == "he":
             share += (1 - share) * COMBAT["he_stopped"] * .6
         best = max(best, share * sh["damage"] / s["damage"])
@@ -972,7 +985,7 @@ def ruled(tank, cls, taken):
     for i in main_guns(tank) if "pen" in over else ():
         for s in stats["guns"][i]["shells"]:
             if s["kind"] in over["pen"]:
-                s["pen"] = [over["pen"][s["kind"]]] * 2
+                s["pen"] = [round(over["pen"][s["kind"]] * lifted(stats["tier"]))] * 2
     if extra(tank):
         more = math.exp(extra(tank) / 200)
         stats["hp"] = int(round(stats["hp"] * more / 10) * 10)

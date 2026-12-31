@@ -2,7 +2,7 @@
  "id": "t2-praga-mt-vz-30",
  "tier": 2,
  "class": "light",
- "hp": 270,
+ "hp": 290,
  "speed": 51,
  "reverse": 20,
  "power": 90,
@@ -16,7 +16,7 @@
  },
  "guns": [
   {
-   "reload": 4.5,
+   "reload": 4.2,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 1.7,
@@ -27,8 +27,8 @@
     {
      "kind": "ap",
      "pen": [
-      41,
-      35
+      51,
+      44
      ],
      "damage": 42,
      "module_damage": 27,
@@ -39,8 +39,8 @@
     {
      "kind": "apcr",
      "pen": [
-      49,
-      42
+      62,
+      53
      ],
      "damage": 33,
      "module_damage": 22,

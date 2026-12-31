@@ -2,7 +2,7 @@
  "id": "t7-pz-47",
  "tier": 6,
  "class": "light",
- "hp": 860,
+ "hp": 850,
  "speed": 56,
  "reverse": 23,
  "power": 277,
@@ -16,7 +16,7 @@
  },
  "guns": [
   {
-   "reload": 5.6,
+   "reload": 5.7,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.0,
@@ -27,8 +27,8 @@
     {
      "kind": "ap",
      "pen": [
-      118,
-      109
+      130,
+      120
      ],
      "damage": 151,
      "module_damage": 98,
@@ -39,8 +39,8 @@
     {
      "kind": "apcr",
      "pen": [
-      142,
-      131
+      156,
+      145
      ],
      "damage": 121,
      "module_damage": 79,

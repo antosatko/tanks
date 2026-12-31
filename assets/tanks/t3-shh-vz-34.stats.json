@@ -16,7 +16,7 @@
  },
  "guns": [
   {
-   "reload": 16.9,
+   "reload": 16.7,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 4.2,
@@ -39,8 +39,8 @@
     {
      "kind": "heat",
      "pen": [
-      40,
-      40
+      50,
+      50
      ],
      "damage": 97,
      "module_damage": 63,

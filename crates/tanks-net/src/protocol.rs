@@ -115,7 +115,8 @@ pub struct LobbyState {
     /// The next map, and the tier drawn for it.
     pub map: String,
     pub tier: u8,
-    /// Seconds until the match starts, or none while one is being played.
+    /// Seconds until the match starts, or none while one is being played. Means nothing
+    /// if the rules leave the start to an admin.
     pub starts_in: Option<u32>,
     pub players: Vec<LobbyPlayer>,
 }

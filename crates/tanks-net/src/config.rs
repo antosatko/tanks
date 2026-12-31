@@ -61,6 +61,7 @@ tier_max = 10
 # The tier matches are built around. 0 draws one for every match.
 tier = 0
 # How far from that tier a tank may be. 0 is one exact tier, 9 is everything.
+# With 1, matches up to tier 3 are of one exact tier all the same.
 tier_spread = 1
 # Whether the weird and unbelievable tanks may play, for players and bots.
 special = false
@@ -73,6 +74,8 @@ bots = true
 bot_skill = "normal"
 # Seconds.
 time_limit = 900
+# Until the next match starts by itself, or sooner when all are ready. 0 leaves
+# every start to an admin.
 lobby_time = 30
 countdown = 10
 # Seconds one tank needs to capture a base. Up to three are quicker.

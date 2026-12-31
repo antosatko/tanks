@@ -22,6 +22,7 @@ use tanks_sim::{
 
 use crate::{
     Screen, Step,
+    aim::Aim,
     controls::Wishes,
     mine::Mine,
     paint::{Burnt, Coat},
@@ -70,19 +71,6 @@ pub struct Tanks {
     newest: u32,
     /// The moment being shown, in the server's steps.
     shown: f32,
-}
-
-fn between(a: &Body, b: &Body, t: f32) -> Body {
-    Body {
-        pos: a.pos.lerp(b.pos, t),
-        yaw: a.yaw + wrap(b.yaw - a.yaw) * t,
-        speed: a.speed.lerp(b.speed, t),
-        spin: a.spin.lerp(b.spin, t),
-        slide: a.slide.lerp(b.slide, t),
-        tilt: a.tilt.lerp(b.tilt, t),
-        up: a.up.lerp(b.up, t).normalize(),
-        rise: b.rise,
-    }
 }
 
 /// The root of a tank's model, by its seat.
@@ -271,6 +259,7 @@ fn glide(
     fixed: Res<Time<Fixed>>,
     field: Res<Battlefield>,
     wishes: Res<Wishes>,
+    aim: Res<Aim>,
     session: Res<Session>,
     mut tanks: ResMut<Tanks>,
     mut mine: ResMut<Mine>,
@@ -288,6 +277,11 @@ fn glide(
         off * (dt * 3.0).min(1.0)
     };
     let shown = tanks.shown;
+    // The gun follows the eye with every picture, not only with every step.
+    let mut input = wishes.input;
+    if !input.hold {
+        input.aim = aim.point;
+    }
 
     for (i, t) in tanks.list.iter_mut().enumerate() {
         let own = Some(i) == field.you && t.hp > 0;
@@ -301,11 +295,10 @@ fn glide(
         if let Some((late, next)) = t.past.get(1) {
             let early = t.past[0].0;
             let share = ((shown - early as f32) / (late - early) as f32).clamp(0.0, 1.0);
-            pose.body = between(&pose.body, &next.body, share);
+            pose.body = pose.body.towards(&next.body, share);
             turn(&mut pose, next, share);
         }
-        if own && let Some(v) = mine.now(&wishes.input, fixed.overstep().as_secs_f32(), dt, &field)
-        {
+        if own && let Some(v) = mine.now(&input, fixed.overstep().as_secs_f32(), dt, &field) {
             pose.body = v.body;
             pose.guns = v.guns.iter().map(|g| (g.yaw, g.pitch)).collect();
             (t.shell, t.spread) = (v.guns[0].shell, v.spread(0));

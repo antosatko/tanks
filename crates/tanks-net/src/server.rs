@@ -76,6 +76,14 @@ pub struct Server {
     log: bool,
 }
 
+/// Seconds until a match starts by itself: forever, if that is left to an admin.
+fn wait(rules: &Rules) -> f32 {
+    match rules.lobby_time {
+        0 => f32::INFINITY,
+        s => s as f32,
+    }
+}
+
 impl Server {
     pub fn new(config: ServerConfig, assets: Assets, host_is_admin: bool) -> Result<Self, String> {
         let address = SocketAddr::from(([0, 0, 0, 0], config.port));
@@ -92,7 +100,7 @@ impl Server {
         if assets.maps.is_empty() || assets.tanks.is_empty() {
             return Err("There are no maps or no tanks in the assets.".into());
         }
-        let left = config.rules.lobby_time as f32;
+        let left = wait(&config.rules);
         let mut server = Self {
             link: RenetServer::new(channels()),
             transport,
@@ -282,7 +290,11 @@ impl Server {
                 self.config.rules = rules.sane();
                 self.draw_tier();
                 if let Phase::Lobby { left } = &mut self.phase {
-                    *left = left.max(10.0);
+                    // A clock turned on or off counts anew.
+                    *left = match wait(&self.config.rules) {
+                        all if all.is_finite() && left.is_finite() => left.max(10.0),
+                        all => all,
+                    };
                 }
                 self.say(format!("{name} changed the rules"));
                 self.tell_lobby();
@@ -447,13 +459,13 @@ impl Server {
         match &mut self.phase {
             Phase::Lobby { left } => {
                 if people == 0 {
-                    *left = self.config.rules.lobby_time as f32;
+                    *left = wait(&self.config.rules);
                     return;
                 }
                 let before = left.ceil();
                 *left -= DT;
                 let everyone = self.players.values().all(|p| !p.joined || p.ready);
-                if everyone {
+                if everyone && left.is_finite() {
                     *left = left.min(3.0);
                 }
                 let (left, second) = (*left, left.ceil() != before);
@@ -492,7 +504,7 @@ impl Server {
     fn back_to_lobby(&mut self) {
         self.record();
         self.phase = Phase::Lobby {
-            left: self.config.rules.lobby_time as f32,
+            left: wait(&self.config.rules),
         };
         self.map += 1;
         self.draw_tier();

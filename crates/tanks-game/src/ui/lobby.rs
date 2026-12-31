@@ -244,9 +244,10 @@ fn status(session: Res<Session>, garage: Res<Garage>, mut texts: Query<&mut Text
     let all = lobby.players.len();
     let now = match lobby.starts_in {
         None => "A match is being played. You can choose a tank for the next one.".to_string(),
-        // Alone, only a player who has long gone away meets the clock.
-        Some(s) if garage.solo && s > 60 => String::new(),
-        Some(s) if garage.solo => format!("Starts in {s} s"),
+        Some(_) if garage.solo => String::new(),
+        Some(_) if lobby.rules.lobby_time == 0 => {
+            format!("The host starts the battle. {ready} of {all} are ready.")
+        }
         Some(s) => format!("Starts in {s} s, or at once when all are ready ({ready} of {all})"),
     };
     if text.0 != now {

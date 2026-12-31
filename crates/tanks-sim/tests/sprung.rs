@@ -5,7 +5,7 @@ use tanks_core::{
     Assets, GroundKind, MapDef, Rules,
     map::{BoxDef, ObjectKind},
 };
-use tanks_sim::{Battle, DT, Entry, Ground, Input, drive::Body};
+use tanks_sim::{Battle, DT, Entry, Ground, Input, drive::Body, gunnery::lay};
 
 /// Two tanks on land of this shape by z, the second out of the way, and maybe a wall.
 fn field(tanks: [&str; 2], land: impl Fn(f32) -> f32, wall: Option<Vec3>) -> Battle {
@@ -172,4 +172,44 @@ fn ruts_rock_it_on_grass_and_not_on_a_road() {
         });
     }
     assert!(rock[0] < 0.005 && rock[1] > rock[0] * 1.5, "{rock:?}");
+}
+
+/// Radians that the gun is off what it aims at, at the worst, looked at between steps too.
+fn strays(tank: &str) -> f32 {
+    let mut b = field([tank; 2], |_| 0.0, None);
+    let aim = Vec3::new(30.0, 1.5, -300.0);
+    let mut worst = 0.0f32;
+    for i in 0..(9.0 / DT) as usize {
+        let at = i as f32 * DT;
+        // Settles on the aim, drives off, stops at once and rocks.
+        let throttle = f32::from((4.0..6.5).contains(&at));
+        b.set_input(
+            0,
+            Input {
+                throttle,
+                aim,
+                ..Input::default()
+            },
+        );
+        b.step(DT);
+        for since in [0.0, 0.004, 0.012, 0.025] {
+            let v = b.vehicles[0].between_steps(&b.ground, since, DT);
+            if at > 4.0 {
+                let pivot = Vec3::from(v.places.guns[0].translation);
+                let (want, _) = lay(pivot, aim, v.shell(0).velocity);
+                worst = worst.max(want.angle_between(v.bore(0)));
+            }
+        }
+    }
+    worst
+}
+
+#[test]
+fn the_gun_stays_on_its_aim_while_the_hull_rocks() {
+    for tank in ["t2-kosmaj", "t6-skoda-t-25", "t10-t-55a"] {
+        let off = strays(tank);
+        println!("{tank}: {:.2} mrad", off * 1000.0);
+        // A pixel or so in the usual view.
+        assert!(off < 0.001, "{tank}: {off}");
+    }
 }

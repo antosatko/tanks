@@ -1,12 +1,12 @@
 //! How a tank drives. The client runs the same step ahead of the server for
 //! the player's own tank, so it depends on nothing but its arguments.
 
-use glam::{Affine3A, Mat3A, Vec2, Vec3};
+use glam::{Affine3A, FloatExt, Mat3A, Vec2, Vec3};
 use tanks_core::{GroundKind, Tank};
 
 use crate::{
     armor::Places,
-    geom::{Rect2, approach, facing, turn},
+    geom::{Rect2, approach, facing, turn, wrap},
     ground::Ground,
     gunnery::GRAVITY,
 };
@@ -157,6 +157,20 @@ impl Body {
         };
         (body.up, body.pos.y) = body.rest(ground, tank);
         body
+    }
+
+    /// A share of the way from here to another place.
+    pub fn towards(&self, to: &Self, share: f32) -> Self {
+        Self {
+            pos: self.pos.lerp(to.pos, share),
+            yaw: self.yaw + wrap(to.yaw - self.yaw) * share,
+            speed: self.speed.lerp(to.speed, share),
+            spin: self.spin.lerp(to.spin, share),
+            slide: self.slide.lerp(to.slide, share),
+            tilt: self.tilt.lerp(to.tilt, share),
+            up: self.up.lerp(to.up, share).normalize(),
+            rise: to.rise,
+        }
     }
 
     pub fn flat(&self) -> Vec2 {

@@ -191,14 +191,13 @@ impl Mine {
         dt: f32,
         field: &Battlefield,
     ) -> Option<Vehicle> {
-        let mut v = self.tank.clone()?;
-        v.input = *input;
+        let tank = self.tank.as_mut()?;
+        let held = std::mem::replace(&mut tank.input, *input);
         if field.countdown > 0.0 {
-            (v.input.throttle, v.input.turn) = (0.0, 0.0);
+            (tank.input.throttle, tank.input.turn) = (0.0, 0.0);
         }
-        if since > 1e-4 {
-            v.step(&field.ground, since);
-        }
+        let mut v = tank.between_steps(&field.ground, since, DT);
+        tank.input = held;
         for gun in &mut v.guns {
             gun.reload = (gun.reload - since).max(0.0);
         }

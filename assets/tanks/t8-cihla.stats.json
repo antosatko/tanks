@@ -2,7 +2,7 @@
  "id": "t8-cihla",
  "tier": 8,
  "class": "heavy",
- "hp": 1440,
+ "hp": 1450,
  "speed": 37,
  "reverse": 13,
  "power": 731,
@@ -27,8 +27,8 @@
     {
      "kind": "ap",
      "pen": [
-      196,
-      187
+      208,
+      199
      ],
      "damage": 345,
      "module_damage": 224,

@@ -24,7 +24,7 @@ skirts and mudguards. The angle between shell and plate makes it thicker:
 
 - AP and APCR over 2 times as wide as the plate turn towards it more; over 3
   times, they cannot bounce.
-- Tracks cost 20 mm and take the hit.
+- A track costs a shell 2 mm and 1 more for each tier of the tank, and takes the hit.
 - A shell through spaced plates alone hurts the tank if it then comes to the inner
   side of a `main` plate: it is inside. Through a mudguard it flies on.
 - Penetration falls with distance. It and damage vary by up to 20%.

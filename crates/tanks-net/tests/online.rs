@@ -199,6 +199,41 @@ fn a_match_from_the_lobby_to_its_end() {
     running.join().unwrap().unwrap();
 }
 
+#[test]
+fn without_a_clock_only_an_admin_starts() {
+    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets");
+    let port = 27396;
+    let config = ServerConfig {
+        port,
+        records: String::new(),
+        rules: Rules {
+            lobby_time: 0,
+            ..Rules::default()
+        },
+        ..ServerConfig::default()
+    };
+    let stop = Arc::new(AtomicBool::new(false));
+    let server = Server::new(config, Assets::load(root).unwrap(), true).unwrap();
+    let running = thread::spawn({
+        let stop = stop.clone();
+        move || server.run(stop)
+    });
+    let mut a = Player::join(port, "Ann");
+    wait(&mut [&mut a], "admin rights", |p| p[0].admin);
+    // All are ready, which makes a server with a clock start after 3 s.
+    a.client.send(&ClientMsg::Ready(true));
+    let begun = Instant::now();
+    while begun.elapsed() < Duration::from_secs(4) {
+        a.update();
+        thread::sleep(Duration::from_millis(16));
+    }
+    assert!(a.lobby.as_ref().unwrap().players[0].ready && a.start.is_none());
+    a.client.send(&ClientMsg::StartNow);
+    wait(&mut [&mut a], "the start", |p| p[0].start.is_some());
+    stop.store(true, Ordering::Relaxed);
+    running.join().unwrap().unwrap();
+}
+
 /// Runs a server with one player and one bot until the player has a tank.
 fn duel(
     port: u16,

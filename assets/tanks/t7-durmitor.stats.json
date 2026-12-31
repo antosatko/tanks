@@ -27,8 +27,8 @@
     {
      "kind": "ap",
      "pen": [
-      148,
-      139
+      160,
+      150
      ],
      "damage": 216,
      "module_damage": 141,
@@ -39,8 +39,8 @@
     {
      "kind": "apcr",
      "pen": [
-      178,
-      167
+      192,
+      180
      ],
      "damage": 173,
      "module_damage": 112,

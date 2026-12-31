@@ -7,8 +7,11 @@ use tanks_core::{Layer, ModuleKind, ShellKind, TankShape, tank::ShellStats};
 
 use crate::geom::{into_frame, ray_box, ray_tri};
 
-/// What a track takes off a shell's penetration, in mm.
-const TRACK: f32 = 15.0;
+/// What a track takes off a shell's penetration, in mm: light tanks run on thin ones,
+/// or their sides would be stronger than their fronts.
+fn track(tier: u8) -> f32 {
+    2.0 + f32::from(tier)
+}
 
 /// Which moving part something is fixed to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -50,6 +53,8 @@ pub struct Armor {
     pub modules: Vec<(ModuleKind, Node, Vec3, Vec3)>,
     /// Middles of main plates with their normals: what a gunner may aim at.
     pub marks: Vec<(Node, Vec3, Vec3)>,
+    /// What each of its tracks takes off a shell's penetration.
+    track: f32,
 }
 
 /// Where the parts of one tank stand in the world.
@@ -87,6 +92,8 @@ pub enum Thing {
     Module {
         kind: ModuleKind,
         until: f32,
+        /// What it takes off a shell's penetration.
+        thick: f32,
     },
     /// The inner side of a main plate, behind spaced ones: the ray is inside.
     Inside,
@@ -146,6 +153,7 @@ impl Armor {
             groups,
             modules,
             marks,
+            track: track(shape.tier),
         }
     }
 
@@ -197,7 +205,11 @@ impl Armor {
             if let Some((near, until)) = ray_box(p, d, *min, *max)
                 && near <= reach
             {
-                let what = Thing::Module { kind: *kind, until };
+                let what = Thing::Module {
+                    kind: *kind,
+                    until,
+                    thick: if kind.is_track() { self.track } else { 0.0 },
+                };
                 met.push(Meet {
                     distance: near.max(0.0),
                     what,
@@ -320,11 +332,15 @@ pub fn resolve(met: &[Meet], dir: Vec3, kind: ShellKind, caliber: f32, pen: f32)
             jet_from = Some(m.distance);
         }
         match m.what {
-            Thing::Module { kind: module, .. } => {
+            Thing::Module {
+                kind: module,
+                thick,
+                ..
+            } => {
                 if module.is_track() && !out.modules.contains(&module) {
                     out.modules.push(module);
-                    out.armor += TRACK;
-                    left -= TRACK;
+                    out.armor += thick;
+                    left -= thick;
                     out.distance = m.distance;
                     if left <= 0.0 || outside {
                         out.verdict = Verdict::Stopped;
@@ -381,7 +397,7 @@ pub fn resolve(met: &[Meet], dir: Vec3, kind: ShellKind, caliber: f32, pen: f32)
 fn pierced(out: &mut Outcome, met: &[Meet], inside: f32) {
     out.verdict = Verdict::Pierced;
     for m in met {
-        if let Thing::Module { kind, until } = m.what
+        if let Thing::Module { kind, until, .. } = m.what
             && !kind.is_track()
             && m.distance < out.distance + inside
             && until > out.distance

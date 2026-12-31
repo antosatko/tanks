@@ -3,7 +3,7 @@
 // (crates/tanks-sim/src/armor.rs), and colours it by the shell's penetration.
 const Armour = (() => {
   const RULES = { ap: [5, 70], apcr: [2, 70], heat: [0, 85] };
-  const TRACK = 15, rad = Math.PI / 180;
+  const rad = Math.PI / 180;
 
   function effective(thick, cos, kind, caliber) {
     const solid = kind !== "heat", angle = Math.acos(Math.min(1, Math.max(0, cos)));
@@ -32,7 +32,7 @@ const Armour = (() => {
       if (last && !m.track && !last.track && m.t - last.t < 1e-4 && m.thick === last.thick) continue;
       last = m;
       if (jet !== null) { left -= shell.pen * .5 * (m.t - jet); jet = m.t; }
-      const need = m.track ? TRACK : effective(m.thick, m.cos, shell.kind, caliber);
+      const need = m.track ? m.track.mm : effective(m.thick, m.cos, shell.kind, caliber);
       if (need === null) return { result: "bounce", thick: m.thick, angle: Math.acos(Math.min(1, m.cos)) / rad, parts };
       sum += need; left -= need; parts.push(m.track ? "track" : m.thick);
       if (left < 0) return { result: "stop", sum, parts };
@@ -62,7 +62,8 @@ const Armour = (() => {
   function read(groups) {
     const out = [];
     for (const g of groups) {
-      if (g.box) { out.push({ box: g.box.map(x => x / 1000) }); continue; }
+      // Data from before tracks went by tier says nothing: they cost 15 mm then.
+      if (g.box) { out.push({ box: g.box.map(x => x / 1000), mm: g.mm ?? 15 }); continue; }
       const at = i => g.points.slice(i * 3, i * 3 + 3).map(x => x / 1000);
       g.thick.forEach((thick, k) => {
         const [a, b, c] = [0, 1, 2].map(j => at(g.tris[k * 3 + j])), ab = sub(b, a), ac = sub(c, a), n = cross(ab, ac), long = Math.hypot(...n);
@@ -73,7 +74,7 @@ const Armour = (() => {
   }
 
   const SUM = `precision highp float;varying vec3 N,P;varying float T;uniform float pen,cal,solid,turn,limit,both;
-void main(){if(T<0.){gl_FragColor=vec4(${TRACK}./pen*.5,0.,0.,1.);return;}
+void main(){if(T<0.){gl_FragColor=vec4(-T/pen*.5,0.,0.,1.);return;}
 float c=dot(normalize(cameraPosition-P),normalize(N));if(both>.5)c=abs(c);if(c<=0.)discard;float a=acos(clamp(c,0.,1.)),t=turn;
 if(a>limit&&!(solid>.5&&cal>3.*T)){gl_FragColor=vec4(1.);return;}
 if(solid>.5&&cal>2.*T)t*=1.4*cal/(2.*max(T,1.));
@@ -99,9 +100,9 @@ vec3 c=e<1.?mix(r,w,smoothstep(.72,1.,e)):mix(w,b,smoothstep(1.,1.28,e));if(m.g<
       return g;
     };
     const main = make(plates.filter(p => p.main)), spaced = make(plates.filter(p => !p.main && !p.box));
-    const boxes = plates.filter(p => p.box).map(({ box: b }) => {
+    const boxes = plates.filter(p => p.box).map(({ box: b, mm }) => {
       const g = new T.BoxGeometry(b[3] - b[0], b[4] - b[1], b[5] - b[2]).toNonIndexed(); g.translate((b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2);
-      g.setAttribute("thick", new T.Float32BufferAttribute(new Float32Array(g.attributes.position.count).fill(-1), 1)); return g;
+      g.setAttribute("thick", new T.Float32BufferAttribute(new Float32Array(g.attributes.position.count).fill(-mm), 1)); return g;
     });
     const uniforms = { pen: { value: 1 }, cal: { value: 1 }, solid: { value: 1 }, turn: { value: 0 }, limit: { value: 1 }, both: { value: 0 } };
     // Green marks where there is a main plate at all; elsewhere a hit does no damage.

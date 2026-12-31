@@ -156,6 +156,7 @@ fn begin(args: Res<Args>, mut session: ResMut<Session>) {
         }
         config.rules.maps = args.map.clone().into_iter().collect();
         let rules = &mut config.rules;
+        rules.lobby_time = 0;
         rules.tier = args.tier.unwrap_or(rules.tier);
         rules.team_size = args.team.unwrap_or(rules.team_size);
         rules.countdown = args.countdown.unwrap_or(rules.countdown);

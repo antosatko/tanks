@@ -2,7 +2,7 @@
  "id": "t8-cotswold",
  "tier": 8,
  "class": "medium",
- "hp": 1350,
+ "hp": 1360,
  "speed": 50,
  "reverse": 19,
  "power": 708,
@@ -16,7 +16,7 @@
  },
  "guns": [
   {
-   "reload": 6.4,
+   "reload": 6.3,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.3,
@@ -27,8 +27,8 @@
     {
      "kind": "ap",
      "pen": [
-      169,
-      158
+      180,
+      168
      ],
      "damage": 218,
      "module_damage": 142,
@@ -39,8 +39,8 @@
     {
      "kind": "apcr",
      "pen": [
-      203,
-      190
+      216,
+      201
      ],
      "damage": 174,
      "module_damage": 113,

@@ -69,6 +69,13 @@ pub fn teams(
     }
     if rules.bots {
         let first = dice.below(NAMES.len());
+        // No player is put before bots far above their tank.
+        let lowest = entries.iter().map(|e| e.tank.shape.tier).min();
+        let highest = lowest.map_or(u8::MAX, |t| t + rules.tier_spread);
+        let mut usual: Vec<_> = allowed.iter().filter(|t| t.shape.tier <= highest).collect();
+        if usual.is_empty() {
+            usual = allowed.iter().collect();
+        }
         let count = |e: &[Entry], team: u8| e.iter().filter(|e| e.team == team).count();
         while entries.len() < size * 2 {
             let team = u8::from(count(&entries, 1) < count(&entries, 0));
@@ -91,7 +98,7 @@ pub fn teams(
             }
             let like: Vec<_> = match wanted.last() {
                 Some(t) => allowed.iter().filter(|a| a.shape.tier == *t).collect(),
-                None => allowed.iter().collect(),
+                None => usual.clone(),
             };
             let mut tank = (**like[dice.below(like.len())]).clone();
             if rules.upgrades {
@@ -115,6 +122,34 @@ pub fn teams(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn low_tiers_do_not_meet_what_is_far_above_them() {
+        let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets");
+        let assets = Assets::load(root).unwrap();
+        let rules = Rules::default();
+        let highest = |tank: u8, tier: u8, seed: u64| {
+            let plain = |t: &&Arc<Tank>| t.shape.tier == tank && !t.special;
+            let pick = Pick {
+                client: 1,
+                name: "Ann".into(),
+                tank: assets.tanks.iter().find(plain).cloned(),
+                setup: Setup::default(),
+            };
+            let dice = &mut Dice::new(seed);
+            let made = teams(&rules, tier, &assets, "summer", &[pick], dice).0;
+            made.iter().map(|e| e.tank.shape.tier).max().unwrap()
+        };
+        for seed in 0..20 {
+            for tier in 1..=3 {
+                assert_eq!(highest(tier, tier, seed), tier);
+            }
+            assert!(highest(3, 4, seed) <= 4);
+            // The lowest of a match of 6 to 8 meets no 8.
+            assert!(highest(6, 7, seed) <= 7);
+        }
+        assert!((0..20).any(|seed| highest(7, 7, seed) == 8));
+    }
 
     #[test]
     fn special_tanks_play_only_where_they_are_allowed() {

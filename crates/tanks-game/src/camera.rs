@@ -126,10 +126,8 @@ pub fn follow(
     };
     let (def, _) = &field.tanks[rig.watched];
     // The point the view turns about: every line of sight goes through it.
-    let pivot: Vec3 = tank.places.guns[0].translation.into();
     let pivot = if rig.sight.is_some() {
-        // Above the gun, clear of the barrel and the turret's front.
-        pivot + Vec3::Y * 0.35
+        tank.places.guns[0].translation.into()
     } else {
         tank.pose.body.pos + Vec3::Y * (def.shape.bounds.max.y + 1.9)
     };
@@ -156,8 +154,14 @@ pub fn follow(
     }
     let turn = Quat::from_euler(EulerRot::YXZ, rig.yaw, rig.pitch, 0.0);
     if rig.sight.is_some() {
-        let ahead = turn * Vec3::NEG_Z;
-        *place = Transform::from_translation(pivot + ahead * 0.9).with_rotation(turn);
+        // From where the shell will leave the gun once it points there: what is seen can be
+        // hit, and the view does not swing along while the turret still turns.
+        let out = turn * def.shape.guns[0].muzzle;
+        let long = out.length().max(0.01);
+        // A barrel in a wall does not look through it.
+        let free = field.ground.ray(pivot, out / long, long + 0.2);
+        let out = free.map_or(out, |m| out / long * (m.distance - 0.2).max(0.0));
+        *place = Transform::from_translation(pivot + out).with_rotation(turn);
         return;
     }
     let back = turn * Vec3::Z;

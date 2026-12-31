@@ -2,7 +2,7 @@
  "id": "t1-lt-vz-25",
  "tier": 1,
  "class": "light",
- "hp": 160,
+ "hp": 180,
  "speed": 49,
  "reverse": 20,
  "power": 64,
@@ -16,7 +16,7 @@
  },
  "guns": [
   {
-   "reload": 2.9,
+   "reload": 2.6,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 1.9,
@@ -27,8 +27,8 @@
     {
      "kind": "ap",
      "pen": [
-      27,
-      23
+      35,
+      30
      ],
      "damage": 19,
      "module_damage": 12,
@@ -39,8 +39,8 @@
     {
      "kind": "apcr",
      "pen": [
-      32,
-      28
+      42,
+      36
      ],
      "damage": 15,
      "module_damage": 10,

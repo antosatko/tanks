@@ -2,7 +2,7 @@
  "id": "t1-praga-mt-vz-27",
  "tier": 1,
  "class": "light",
- "hp": 140,
+ "hp": 170,
  "speed": 53,
  "reverse": 21,
  "power": 78,
@@ -16,7 +16,7 @@
  },
  "guns": [
   {
-   "reload": 3.3,
+   "reload": 2.8,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 1.9,
@@ -27,8 +27,8 @@
     {
      "kind": "ap",
      "pen": [
-      27,
-      23
+      35,
+      30
      ],
      "damage": 19,
      "module_damage": 12,

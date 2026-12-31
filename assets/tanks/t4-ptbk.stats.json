@@ -2,7 +2,7 @@
  "id": "t4-ptbk",
  "tier": 4,
  "class": "td",
- "hp": 470,
+ "hp": 480,
  "speed": 45,
  "reverse": 14,
  "power": 102,
@@ -27,8 +27,8 @@
     {
      "kind": "heat",
      "pen": [
-      103,
-      103
+      119,
+      119
      ],
      "damage": 159,
      "module_damage": 104,

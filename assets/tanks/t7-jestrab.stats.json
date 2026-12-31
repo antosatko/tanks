@@ -2,7 +2,7 @@
  "id": "t7-jestrab",
  "tier": 7,
  "class": "medium",
- "hp": 1060,
+ "hp": 1050,
  "speed": 55,
  "reverse": 21,
  "power": 507,
@@ -16,7 +16,7 @@
  },
  "guns": [
   {
-   "reload": 5.9,
+   "reload": 6.0,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.2,
@@ -27,8 +27,8 @@
     {
      "kind": "ap",
      "pen": [
-      134,
-      125
+      145,
+      134
      ],
      "damage": 176,
      "module_damage": 114,
@@ -39,8 +39,8 @@
     {
      "kind": "apcr",
      "pen": [
-      161,
-      149
+      174,
+      161
      ],
      "damage": 141,
      "module_damage": 91,

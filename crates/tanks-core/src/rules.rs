@@ -4,6 +4,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::Tank;
 
+/// Up to this tier, matches are of a single tier unless the rules mix more than usual.
+/// Down there one tier more makes a far stronger tank.
+const APART: u8 = 3;
+
 #[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 pub enum BotSkill {
@@ -23,7 +27,8 @@ pub struct Rules {
     pub tier_max: u8,
     /// The tier matches are built around; 0 draws one for every match.
     pub tier: u8,
-    /// How far from that tier a tank may be. 9 allows everything.
+    /// How far from that tier a tank may be. 9 allows everything, and 1 nothing
+    /// else in the lowest tiers. No bot is further above the lowest player's tank.
     pub tier_spread: u8,
     /// Whether special tanks may play, for players and bots.
     pub special: bool,
@@ -36,6 +41,7 @@ pub struct Rules {
     pub bot_skill: BotSkill,
     /// Seconds.
     pub time_limit: u32,
+    /// Until the next match starts by itself. 0 leaves it to an admin.
     pub lobby_time: u32,
     pub countdown: u32,
     /// Seconds one tank needs to capture a base; up to three are quicker.
@@ -90,7 +96,9 @@ impl Rules {
         self.tier_spread = self.tier_spread.min(9);
         self.team_size = self.team_size.clamp(1, 15);
         self.time_limit = self.time_limit.clamp(60, 3600);
-        self.lobby_time = self.lobby_time.clamp(5, 600);
+        if self.lobby_time != 0 {
+            self.lobby_time = self.lobby_time.clamp(5, 600);
+        }
         self.countdown = self.countdown.clamp(0, 60);
         self.capture_time = self.capture_time.clamp(10, 600);
         let scale = |v: f32| {
@@ -112,8 +120,12 @@ impl Rules {
 
     /// The tiers that may play in a match built around `tier`.
     pub fn tiers(&self, tier: u8) -> std::ops::RangeInclusive<u8> {
-        let low = tier.saturating_sub(self.tier_spread).max(self.tier_min);
-        low..=(tier + self.tier_spread).min(self.tier_max)
+        let spread = match self.tier_spread {
+            1 if tier <= APART => 0,
+            s => s,
+        };
+        let low = tier.saturating_sub(spread).max(self.tier_min);
+        low..=(tier + spread).min(self.tier_max)
     }
 
     /// Whether a tank may play in a match built around `tier`.

@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use glam::{Vec2, Vec3};
+use glam::{Mat3A, Vec2, Vec3, Vec3A};
 use serde::{Deserialize, Serialize};
 use tanks_core::{GunKind, ModuleKind, Tank, tank::ShellStats};
 
@@ -352,6 +352,7 @@ impl Vehicle {
             turn: self.input.turn,
         };
         let tank = self.tank.clone();
+        let up = self.body.up;
         if self.sprung {
             let health = self.health();
             self.body.step_sprung(ground, &tank, steering, health, dt);
@@ -359,8 +360,7 @@ impl Vehicle {
             self.body.step(ground, &tank, steering, self.health(), dt);
         }
         self.quiet += dt;
-        let turned = self.lay(dt);
-        self.place();
+        let turned = self.lay(up, dt);
 
         // The aim widens by moving and turning, and settles otherwise.
         let speed = self.body.speed.abs() / (tank.stats.speed / 3.6);
@@ -374,8 +374,33 @@ impl Vehicle {
         }
     }
 
-    /// Turns turrets and guns to the aim. Returns how much the turning unsettles.
-    fn lay(&mut self, dt: f32) -> f32 {
+    /// The vehicle `since` seconds after its last step, less than `dt` before its next.
+    /// Pictures drawn between two steps glide from one to the other, with no jump at either.
+    pub fn between_steps(&self, ground: &Ground, since: f32, dt: f32) -> Self {
+        let since = since.clamp(0.0, dt);
+        let share = since / dt;
+        let mut next = self.clone();
+        if share <= 0.0 {
+            next.place();
+            return next;
+        }
+        next.step(ground, dt);
+        next.body = self.body.towards(&next.body, share);
+        next.turrets.clone_from(&self.turrets);
+        for (gun, old) in next.guns.iter_mut().zip(&self.guns) {
+            (gun.yaw, gun.pitch) = (old.yaw, old.pitch);
+            gun.bloom = old.bloom + (gun.bloom - old.bloom) * share;
+        }
+        // The guns are laid anew, or they would trail behind the aim.
+        next.lay(self.body.up, since);
+        next
+    }
+
+    /// Turns turrets and guns to the aim, and places them. Returns how much the turning
+    /// unsettles. `up` is the hull's before it moved: the crew makes up for its rocking,
+    /// but not for its turning.
+    fn lay(&mut self, up: Vec3, dt: f32) -> f32 {
+        self.place();
         if self.input.hold {
             return 0.0;
         }
@@ -386,6 +411,8 @@ impl Vehicle {
             Shape::Broken => 0.0,
         };
         let frame = self.body.frame();
+        // What pointed somewhere from the hull before it rocked, seen from it now.
+        let rocked = frame.matrix3.transpose() * Body { up, ..self.body }.frame().matrix3;
         let mut turned = 0.0_f32;
         for (i, t) in tank.shape.turrets.iter().enumerate() {
             let parent = if t.parent < 0 {
@@ -399,10 +426,13 @@ impl Vehicle {
             }
             let want = (-aim.x).atan2(-aim.z);
             let step = tank.stats.turret_turn.to_radians() * ring * dt;
-            let before = self.turrets[i];
+            let before = steadied(rocked, self.turrets[i], 0.0).0;
+            let before = swing(self.turrets[i], before, f32::MAX, t.yaw);
             self.turrets[i] = swing(before, want, step, t.yaw);
             let share = wrap(self.turrets[i] - before).abs() / dt / 0.7;
             turned = turned.max(share * 1.5);
+            // Guns and turrets on this one go along.
+            self.place();
         }
         for (i, g) in tank.shape.guns.iter().enumerate() {
             let speed = self.shell(i).velocity;
@@ -415,12 +445,18 @@ impl Vehicle {
             let (dir, _) = gunnery::lay(pivot, self.input.aim, speed);
             let dir = mount.inverse().transform_vector3(dir);
             let step = tank.stats.guns[i].gun_turn.to_radians() * dt;
+            let on = mount.matrix3.transpose() * frame.matrix3;
+            let rocked = on * rocked * on.transpose();
             let gun = &mut self.guns[i];
+            let (yaw, pitch) = steadied(rocked, gun.yaw, gun.pitch);
+            gun.yaw = swing(gun.yaw, yaw, f32::MAX, g.yaw);
             gun.yaw = swing(gun.yaw, (-dir.x).atan2(-dir.z), step, g.yaw);
             let level = dir.y.atan2(Vec2::new(dir.x, dir.z).length());
             let [low, high] = g.pitch.map(f32::to_radians);
-            gun.pitch = approach(gun.pitch, level.clamp(low, high.max(low)), step);
+            let high = high.max(low);
+            gun.pitch = approach(pitch.clamp(low, high), level.clamp(low, high), step);
         }
+        self.place();
         turned
     }
 
@@ -548,6 +584,13 @@ impl Vehicle {
 }
 
 /// Turns towards `want` within limits in degrees, going the way they allow.
+/// Where a gun points after a turn of what it stands on, seen from there: yaw and pitch.
+fn steadied(turn: Mat3A, yaw: f32, pitch: f32) -> (f32, f32) {
+    let flat = pitch.cos();
+    let dir = turn * Vec3A::new(-yaw.sin() * flat, pitch.sin(), -yaw.cos() * flat);
+    ((-dir.x).atan2(-dir.z), dir.y.clamp(-1.0, 1.0).asin())
+}
+
 fn swing(from: f32, want: f32, step: f32, limits: [f32; 2]) -> f32 {
     let [low, high] = limits.map(f32::to_radians);
     if high - low >= std::f32::consts::TAU - 0.01 {

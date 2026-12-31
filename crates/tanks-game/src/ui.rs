@@ -266,12 +266,12 @@ fn perform(
             }
             config.rules.special = saved.special;
             config.rules.sprung = saved.sprung;
+            // Whoever hosts starts the match, not the clock.
+            config.rules.lobby_time = 0;
             if act == Act::Play {
                 config.port = free_port().unwrap_or(config.port);
                 config.max_players = 1;
                 config.rules.bot_skill = saved.skill;
-                // The player starts the match, not the clock.
-                config.rules.lobby_time = 600;
             } else {
                 config.password = typed.password.clone();
             }

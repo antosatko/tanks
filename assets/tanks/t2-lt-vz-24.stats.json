@@ -2,7 +2,7 @@
  "id": "t2-lt-vz-24",
  "tier": 2,
  "class": "medium",
- "hp": 330,
+ "hp": 340,
  "speed": 41,
  "reverse": 16,
  "power": 66,
@@ -16,7 +16,7 @@
  },
  "guns": [
   {
-   "reload": 3.9,
+   "reload": 3.8,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 1.9,
@@ -27,8 +27,8 @@
     {
      "kind": "ap",
      "pen": [
-      44,
-      37
+      55,
+      47
      ],
      "damage": 45,
      "module_damage": 29,
@@ -39,8 +39,8 @@
     {
      "kind": "apcr",
      "pen": [
-      52,
-      45
+      66,
+      56
      ],
      "damage": 36,
      "module_damage": 23,

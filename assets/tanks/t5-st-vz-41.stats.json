@@ -2,7 +2,7 @@
  "id": "t5-st-vz-41",
  "tier": 5,
  "class": "medium",
- "hp": 640,
+ "hp": 650,
  "speed": 46,
  "reverse": 18,
  "power": 254,
@@ -27,8 +27,8 @@
     {
      "kind": "ap",
      "pen": [
-      107,
-      99
+      121,
+      112
      ],
      "damage": 145,
      "module_damage": 94,
@@ -39,8 +39,8 @@
     {
      "kind": "apcr",
      "pen": [
-      128,
-      119
+      145,
+      134
      ],
      "damage": 116,
      "module_damage": 76,

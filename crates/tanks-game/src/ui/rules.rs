@@ -62,7 +62,7 @@ impl Rule {
             Self::Bots => "Bots",
             Self::Skill => "Bot skill",
             Self::TimeLimit => "Time limit",
-            Self::LobbyTime => "Lobby time",
+            Self::LobbyTime => "Start by itself",
             Self::Countdown => "Countdown",
             Self::Capture => "Base capture",
             Self::FriendlyFire => "Friendly fire",
@@ -93,7 +93,9 @@ impl Rule {
             Self::Bots => "Whether the computer plays the tanks that no player has.",
             Self::Skill => "How well the bots aim and move.",
             Self::TimeLimit => "When the time is up, the match ends in a draw.",
-            Self::LobbyTime => "How long players have to choose a tank before the next match.",
+            Self::LobbyTime => {
+                "After how long the next match starts by itself. Off: only the host or an admin starts it."
+            }
             Self::Countdown => "How long all tanks wait at the start of a battle.",
             Self::Capture => {
                 "How long one tank has to stand in the enemy base to win. Three do it three times as fast."
@@ -129,6 +131,7 @@ impl Rule {
             Self::Bots => yes(r.bots),
             Self::Skill => format!("{:?}", r.bot_skill).to_lowercase(),
             Self::TimeLimit => format!("{} min", r.time_limit / 60),
+            Self::LobbyTime if r.lobby_time == 0 => "off".into(),
             Self::LobbyTime => format!("{} s", r.lobby_time),
             Self::Countdown => format!("{} s", r.countdown),
             Self::Capture => format!("{} s", r.capture_time),
