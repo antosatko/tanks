@@ -153,11 +153,14 @@ fn take(
     let shell = &shells[(own.shell as usize).min(shells.len() - 1)];
 
     // Follows a shell from the muzzle to where it lands.
-    let mut pos = own.places.guns[0].transform_point3(gun.muzzle);
-    let mut vel = own.places.guns[0]
-        .transform_vector3(Vec3::NEG_Z)
-        .normalize()
-        * shell.velocity;
+    // Of several main guns, the middle between them.
+    let main = |i: usize| def.is_main(i);
+    let places = &own.places.guns;
+    let mut pos = def.middle(main, |i| {
+        places[i].transform_point3(def.shape.guns[i].muzzle)
+    });
+    let ahead = def.middle(main, |i| places[i].transform_vector3(Vec3::NEG_Z));
+    let mut vel = ahead.normalize() * shell.velocity;
     let muzzle = pos;
     aim.path.clear();
     aim.path.push(pos);

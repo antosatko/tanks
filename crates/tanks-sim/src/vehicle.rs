@@ -427,7 +427,16 @@ impl Vehicle {
             if aim.x.abs() + aim.z.abs() < 0.5 {
                 continue;
             }
-            let want = (-aim.x).atan2(-aim.z);
+            // The barrel has to point there, which may be beside the turret's middle. Of
+            // several main guns, the middle between them.
+            let on = |g: usize| tank.shape.guns[g].turret == i as i32;
+            let main = (0..tank.shape.guns.len()).any(|g| on(g) && tank.is_main(g));
+            let beside = tank.middle(
+                |g| on(g) && (tank.is_main(g) || !main),
+                |g| tank.shape.guns[g].pos + tank.shape.guns[g].muzzle,
+            );
+            let away = Vec2::new(aim.x, aim.z).length();
+            let want = (-aim.x).atan2(-aim.z) + aside(beside.x, away);
             let step = tank.stats.turret_turn.to_radians() * ring * dt;
             let before = steadied(rocked, self.turrets[i], 0.0).0;
             let before = swing(self.turrets[i], before, f32::MAX, t.yaw);
@@ -453,8 +462,11 @@ impl Vehicle {
             let gun = &mut self.guns[i];
             let (yaw, pitch) = steadied(rocked, gun.yaw, gun.pitch);
             gun.yaw = swing(gun.yaw, yaw, f32::MAX, g.yaw);
-            gun.yaw = swing(gun.yaw, (-dir.x).atan2(-dir.z), step, g.yaw);
-            let level = dir.y.atan2(Vec2::new(dir.x, dir.z).length());
+            // The barrel may lie beside or above the point it turns about.
+            let away = pivot.distance(self.input.aim);
+            let want = (-dir.x).atan2(-dir.z) + aside(g.muzzle.x, away);
+            gun.yaw = swing(gun.yaw, want, step, g.yaw);
+            let level = dir.y.atan2(Vec2::new(dir.x, dir.z).length()) - aside(g.muzzle.y, away);
             let [low, high] = g.pitch.map(f32::to_radians);
             let high = high.max(low);
             gun.pitch = approach(pitch.clamp(low, high), level.clamp(low, high), step);
@@ -592,6 +604,11 @@ fn steadied(turn: Mat3A, yaw: f32, pitch: f32) -> (f32, f32) {
     let flat = pitch.cos();
     let dir = turn * Vec3A::new(-yaw.sin() * flat, pitch.sin(), -yaw.cos() * flat);
     ((-dir.x).atan2(-dir.z), dir.y.clamp(-1.0, 1.0).asin())
+}
+
+/// How far to turn so that a line this far beside the turning point meets what is `away`.
+fn aside(beside: f32, away: f32) -> f32 {
+    (beside / away.max(0.1)).clamp(-0.5, 0.5).asin()
 }
 
 fn swing(from: f32, want: f32, step: f32, limits: [f32; 2]) -> f32 {

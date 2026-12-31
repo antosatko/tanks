@@ -127,7 +127,10 @@ pub fn follow(
     let (def, _) = &field.tanks[rig.watched];
     // The point the view turns about: every line of sight goes through it.
     let pivot = if rig.sight.is_some() {
-        tank.places.guns[0].translation.into()
+        def.middle(
+            |i| def.is_main(i),
+            |i| tank.places.guns[i].translation.into(),
+        )
     } else {
         tank.pose.body.pos + Vec3::Y * (def.shape.bounds.max.y + 1.9)
     };
@@ -156,7 +159,7 @@ pub fn follow(
     if rig.sight.is_some() {
         // From where the shell will leave the gun once it points there: what is seen can be
         // hit, and the view does not swing along while the turret still turns.
-        let out = turn * def.shape.guns[0].muzzle;
+        let out = turn * def.middle(|i| def.is_main(i), |i| def.shape.guns[i].muzzle);
         let long = out.length().max(0.01);
         // A barrel in a wall does not look through it.
         let free = field.ground.ray(pivot, out / long, long + 0.2);

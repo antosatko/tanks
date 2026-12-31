@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use tanks_core::{Rules, Setup};
 use tanks_sim::{Event, Felled, Input, Vehicle, Winner, drive::Body, record::Blow, vehicle::Shape};
 
-pub const VERSION: u32 = 12;
+pub const VERSION: u32 = 13;
 /// Tells this game's packets from others, and one version's from another's.
 pub const PROTOCOL: u64 = 0x7A4E_4B53_0000_0000 | VERSION as u64;
 pub const DEFAULT_PORT: u16 = 27020;

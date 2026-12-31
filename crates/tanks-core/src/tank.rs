@@ -45,6 +45,15 @@ impl Tank {
         let guns = &self.shape.guns;
         guns[gun].kind == guns[0].kind && guns[gun].caliber == guns[0].caliber
     }
+
+    /// The middle of the guns that `which` picks, by where a gun is or what it has.
+    pub fn middle(&self, which: impl Fn(usize) -> bool, at: impl Fn(usize) -> Vec3) -> Vec3 {
+        let guns: Vec<Vec3> = (0..self.shape.guns.len())
+            .filter(|i| which(*i))
+            .map(at)
+            .collect();
+        guns.iter().sum::<Vec3>() / guns.len().max(1) as f32
+    }
 }
 
 /// `<id>.json`, written by the exporter.
