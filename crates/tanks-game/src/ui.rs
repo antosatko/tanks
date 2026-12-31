@@ -1,5 +1,6 @@
 //! The interface: the menu, the lobby with its garage, the HUD and the help.
 
+mod ammo;
 mod feed;
 mod garage;
 mod help;
@@ -49,6 +50,7 @@ pub fn plugin(app: &mut App) {
         ))
         .add_plugins((
             hud::plugin,
+            ammo::plugin,
             sight::plugin,
             feed::plugin,
             marks::plugin,

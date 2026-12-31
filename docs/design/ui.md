@@ -46,6 +46,11 @@ session, the battlefield and the tanks; nothing in the game depends on it.
 - **Bottom left**: damage, blocked damage and kills so far, from the server (`Own::sums`).
 - **Top**: being seen, burning, and bases being taken or slipping away. Kills stand beside the list of enemies.
 - `Cue` in `sounds.rs` plays two notes: being seen, a kill, a part broken, a part mended.
+- **Bottom middle** (`ammo.rs`), in icons: the main guns with their rounds, the shells to choose from with their
+  penetration in mm, and a box for each kind of gun that `Space` fires, rockets first, then cannons, then machine
+  guns. Each gun has a bar of its own: amber while it loads, green for what is left of the belt, red when empty.
+- **Icons** are white PNGs from `tools/icons.py`, in the style of Mrow's; the game tints them. Damaged parts of the
+  tank are amber icons over its name, broken ones red.
 
 The middle, 190 px to each side of the cross, stays free of boxes.
 

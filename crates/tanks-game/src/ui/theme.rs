@@ -38,6 +38,7 @@ pub fn plugin(app: &mut App) {
         |server: Res<AssetServer>, mut commands: Commands| {
             // Kept, so that no screen comes up without its letters.
             commands.insert_resource(Fonts([server.load(HEAVY), server.load(LIGHT)]));
+            commands.insert_resource(Icons(ICONS.map(|name| server.load(icon_file(name)))));
         },
     )
     .add_systems(PreUpdate, fit)
@@ -63,6 +64,10 @@ fn fit(window: Query<&Window, With<PrimaryWindow>>, mut scale: ResMut<UiScale>) 
 #[allow(dead_code)]
 struct Fonts([Handle<Font>; 2]);
 
+#[derive(Resource)]
+#[allow(dead_code)]
+struct Icons([Handle<Image>; ICONS.len()]);
+
 pub fn font(server: &AssetServer, size: f32) -> TextFont {
     let path = if size >= 20.0 { HEAVY } else { LIGHT };
     TextFont {
@@ -79,6 +84,48 @@ pub fn words(text: impl Into<String>, size: f32, color: Color) -> impl Scene {
         template(move |_| Ok(Text::new(text.clone())))
         template(move |ctx| Ok(font(ctx.resource::<AssetServer>(), size)))
         TextColor(color)
+        Pickable::IGNORE
+    }
+}
+
+/// The icons, drawn by `tools/icons.py`.
+pub const ICONS: [&str; 22] = [
+    "ammo",
+    "ap",
+    "apcr",
+    "blocked",
+    "damage",
+    "engine",
+    "flame",
+    "fuel",
+    "gun",
+    "gun-cannon",
+    "gun-flame",
+    "gun-mg",
+    "gun-rocket",
+    "he",
+    "heat",
+    "kills",
+    "mouse",
+    "optics",
+    "space",
+    "track",
+    "turret-ring",
+    "wheels",
+];
+
+pub fn icon_file(name: &str) -> String {
+    format!("icons/{name}.png")
+}
+
+/// One of the icons, which are white, in a colour.
+pub fn icon(name: &'static str, size: Vec2, color: Color) -> impl Scene {
+    bsn! {
+        Node { width: px(size.x), height: px(size.y), flex_shrink: 0.0 }
+        template(move |ctx| {
+            let image = ctx.resource::<AssetServer>().load(icon_file(name));
+            Ok(ImageNode::new(image).with_color(color))
+        })
         Pickable::IGNORE
     }
 }
@@ -309,5 +356,19 @@ pub fn when(wanted: bool, scene: impl SceneList) -> Box<dyn SceneList> {
         Box::new(scene)
     } else {
         Box::new(Vec::<Box<dyn Scene>>::new())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn all_icons_are_drawn() {
+        for name in ICONS {
+            let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets/");
+            let file = format!("{root}{}", icon_file(name));
+            assert!(std::fs::exists(&file).unwrap(), "{file}");
+        }
     }
 }
