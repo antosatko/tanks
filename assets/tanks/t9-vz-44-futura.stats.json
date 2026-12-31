@@ -1,8 +1,8 @@
 {
  "id": "t9-vz-44-futura",
- "tier": 8,
+ "tier": 7,
  "class": "spg",
- "hp": 1010,
+ "hp": 640,
  "speed": 30,
  "reverse": 10,
  "power": 445,
@@ -10,8 +10,8 @@
  "turret_turn": 15,
  "view_range": 370,
  "concealment": {
-  "still": 0.2,
-  "moving": 0.08,
+  "still": 0.18,
+  "moving": 0.07,
   "fired": 0.02
  },
  "guns": [
@@ -21,17 +21,17 @@
    "burst_gap": 0,
    "aim_time": 3.6,
    "dispersion": 0.71,
-   "gun_turn": 13,
-   "ammo": 20,
+   "gun_turn": 12,
+   "ammo": 33,
    "shells": [
     {
      "kind": "heat",
      "pen": [
-      186,
-      186
+      164,
+      164
      ],
-     "damage": 588,
-     "module_damage": 382,
+     "damage": 311,
+     "module_damage": 202,
      "velocity": 647,
      "mass": 40.7,
      "radius": 0
@@ -42,8 +42,8 @@
       46,
       46
      ],
-     "damage": 735,
-     "module_damage": 478,
+     "damage": 389,
+     "module_damage": 252,
      "velocity": 647,
      "mass": 43.5,
      "radius": 4.6
@@ -52,13 +52,13 @@
   }
  ],
  "modules": {
-  "engine": 250,
-  "ammo": 230,
-  "fuel": 190,
-  "turret-ring": 230,
-  "gun": 210,
-  "optics": 100,
-  "track-l": 190,
-  "track-r": 190
+  "engine": 200,
+  "ammo": 180,
+  "fuel": 150,
+  "turret-ring": 180,
+  "gun": 170,
+  "optics": 80,
+  "track-l": 150,
+  "track-r": 150
  }
 }

@@ -30,7 +30,7 @@
       157,
       147
      ],
-     "damage": 201,
+     "damage": 240,
      "module_damage": 131,
      "velocity": 810,
      "mass": 8.59,
@@ -42,7 +42,7 @@
       188,
       176
      ],
-     "damage": 161,
+     "damage": 190,
      "module_damage": 105,
      "velocity": 973,
      "mass": 5.59,
@@ -54,7 +54,7 @@
       25,
       25
      ],
-     "damage": 261,
+     "damage": 320,
      "module_damage": 170,
      "velocity": 729,
      "mass": 7.35,

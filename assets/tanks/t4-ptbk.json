@@ -1,7 +1,7 @@
 {
   "id": "t4-ptbk",
   "name": "PTBK",
-  "tier": 4,
+  "tier": 5,
   "mass": 6535,
   "bounds": {"min": [-1.16, 0.0, -2.274], "max": [1.16, 2.117, 2.274]},
   "tracks": {"gauge": 1.857, "width": 0.31, "length": 1.899},

@@ -3,7 +3,7 @@
  "tier": 2,
  "class": "medium",
  "hp": 340,
- "speed": 45,
+ "speed": 40,
  "reverse": 17,
  "power": 135,
  "hull_turn": 43,

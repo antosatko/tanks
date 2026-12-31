@@ -3,7 +3,7 @@
  "tier": 3,
  "class": "heavy",
  "hp": 470,
- "speed": 35,
+ "speed": 30,
  "reverse": 13,
  "power": 159,
  "hull_turn": 32,

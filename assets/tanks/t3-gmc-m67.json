@@ -1,7 +1,7 @@
 {
   "id": "t3-gmc-m67",
   "name": "GMC M67",
-  "tier": 3,
+  "tier": 4,
   "mass": 6480,
   "bounds": {"min": [-1.137, 0.0, -2.069], "max": [1.137, 2.018, 2.069]},
   "tracks": {"gauge": 1.953, "width": 0.32, "length": 2.497},

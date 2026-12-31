@@ -3,7 +3,7 @@
  "tier": 2,
  "class": "light",
  "hp": 250,
- "speed": 52,
+ "speed": 40,
  "reverse": 21,
  "power": 134,
  "hull_turn": 49,

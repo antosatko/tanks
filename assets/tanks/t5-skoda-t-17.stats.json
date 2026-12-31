@@ -3,7 +3,7 @@
  "tier": 6,
  "class": "light",
  "hp": 580,
- "speed": 64,
+ "speed": 60,
  "reverse": 26,
  "power": 493,
  "hull_turn": 53,
@@ -18,7 +18,7 @@
   {
    "reload": 35.3,
    "burst": 6,
-   "burst_gap": 3.5,
+   "burst_gap": 4.5,
    "aim_time": 1.7,
    "dispersion": 0.38,
    "gun_turn": 36,

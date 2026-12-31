@@ -1,37 +1,37 @@
 {
  "id": "t4-bm-38-p",
  "tier": 4,
- "class": "heavy",
- "hp": 690,
- "speed": 32,
- "reverse": 11,
- "power": 134,
- "hull_turn": 28,
- "turret_turn": 25,
- "view_range": 320,
+ "class": "medium",
+ "hp": 610,
+ "speed": 36,
+ "reverse": 15,
+ "power": 160,
+ "hull_turn": 37,
+ "turret_turn": 36,
+ "view_range": 330,
  "concealment": {
-  "still": 0.11,
-  "moving": 0.05,
-  "fired": 0.04
+  "still": 0.18,
+  "moving": 0.11,
+  "fired": 0.07
  },
  "guns": [
   {
-   "reload": 6.9,
+   "reload": 6.3,
    "burst": 1,
    "burst_gap": 0,
-   "aim_time": 2.6,
-   "dispersion": 0.52,
-   "gun_turn": 20,
-   "ammo": 29,
+   "aim_time": 2.2,
+   "dispersion": 0.49,
+   "gun_turn": 29,
+   "ammo": 30,
    "shells": [
     {
      "kind": "ap",
      "pen": [
-      93,
-      85
+      90,
+      83
      ],
-     "damage": 120,
-     "module_damage": 78,
+     "damage": 114,
+     "module_damage": 74,
      "velocity": 594,
      "mass": 4.17,
      "radius": 0
@@ -42,8 +42,8 @@
       20,
       20
      ],
-     "damage": 157,
-     "module_damage": 102,
+     "damage": 148,
+     "module_damage": 96,
      "velocity": 534,
      "mass": 3.56,
      "radius": 2.0
@@ -56,7 +56,7 @@
    "burst_gap": 0.11,
    "aim_time": 1.2,
    "dispersion": 0.7,
-   "gun_turn": 20,
+   "gun_turn": 29,
    "ammo": 2400,
    "shells": [
     {
@@ -79,7 +79,7 @@
    "burst_gap": 0.11,
    "aim_time": 1.2,
    "dispersion": 0.7,
-   "gun_turn": 20,
+   "gun_turn": 29,
    "ammo": 2400,
    "shells": [
     {
@@ -98,13 +98,13 @@
   }
  ],
  "modules": {
-  "engine": 130,
-  "ammo": 120,
-  "fuel": 100,
-  "turret-ring": 120,
-  "gun": 110,
-  "optics": 50,
-  "track-l": 100,
-  "track-r": 100
+  "engine": 110,
+  "ammo": 100,
+  "fuel": 80,
+  "turret-ring": 100,
+  "gun": 90,
+  "optics": 40,
+  "track-l": 80,
+  "track-r": 80
  }
 }

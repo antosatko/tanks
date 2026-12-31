@@ -4,11 +4,11 @@
  "class": "heavy",
  "hp": 290,
  "speed": 32,
- "reverse": 12,
- "power": 104,
+ "reverse": 16,
+ "power": 105,
  "hull_turn": 30,
  "turret_turn": 25,
- "view_range": 301,
+ "view_range": 304,
  "concealment": {
   "still": 0.13,
   "moving": 0.07,
@@ -16,11 +16,11 @@
  },
  "guns": [
   {
-   "reload": 8.4,
+   "reload": 8.6,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.3,
-   "dispersion": 0.54,
+   "dispersion": 0.53,
    "gun_turn": 20,
    "ammo": 30,
    "shells": [
@@ -30,7 +30,7 @@
       57,
       51
      ],
-     "damage": 62,
+     "damage": 63,
      "module_damage": 40,
      "velocity": 737,
      "mass": 1.51,
@@ -54,8 +54,8 @@
       14,
       14
      ],
-     "damage": 81,
-     "module_damage": 52,
+     "damage": 82,
+     "module_damage": 53,
      "velocity": 664,
      "mass": 1.29,
      "radius": 1.4

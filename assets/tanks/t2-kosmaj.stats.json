@@ -1,37 +1,37 @@
 {
  "id": "t2-kosmaj",
  "tier": 2,
- "class": "light",
- "hp": 270,
- "speed": 57,
- "reverse": 23,
- "power": 90,
- "hull_turn": 53,
- "turret_turn": 43,
- "view_range": 329,
+ "class": "medium",
+ "hp": 290,
+ "speed": 36,
+ "reverse": 18,
+ "power": 73,
+ "hull_turn": 44,
+ "turret_turn": 36,
+ "view_range": 310,
  "concealment": {
-  "still": 0.34,
-  "moving": 0.29,
-  "fired": 0.15
+  "still": 0.26,
+  "moving": 0.15,
+  "fired": 0.11
  },
  "guns": [
   {
    "reload": 4.3,
    "burst": 1,
    "burst_gap": 0,
-   "aim_time": 1.7,
-   "dispersion": 0.49,
-   "gun_turn": 35,
-   "ammo": 45,
+   "aim_time": 1.9,
+   "dispersion": 0.47,
+   "gun_turn": 29,
+   "ammo": 42,
    "shells": [
     {
      "kind": "ap",
      "pen": [
-      51,
-      44
+      55,
+      47
      ],
-     "damage": 42,
-     "module_damage": 27,
+     "damage": 45,
+     "module_damage": 29,
      "velocity": 740,
      "mass": 0.734,
      "radius": 0
@@ -39,11 +39,11 @@
     {
      "kind": "apcr",
      "pen": [
-      62,
-      53
+      66,
+      56
      ],
-     "damage": 33,
-     "module_damage": 22,
+     "damage": 36,
+     "module_damage": 23,
      "velocity": 888,
      "mass": 0.477,
      "radius": 0
@@ -54,8 +54,8 @@
       11,
       11
      ],
-     "damage": 54,
-     "module_damage": 35,
+     "damage": 58,
+     "module_damage": 38,
      "velocity": 666,
      "mass": 0.628,
      "radius": 1.1
@@ -68,7 +68,7 @@
    "burst_gap": 0.11,
    "aim_time": 1.2,
    "dispersion": 0.7,
-   "gun_turn": 35,
+   "gun_turn": 29,
    "ammo": 2400,
    "shells": [
     {
@@ -91,7 +91,7 @@
    "burst_gap": 0.11,
    "aim_time": 1.2,
    "dispersion": 0.7,
-   "gun_turn": 35,
+   "gun_turn": 29,
    "ammo": 2400,
    "shells": [
     {
@@ -111,9 +111,9 @@
  ],
  "modules": {
   "engine": 50,
-  "ammo": 40,
+  "ammo": 50,
   "fuel": 40,
-  "turret-ring": 40,
+  "turret-ring": 50,
   "gun": 40,
   "optics": 20,
   "track-l": 40,

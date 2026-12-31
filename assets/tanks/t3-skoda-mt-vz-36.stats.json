@@ -1,37 +1,37 @@
 {
  "id": "t3-skoda-mt-vz-36",
  "tier": 3,
- "class": "medium",
- "hp": 370,
- "speed": 43,
- "reverse": 16,
- "power": 106,
- "hull_turn": 41,
- "turret_turn": 36,
- "view_range": 320,
+ "class": "light",
+ "hp": 350,
+ "speed": 38,
+ "reverse": 20,
+ "power": 118,
+ "hull_turn": 47,
+ "turret_turn": 43,
+ "view_range": 339,
  "concealment": {
-  "still": 0.27,
-  "moving": 0.16,
-  "fired": 0.12
+  "still": 0.36,
+  "moving": 0.3,
+  "fired": 0.15
  },
  "guns": [
   {
-   "reload": 5.4,
+   "reload": 5.3,
    "burst": 1,
    "burst_gap": 0,
-   "aim_time": 2.0,
-   "dispersion": 0.5,
-   "gun_turn": 29,
-   "ammo": 39,
+   "aim_time": 1.8,
+   "dispersion": 0.52,
+   "gun_turn": 35,
+   "ammo": 42,
    "shells": [
     {
      "kind": "ap",
      "pen": [
-      75,
-      66
+      71,
+      63
      ],
-     "damage": 67,
-     "module_damage": 43,
+     "damage": 62,
+     "module_damage": 41,
      "velocity": 775,
      "mass": 1.51,
      "radius": 0
@@ -39,11 +39,11 @@
     {
      "kind": "apcr",
      "pen": [
-      90,
-      79
+      85,
+      76
      ],
-     "damage": 53,
-     "module_damage": 35,
+     "damage": 50,
+     "module_damage": 32,
      "velocity": 930,
      "mass": 0.979,
      "radius": 0
@@ -54,8 +54,8 @@
       14,
       14
      ],
-     "damage": 87,
-     "module_damage": 56,
+     "damage": 81,
+     "module_damage": 53,
      "velocity": 698,
      "mass": 1.29,
      "radius": 1.4
@@ -65,12 +65,12 @@
  ],
  "modules": {
   "engine": 70,
-  "ammo": 70,
-  "fuel": 60,
-  "turret-ring": 70,
+  "ammo": 60,
+  "fuel": 50,
+  "turret-ring": 60,
   "gun": 60,
   "optics": 30,
-  "track-l": 60,
-  "track-r": 60
+  "track-l": 50,
+  "track-r": 50
  }
 }

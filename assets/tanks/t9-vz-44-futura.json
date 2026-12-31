@@ -1,7 +1,7 @@
 {
   "id": "t9-vz-44-futura",
   "name": "vz. 44 FUTURA",
-  "tier": 8,
+  "tier": 7,
   "mass": 42384,
   "bounds": {"min": [-1.592, 0.0, -3.44], "max": [1.592, 3.185, 3.44]},
   "tracks": {"gauge": 2.484, "width": 0.7, "length": 4.542},

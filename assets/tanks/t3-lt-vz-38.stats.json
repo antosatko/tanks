@@ -3,7 +3,7 @@
  "tier": 3,
  "class": "light",
  "hp": 400,
- "speed": 59,
+ "speed": 46,
  "reverse": 24,
  "power": 144,
  "hull_turn": 53,
@@ -20,7 +20,7 @@
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 1.7,
-   "dispersion": 0.49,
+   "dispersion": 0.46,
    "gun_turn": 35,
    "ammo": 54,
    "shells": [

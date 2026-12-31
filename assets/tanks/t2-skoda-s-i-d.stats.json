@@ -3,7 +3,7 @@
  "tier": 2,
  "class": "td",
  "hp": 260,
- "speed": 42,
+ "speed": 36,
  "reverse": 14,
  "power": 92,
  "hull_turn": 36,

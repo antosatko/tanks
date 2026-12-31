@@ -16,9 +16,9 @@
  },
  "guns": [
   {
-   "reload": 16.5,
-   "burst": 3,
-   "burst_gap": 2.5,
+   "reload": 13,
+   "burst": 1,
+   "burst_gap": 0,
    "aim_time": 3.4,
    "dispersion": 0.48,
    "gun_turn": 22,
@@ -30,7 +30,7 @@
       46,
       46
      ],
-     "damage": 430,
+     "damage": 680,
      "module_damage": 512,
      "velocity": 715,
      "mass": 43.5,
@@ -42,7 +42,7 @@
       242,
       242
      ],
-     "damage": 400,
+     "damage": 420,
      "module_damage": 296,
      "velocity": 644,
      "mass": 40.7,

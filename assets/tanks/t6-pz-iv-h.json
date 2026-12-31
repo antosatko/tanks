@@ -1,7 +1,7 @@
 {
   "id": "t6-pz-iv-h",
   "name": "Pz. IV H",
-  "tier": 6,
+  "tier": 5,
   "mass": 18245,
   "bounds": {"min": [-1.457, 0.0, -2.851], "max": [1.457, 2.754, 3.198]},
   "tracks": {"gauge": 2.27, "width": 0.32, "length": 3.745},
