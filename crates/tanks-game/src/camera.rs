@@ -6,7 +6,7 @@ use crate::{Screen, Step, aim::Aim, controls::Wishes, session::Battlefield, tank
 
 /// Fields of view in radians: outside, and the sight's steps.
 const WIDE: f32 = 1.05;
-const SIGHTS: [f32; 3] = [0.45, 0.24, 0.12];
+const SIGHTS: [f32; 5] = [0.45, 0.24, 0.12, 0.06, 0.03];
 const NEAREST: f32 = 6.0;
 const FARTHEST: f32 = 24.0;
 

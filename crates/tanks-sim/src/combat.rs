@@ -74,7 +74,7 @@ impl Battle {
         let main = v.is_main(gun);
         let kind = shape.kind;
         let angle = self.dice.range(0.0, std::f32::consts::TAU);
-        let off = self.dice.bell().abs().min(1.0) * radius;
+        let off = self.dice.stray() * radius;
         let dir = (bore + (side * angle.cos() + up * angle.sin()) * off).normalize();
         self.next_shell += 1;
         let shell = Shell {

@@ -874,8 +874,9 @@ def damage_per_second(shooter, stats, view, metres):
             total += per_main
             continue
         best, dose = 0, 0
-        # A shot strays |bell| * radius from the aim; per axis that is 1/sqrt(2) of it.
-        sigma = g["dispersion"] * metres / 100 * COMBAT["bloom"] * COMBAT["bell"] / 2 ** .5
+        # A shot strays `stray` * radius from the aim on average (root mean square);
+        # per axis that is 1/sqrt(2) of it.
+        sigma = g["dispersion"] * metres / 100 * COMBAT["bloom"] * COMBAT["stray"] / 2 ** .5
         for sh in g["shells"]:
             near = clamp((metres - 100) / 400, 0, 1)
             pen = sh["pen"][0] + (sh["pen"][1] - sh["pen"][0]) * near
