@@ -180,18 +180,18 @@ OVERRIDES = {
     # 12 s was far too strong in a player's hands: 3 kills with 9 shots.
     # Below 370 its shell destroys its like at one blow.
     "t4-bergepanzer-38t": {"hp": 370, "reload": 20.0},
-    "t8-152-mm-shkh-435-675-tvp": {"reload": 12.5},
+    "t8-152-mm-shkh-435-675-tvp": {"reload": 11.2},
     # The glass cannon, on purpose: one hit can destroy its like, two hits destroy it.
     "t9-praga-sh-250": {"hp": 540, "reload": 24.3, "damage": {"he": 1500, "heat": 950}},
-    "t10-sturmkater-25-cm": {"reload": 17.5},
+    "t10-sturmkater-25-cm": {"reload": 15.4},
     "t9-vz-44-futura": {"shell": "heat"},
     # A fast striker: it drives to a spot, puts three light, exact shells there and leaves.
-    "t9-vz-77-dana": {"hp": 1220, "speed": 72, "reverse": 25, "power": 860, "hull_turn": 42, "turret_turn": 28, "autoloader": (3, 2.5), "reload": 23.0,
+    "t9-vz-77-dana": {"hp": 1220, "speed": 72, "reverse": 25, "power": 860, "hull_turn": 42, "turret_turn": 28, "autoloader": (3, 2.5), "reload": 18.2,
                       "damage": {"he": 430, "heat": 400}, "pen": {"heat": 230},
                       "gun": {"dispersion": 0.30, "aim_time": 2.2, "gun_turn": 22}, "splash": 3.2},
     # Two shells in 4 s, together a little less than its weakest rival's health.
     # Its HEAT is for the fronts of heavies.
-    "t10-shkh-vz-64": {"autoloader": (2, 4.0), "reload": 22.1, "damage": {"heat": 650}, "pen": {"heat": 300}},
+    "t10-shkh-vz-64": {"autoloader": (2, 4.0), "reload": 19.4, "damage": {"heat": 650}, "pen": {"heat": 300}},
     # 1.39 times the damage of its tier in 400 bot battles.
     "t5-shptk-vz-38": {"reload": 8.8},
     # Autoloaders.
@@ -262,8 +262,11 @@ POINTS = {
     "t6-25tp-ksus": (5, -12),  # 1.40
     "t6-skoda-t-24": (5, 8),  # 0.86
     "t5-krahujec": (5, 8),  # 0.70
-    "t4-bergepanzer-38t": (5, 12),  # 0.79
+    "t4-bergepanzer-38t": (5, 24),  # 0.79, and 0.74 with 12.
     "t8-lt-62b-vydra": (9, 14),  # 0.73
+    # From 720 with the lifted cannons; the weak ones only.
+    "t3-lt-vz-28": (2, 24),  # 0.76
+    "t9-tvp-115": (10, 20),  # 0.78
 }
 
 # Changes from the workbench come last and win.

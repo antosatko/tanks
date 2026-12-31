@@ -2,7 +2,7 @@
  "id": "t1-tks",
  "tier": 1,
  "class": "td",
- "hp": 150,
+ "hp": 170,
  "speed": 41,
  "reverse": 13,
  "power": 47,
@@ -16,7 +16,7 @@
  },
  "guns": [
   {
-   "reload": 5.8,
+   "reload": 4.4,
    "burst": 5,
    "burst_gap": 0.16,
    "aim_time": 1.7,

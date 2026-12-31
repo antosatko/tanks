@@ -2,7 +2,7 @@
  "id": "t3-lt-vz-28",
  "tier": 2,
  "class": "heavy",
- "hp": 260,
+ "hp": 290,
  "speed": 32,
  "reverse": 12,
  "power": 104,
@@ -16,7 +16,7 @@
  },
  "guns": [
   {
-   "reload": 9.5,
+   "reload": 8.4,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.3,

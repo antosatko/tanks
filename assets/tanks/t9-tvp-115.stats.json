@@ -2,7 +2,7 @@
  "id": "t9-tvp-115",
  "tier": 10,
  "class": "heavy",
- "hp": 1790,
+ "hp": 1980,
  "speed": 39,
  "reverse": 14,
  "power": 827,
@@ -16,7 +16,7 @@
  },
  "guns": [
   {
-   "reload": 11.6,
+   "reload": 10.5,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.7,

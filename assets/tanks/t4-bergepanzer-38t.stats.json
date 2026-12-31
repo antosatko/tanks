@@ -2,7 +2,7 @@
  "id": "t4-bergepanzer-38t",
  "tier": 5,
  "class": "spg",
- "hp": 730,
+ "hp": 780,
  "speed": 35,
  "reverse": 11,
  "power": 135,
@@ -16,7 +16,7 @@
  },
  "guns": [
   {
-   "reload": 16.5,
+   "reload": 15.5,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 4.6,
