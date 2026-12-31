@@ -39,9 +39,11 @@ class TankFileTests(unittest.TestCase):
         self.assertEqual(tank["armor"][0]["node"], "hull")
 
     def test_tree_keeps_every_tank_once(self):
-        good = {"lines": [{"name": " One ", "tanks": [self.id]}], "links": [[self.id, self.id], [self.id, "gone"]]}
-        self.assertEqual(core.save_tree(good), {"lines": [{"name": "One", "tanks": [self.id]}], "links": []})
-        for bad in ({}, {"lines": [{"name": "", "tanks": []}], "links": []}, {"lines": [{"name": "a", "tanks": ["gone"]}], "links": []},
+        good = {"lines": [{"name": " One ", "nation": " Poland ", "tanks": [self.id]}], "links": [[self.id, self.id], [self.id, "gone"]]}
+        self.assertEqual(core.save_tree(good), {"lines": [{"name": "One", "nation": "Poland", "tanks": [self.id]}], "links": []})
+        self.assertEqual(core.save_tree({"lines": [{"name": "One", "tanks": []}], "links": []})["lines"][0]["nation"], "Other nations")
+        core.undo_save()
+        for bad in ({}, {"lines": [{"name": "", "tanks": []}], "links": []}, {"lines": [{"name": "a", "tanks": ["gone"]}], "links": []}, {"lines": [{"name": "a", "nation": 3, "tanks": []}], "links": []},
                     {"lines": [{"name": "a", "tanks": [self.id, self.id]}], "links": []}, {"lines": [], "links": [["a"]]}):
             with self.assertRaises(core.WorkbenchError):
                 core.save_tree(bad)

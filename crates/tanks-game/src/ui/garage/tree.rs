@@ -1,5 +1,5 @@
-//! The tech tree: all tanks in lines from tier I down, over the lobby. A click
-//! chooses a tank as in the list.
+//! The tech tree: the tanks of a nation in lines from tier I down, over the
+//! lobby, and a button for each nation. A click chooses a tank as in the list.
 
 use bevy::{
     input_focus::tab_navigation::TabIndex, picking::hover::Hovered, prelude::*, ui_widgets::Button,
@@ -30,8 +30,9 @@ pub fn plugin(app: &mut App) {
     );
 }
 
+/// The whole page, and the nation it shows.
 #[derive(Component, Clone, Copy, Debug, Default)]
-struct Page;
+struct Page(usize);
 
 /// The tank a card stands for, by its place among all.
 #[derive(Component, Clone, Copy, Debug, Default)]
@@ -53,16 +54,19 @@ fn close(keys: Res<ButtonInput<KeyCode>>, mut garage: ResMut<Garage>) {
 fn show(
     session: Res<Session>,
     garage: Res<Garage>,
-    pages: Query<Entity, With<Page>>,
+    pages: Query<(Entity, &Page)>,
     mut commands: Commands,
 ) {
-    if garage.tree != pages.is_empty() {
-        return;
-    }
-    if !garage.tree {
-        for page in &pages {
+    let nation = garage.nation;
+    let mut open = false;
+    for (page, shown) in &pages {
+        if garage.tree && shown.0 == nation {
+            open = true;
+        } else {
             commands.entity(page).despawn();
         }
+    }
+    if open || !garage.tree {
         return;
     }
     let Some(files) = &session.files else { return };
@@ -70,10 +74,16 @@ fn show(
         warn!("{e}");
         Tree::default()
     });
-    let (size, contents) = drawing(files, &tree);
+    let nations = tree.nations();
+    let (size, contents) = drawing(files, &tree, nations.get(nation).copied());
+    let tabs: Vec<Box<dyn Scene>> = (nations.iter().enumerate())
+        .map(|(n, name)| -> Box<dyn Scene> {
+            Box::new(small(*name, Act::Nation(n), n == nation))
+        })
+        .collect();
     let wide = size.x + 10.0;
     commands.spawn_scene(bsn! {
-        Page
+        Page(nation)
         DespawnOnExit::<Screen>(Screen::Lobby)
         Node {
             position_type: PositionType::Absolute,
@@ -101,6 +111,9 @@ fn show(
                 @button("To the garage", Act::Tree(false), false)
             ]
             --
+            Node { width: percent(100), flex_wrap: FlexWrap::Wrap, justify_content: JustifyContent::Center, column_gap: px(6), row_gap: px(4) }
+            Children [ {tabs} ]
+            --
             Node { flex_grow: 1.0, flex_basis: px(0), min_height: px(0), width: px(wide), max_width: percent(100) }
             Children [
                 @scrolls(bsn_list! {
@@ -116,14 +129,23 @@ fn row(tank: &Tank) -> f32 {
     TOP + f32::from(tank.shape.tier.max(1) - 1) * STEP.y
 }
 
-/// All that stands on the page, and how much room it takes.
-fn drawing(files: &Files, tree: &Tree) -> (Vec2, Vec<Box<dyn Scene>>) {
-    let shown = tree.layout(files.tanks.iter().map(|t| &**t));
+/// All that stands on the page of a nation, and how much room it takes.
+fn drawing(files: &Files, tree: &Tree, nation: Option<&str>) -> (Vec2, Vec<Box<dyn Scene>>) {
+    let mut shown = tree.layout(files.tanks.iter().map(|t| &**t));
+    let lines: Vec<usize> = (0..tree.lines.len())
+        .filter(|n| Some(tree.lines[*n].nation.as_str()) == nation)
+        .collect();
+    // From here on a line is known by its place among those of the nation.
+    shown.placed = (shown.placed.iter())
+        .filter_map(|&(i, n)| Some((i, lines.iter().position(|l| *l == n)?)))
+        .collect();
+    let here = |i: usize| shown.placed.iter().any(|p| p.0 == i);
+    shown.links.retain(|&(a, b)| here(a) && here(b));
     let column = |n: usize| LEFT + n as f32 * STEP.x;
     let mut out: Vec<Box<dyn Scene>> = Vec::new();
     let tiers = files.tanks.iter().map(|t| t.shape.tier).max().unwrap_or(1);
     let size = Vec2::new(
-        column(tree.lines.len() + APART) + 14.0,
+        column(lines.len() + APART) + 14.0,
         TOP + f32::from(tiers) * STEP.y,
     );
     for tier in 1..=tiers {
@@ -134,11 +156,11 @@ fn drawing(files: &Files, tree: &Tree) -> (Vec2, Vec<Box<dyn Scene>>) {
         }
         out.push(label(roman(tier), at + Vec2::new(4.0, 24.0), LEFT, ACCENT));
     }
-    for (n, line) in tree.lines.iter().enumerate() {
+    for (n, line) in lines.iter().map(|l| &tree.lines[*l]).enumerate() {
         let at = Vec2::new(column(n), 3.0);
         out.push(label(&line.name, at, CARD.x, INK));
     }
-    let apart = Vec2::new(column(tree.lines.len()) + 4.0, 3.0);
+    let apart = Vec2::new(column(lines.len()) + 4.0, 3.0);
     out.push(label("Apart and special", apart, CARD.x * 2.0, INK));
 
     // Down from the one, across right below it, and down to the other.

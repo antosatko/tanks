@@ -24,7 +24,9 @@ It listens on this computer only and needs nothing but Python and a browser.
   only where the match rules allow them. Class and stats stay; the list is
   `assets/tanks/special.json`.
 - **Tier**: beside the class. The id keeps the tier the tank began in.
-- **Tech tree**: drag a tank into another line; if one stands there, they change places. "Link tanks"
+- **Tech tree**: a tab for each nation, and one with all of them. The nation stands under each
+  line's name; choose another there, or a new one, and the line moves. Drag a tank into another line; if one stands there, they change places.
+  Held over a tab, it goes along to that nation. "Link tanks"
   links two tanks or cuts their link. Ctrl+Z undoes, and the page lists what is not saved yet.
   The row is the tank's tier. A line has room for one tank a tier; all others stand
   apart. Saved in `assets/tanks/tree.json`.
