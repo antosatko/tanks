@@ -18,6 +18,14 @@ if it ran alone, so:
 `tanks --host --now --shots scratch/x 26` plays hidden, then prints the frame times
 and how far corrections moved the tank.
 
+## Totals and blocked damage
+
+- `Own::sums` holds the tank's damage, blocked damage and kills in every snapshot, so latecomers and lost packets do
+  no harm. The client's own reckoning carries them along unchanged.
+- `Blocked` follows the `Impact` of a shell that armour stopped: what it would have done on average, less what high
+  explosive did all the same. Flames do not count.
+- A fire tells its `Damage` once a second.
+
 ## Looks and upgrades
 
 - After `Pick` a client sends `Setup` for that tank: its look and upgrades. Another pick clears it.

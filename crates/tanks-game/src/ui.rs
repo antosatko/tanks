@@ -1,10 +1,12 @@
 //! The interface: the menu, the lobby with its garage, the HUD and the help.
 
+mod feed;
 mod garage;
 mod help;
 mod hud;
 mod lobby;
 mod markers;
+mod marks;
 mod menu;
 mod minimap;
 mod press;
@@ -15,6 +17,7 @@ mod saved;
 mod settings;
 mod sight;
 mod status;
+mod strikes;
 mod theme;
 mod tips;
 
@@ -47,6 +50,8 @@ pub fn plugin(app: &mut App) {
         .add_plugins((
             hud::plugin,
             sight::plugin,
+            feed::plugin,
+            marks::plugin,
             status::plugin,
             result::plugin,
             report::plugin,

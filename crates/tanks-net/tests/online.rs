@@ -12,7 +12,8 @@ use std::{
 use glam::Vec2;
 use tanks_core::{Assets, Look, Rules, Setup, Tank};
 use tanks_net::{
-    Client, ClientMsg, InputMsg, LobbyState, MatchStart, Server, ServerConfig, ServerMsg, Snapshot,
+    Client, ClientMsg, InputMsg, LobbyState, MatchStart, Own, Server, ServerConfig, ServerMsg,
+    Snapshot, Sums,
 };
 use tanks_sim::{DT, Ground, Input, Vehicle, armor::Armor};
 
@@ -363,4 +364,37 @@ fn without_the_rule_looks_stay_and_upgrades_do_not() {
         let stock = assets.tank("t7-skoda-t-40").unwrap();
         assert_eq!(state.hp as f32, stock.stats.hp);
     });
+}
+
+#[test]
+fn the_totals_outlast_the_clients_own_reckoning() {
+    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets");
+    let assets = Assets::load(root).unwrap();
+    let ground = Ground::new(assets.map(&assets.maps[0]).unwrap());
+    let tank = assets.tank("t7-skoda-t-40").unwrap().clone();
+    let armor = Arc::new(Armor::new(&tank.shape));
+    let fresh = || {
+        let (tank, armor) = (tank.clone(), armor.clone());
+        Vehicle::new(
+            &ground,
+            tank,
+            armor,
+            String::new(),
+            0,
+            false,
+            Vec2::ZERO,
+            0.0,
+        )
+    };
+    let mut server = fresh();
+    (server.damage_done, server.kills, server.log.blocked) = (812.0, 2, 640.0);
+    let mut client = fresh();
+    Own::new(0, &server).apply(&mut client);
+    client.step(&ground, DT);
+    let sums = Sums {
+        damage: 812.0,
+        blocked: 640.0,
+        kills: 2,
+    };
+    assert_eq!(Own::new(0, &client).sums, sums);
 }

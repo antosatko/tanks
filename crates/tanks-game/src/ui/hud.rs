@@ -1,4 +1,5 @@
-//! The HUD's figures: gun, shells, health and modules, clock and bases.
+//! The HUD's figures: gun, shells, health and modules, what the player has done,
+//! clock and bases.
 
 use bevy::prelude::*;
 use tanks_core::{
@@ -8,7 +9,7 @@ use tanks_core::{
 use tanks_net::OwnGun;
 use tanks_sim::vehicle::Shape;
 
-use super::{garage::detail::shell, status::kills, theme::*};
+use super::{garage::detail::shell, strikes::Bases, theme::*};
 use crate::{
     Screen, Step,
     aim::Aim,
@@ -23,7 +24,7 @@ const SHELLS: usize = 3;
 pub fn plugin(app: &mut App) {
     app.add_systems(OnEnter(Screen::Battle), open).add_systems(
         Update,
-        (lines, bars, panels)
+        (lines, bars, panels, sums)
             .in_set(Step::Show)
             .run_if(in_state(Screen::Battle)),
     );
@@ -51,6 +52,9 @@ enum Line {
     Goal,
     /// Who is taking whose base: we theirs, or they ours.
     Base(bool),
+    /// What a hit has just cost us of theirs, or them of ours.
+    Lost(bool),
+    Burning,
     Countdown,
     Watching,
     Net,
@@ -60,6 +64,8 @@ enum Line {
 enum Bar {
     #[default]
     Health,
+    /// Behind that: what has just gone.
+    Gone,
     Reload,
     /// Of the friendly and of the enemy team.
     Capture(bool),
@@ -72,6 +78,39 @@ struct Own;
 /// The box of a shell to choose.
 #[derive(Component, Clone, Copy, Debug, Default)]
 struct Slot(usize);
+
+/// A running total of the own battle.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum Sum {
+    #[default]
+    Damage,
+    Blocked,
+    Kills,
+}
+
+/// The box of the totals, and how long ago each of them last grew.
+#[derive(Component, Clone, Copy, Debug, Default)]
+struct Totals;
+
+#[derive(Component, Clone, Copy, Debug, Default)]
+struct Grown(f32);
+
+/// Seconds a total stands out after it has grown.
+const GLOW: f32 = 1.2;
+
+fn sum(which: Sum, name: &'static str) -> impl Scene {
+    bsn! {
+        Node { flex_direction: FlexDirection::Column, align_items: AlignItems::Center, flex_grow: 1.0, flex_basis: px(0) }
+        Pickable::IGNORE
+        Children [
+            @words("0", 24.0, INK)
+            template(move |_| Ok(which))
+            Grown(GLOW)
+            --
+            @words(name, 13.0, QUIET)
+        ]
+    }
+}
 
 fn slot(i: usize) -> impl Scene {
     bsn! {
@@ -99,6 +138,44 @@ fn line(which: Line, size: f32) -> impl Scene {
     }
 }
 
+/// A line in a box of its own, for what must not be missed.
+fn pill(which: Line, size: f32) -> impl Scene {
+    bsn! {
+        @words("", size, INK)
+        Node {
+            display: Display::None,
+            padding: UiRect::axes(px(12), px(2)),
+            border_radius: BorderRadius::all(px(4)),
+        }
+        BackgroundColor(SHADE)
+        template(move |_| Ok(which))
+    }
+}
+
+/// The own health over what a hit has just taken.
+fn health(width: f32, height: f32) -> impl Scene {
+    let part = |which: Bar, color: Color| {
+        bsn! {
+            template(move |_| Ok(which))
+            Node { position_type: PositionType::Absolute, width: percent(0), height: percent(100) }
+            BackgroundColor(color)
+            Pickable::IGNORE
+        }
+    };
+    let (gone, left) = (part(Bar::Gone, INK), part(Bar::Health, GOOD));
+    bsn! {
+        Node {
+            width: px(width),
+            height: px(height),
+            overflow: Overflow::clip(),
+            border_radius: BorderRadius::all(px(3)),
+        }
+        BackgroundColor(HOLLOW)
+        Pickable::IGNORE
+        Children [ {gone} -- {left} ]
+    }
+}
+
 fn bar(which: Bar, width: f32, height: f32) -> impl Scene {
     bsn! {
         Node { width: px(width), height: px(height) }
@@ -118,7 +195,7 @@ fn open(mut commands: Commands) {
         .map(|i| Box::new(slot(i)) as Box<dyn Scene>)
         .collect();
     let modules: Vec<Box<dyn Scene>> = (0..ModuleKind::ALL.len())
-        .map(|i| Box::new(line(Line::Module(i), 16.0)) as Box<dyn Scene>)
+        .map(|i| Box::new(line(Line::Module(i), 15.0)) as Box<dyn Scene>)
         .collect();
     commands.spawn_scene(bsn! {
         Node { width: percent(100), height: percent(100), position_type: PositionType::Absolute }
@@ -147,7 +224,7 @@ fn open(mut commands: Commands) {
             Pickable::IGNORE
             Children [ @line(Line::Range, 20.0) ]
             --
-            // The own tank, bottom left, with the news over it.
+            // The own tank, bottom left, with what it has done over it.
             Node {
                 position_type: PositionType::Absolute,
                 left: px(16),
@@ -158,11 +235,25 @@ fn open(mut commands: Commands) {
             }
             Pickable::IGNORE
             Children [
-                {kills()}
+                Totals
+                Node {
+                    width: px(230),
+                    padding: UiRect::axes(px(6), px(4)),
+                    border_radius: BorderRadius::all(px(4)),
+                }
+                BackgroundColor(SHADE)
+                Pickable::IGNORE
+                Children [
+                    @sum(Sum::Damage, "damage")
+                    --
+                    @sum(Sum::Blocked, "blocked")
+                    --
+                    @sum(Sum::Kills, "kills")
+                ]
                 --
                 Own
                 Node {
-                    width: px(290),
+                    width: px(230),
                     padding: UiRect::all(px(10)),
                     flex_direction: FlexDirection::Column,
                     row_gap: px(4),
@@ -175,7 +266,7 @@ fn open(mut commands: Commands) {
                     --
                     @line(Line::Name, 18.0)
                     --
-                    @bar(Bar::Health, 270.0, 10.0)
+                    @health(210.0, 10.0)
                     --
                     Node { justify_content: JustifyContent::SpaceBetween }
                     Pickable::IGNORE
@@ -234,17 +325,23 @@ fn open(mut commands: Commands) {
                     @line(Line::Count(false), 26.0)
                 ]
                 --
-                @line(Line::Goal, 18.0)
+                @pill(Line::Goal, 15.0)
                 --
-                @line(Line::Base(true), 17.0)
+                @pill(Line::Base(true), 16.0)
                 --
                 @bar(Bar::Capture(true), 260.0, 8.0)
                 --
-                @line(Line::Base(false), 17.0)
+                @pill(Line::Base(false), 16.0)
                 --
                 @bar(Bar::Capture(false), 260.0, 8.0)
                 --
-                @line(Line::Seen, 26.0)
+                @pill(Line::Lost(true), 16.0)
+                --
+                @pill(Line::Lost(false), 16.0)
+                --
+                @pill(Line::Burning, 20.0)
+                --
+                @pill(Line::Seen, 20.0)
                 --
                 @line(Line::Countdown, 44.0)
             ]
@@ -256,7 +353,7 @@ fn open(mut commands: Commands) {
     });
 }
 
-fn module(kind: ModuleKind, wheeled: bool) -> &'static str {
+pub fn module(kind: ModuleKind, wheeled: bool) -> &'static str {
     match kind {
         ModuleKind::Engine => "Engine",
         ModuleKind::Ammo => "Ammo rack",
@@ -271,7 +368,7 @@ fn module(kind: ModuleKind, wheeled: bool) -> &'static str {
     }
 }
 
-fn wheels(tank: Option<&std::sync::Arc<Tank>>) -> bool {
+pub fn wheels(tank: Option<&std::sync::Arc<Tank>>) -> bool {
     tank.is_some_and(|t| t.shape.tracks.wheeled())
 }
 
@@ -332,6 +429,7 @@ fn lines(
     rig: Res<Rig>,
     wishes: Res<crate::controls::Wishes>,
     session: Res<Session>,
+    bases: Res<Bases>,
     mut lines: Query<(&Line, &mut Text, &mut TextColor, &mut Node)>,
 ) {
     let own = tanks
@@ -345,9 +443,7 @@ fn lines(
             (Line::Name, Some(_), Some(def)) => (def.shape.name.clone(), INK),
             (Line::Health, Some(own), Some(def)) => {
                 let t = &tanks.list[own.tank as usize];
-                let burning = if t.burning { "   ON FIRE" } else { "" };
-                let paint = if t.burning { BAD } else { INK };
-                (format!("{} / {:.0} HP{burning}", t.hp, def.stats.hp), paint)
+                (format!("{} / {:.0} HP", t.hp, def.stats.hp), INK)
             }
             (Line::Speed, Some(own), _) => (format!("{:.0} km/h", own.speed.abs() * 3.6), INK),
             (Line::Reload, Some(own), _) => match own.guns.first() {
@@ -463,6 +559,19 @@ fn lines(
                     _ => default_line(),
                 }
             }
+            (Line::Lost(ours), ..) => {
+                let team = if ours { field.team } else { 1 - field.team };
+                match (bases.lost[team as usize], ours) {
+                    (Some((n, _)), true) => (format!("Hit in the enemy base: {n:.0}% lost"), BAD),
+                    (Some((n, _)), false) => {
+                        (format!("Your base is safer: they lost {n:.0}%"), GOOD)
+                    }
+                    _ => default_line(),
+                }
+            }
+            (Line::Burning, Some(own), _) if tanks.list[own.tank as usize].burning => {
+                ("ON FIRE: you lose health".into(), BAD)
+            }
             (Line::Countdown, ..) if field.countdown > 0.0 => {
                 (format!("{:.0}", field.countdown.ceil()), ACCENT)
             }
@@ -510,14 +619,47 @@ fn default_line() -> (String, Color) {
     (String::new(), INK)
 }
 
+/// Writes the totals. They stay when the tank is gone: its shells may still fly.
+fn sums(
+    time: Res<Time>,
+    tanks: Res<Tanks>,
+    mut boxes: Query<&mut Visibility, With<Totals>>,
+    mut texts: Query<(&Sum, &mut Grown, &mut Text, &mut TextColor)>,
+) {
+    let own = tanks.own.as_ref();
+    for mut visible in &mut boxes {
+        visible.set_if_neq(match own {
+            Some(_) => Visibility::Inherited,
+            None => Visibility::Hidden,
+        });
+    }
+    let Some(own) = own else { return };
+    for (sum, mut grown, mut text, mut color) in &mut texts {
+        grown.0 += time.delta_secs();
+        let now = match sum {
+            Sum::Damage => format!("{:.0}", own.sums.damage),
+            Sum::Blocked => format!("{:.0}", own.sums.blocked),
+            Sum::Kills => own.sums.kills.to_string(),
+        };
+        if text.0 != now {
+            text.0 = now;
+            grown.0 = 0.0;
+        }
+        let paint = if grown.0 < GLOW { ACCENT } else { INK };
+        color.set_if_neq(TextColor(paint));
+    }
+}
+
 /// Whether a tank still fights, as far as we know: one out of sight counts.
 pub fn alive(tanks: &Tanks, i: usize) -> bool {
     tanks.list.get(i).is_some_and(|t| t.hp > 0)
 }
 
 fn bars(
+    time: Res<Time>,
     field: Res<Battlefield>,
     tanks: Res<Tanks>,
+    mut gone: Local<f32>,
     mut bars: Query<(&Bar, &mut Node, &mut BackgroundColor, &ChildOf)>,
     mut frames: Query<&mut Visibility>,
 ) {
@@ -539,6 +681,15 @@ fn bars(
                 }
                 None => (0.0, GOOD),
             },
+            Bar::Gone => {
+                let share = own.map_or(0.0, |o| {
+                    let i = o.tank as usize;
+                    tanks.list[i].hp as f32 / field.tanks[i].0.stats.hp
+                });
+                let fall = (*gone - share) * (time.delta_secs() * 2.5).min(1.0);
+                *gone = (*gone - fall).max(share);
+                (*gone, INK)
+            }
             Bar::Reload => match own.and_then(|o| Some((o.tank, o.guns.first()?))) {
                 Some((i, g)) => {
                     let stats = &field.tanks[i as usize].0.stats.guns[0];
