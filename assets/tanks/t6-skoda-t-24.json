@@ -1,7 +1,7 @@
 {
   "id": "t6-skoda-t-24",
   "name": "Škoda T-24",
-  "tier": 6,
+  "tier": 5,
   "mass": 25257,
   "bounds": {"min": [-1.589, 0.0, -3.569], "max": [1.589, 2.995, 3.466]},
   "tracks": {"gauge": 2.49, "width": 0.46, "length": 4.285},

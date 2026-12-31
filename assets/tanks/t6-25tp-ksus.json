@@ -1,7 +1,7 @@
 {
   "id": "t6-25tp-ksus",
   "name": "25TP KSUS",
-  "tier": 6,
+  "tier": 5,
   "mass": 23155,
   "bounds": {"min": [-1.425, 0.0, -3.825], "max": [1.425, 2.906, 3.785]},
   "tracks": {"gauge": 2.45, "width": 0.35, "length": 5.318},

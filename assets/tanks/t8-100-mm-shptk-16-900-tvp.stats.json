@@ -1,6 +1,6 @@
 {
  "id": "t8-100-mm-shptk-16-900-tvp",
- "tier": 8,
+ "tier": 9,
  "class": "td",
  "hp": 1260,
  "speed": 50,
@@ -75,7 +75,7 @@
      "kind": "ap",
      "pen": [
       28,
-      17
+      10
      ],
      "damage": 2,
      "module_damage": 1,

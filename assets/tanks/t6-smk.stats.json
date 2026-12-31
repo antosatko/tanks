@@ -2,7 +2,7 @@
  "id": "t6-smk",
  "tier": 5,
  "class": "heavy",
- "hp": 720,
+ "hp": 680,
  "speed": 35,
  "reverse": 13,
  "power": 522,
@@ -16,7 +16,7 @@
  },
  "guns": [
   {
-   "reload": 10.3,
+   "reload": 10.9,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.6,
@@ -122,7 +122,7 @@
      "kind": "ap",
      "pen": [
       11,
-      6
+      3
      ],
      "damage": 1,
      "module_damage": 1,

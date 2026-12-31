@@ -1,37 +1,37 @@
 {
  "id": "t3-lt-10",
- "tier": 3,
+ "tier": 2,
  "class": "medium",
- "hp": 320,
+ "hp": 230,
  "speed": 41,
  "reverse": 16,
- "power": 103,
- "hull_turn": 39,
+ "power": 99,
+ "hull_turn": 40,
  "turret_turn": 36,
- "view_range": 320,
+ "view_range": 310,
  "concealment": {
-  "still": 0.25,
-  "moving": 0.15,
-  "fired": 0.11
+  "still": 0.24,
+  "moving": 0.14,
+  "fired": 0.1
  },
  "guns": [
   {
-   "reload": 6.3,
+   "reload": 7.9,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.0,
-   "dispersion": 0.51,
+   "dispersion": 0.52,
    "gun_turn": 29,
-   "ammo": 39,
+   "ammo": 32,
    "shells": [
     {
      "kind": "ap",
      "pen": [
-      55,
-      49
+      44,
+      39
      ],
-     "damage": 67,
-     "module_damage": 43,
+     "damage": 59,
+     "module_damage": 38,
      "velocity": 626,
      "mass": 1.51,
      "radius": 0
@@ -42,8 +42,8 @@
       14,
       14
      ],
-     "damage": 87,
-     "module_damage": 56,
+     "damage": 76,
+     "module_damage": 50,
      "velocity": 563,
      "mass": 1.29,
      "radius": 1.4
@@ -52,13 +52,13 @@
   }
  ],
  "modules": {
-  "engine": 70,
-  "ammo": 70,
-  "fuel": 60,
-  "turret-ring": 70,
-  "gun": 60,
-  "optics": 30,
-  "track-l": 60,
-  "track-r": 60
+  "engine": 50,
+  "ammo": 50,
+  "fuel": 40,
+  "turret-ring": 50,
+  "gun": 40,
+  "optics": 20,
+  "track-l": 40,
+  "track-r": 40
  }
 }

@@ -1,7 +1,7 @@
 {
   "id": "t4-shh-vz-38",
   "name": "ShH vz. 38",
-  "tier": 4,
+  "tier": 3,
   "mass": 7500,
   "bounds": {"min": [-1.113, 0.0, -2.045], "max": [1.272, 2.461, 2.209]},
   "tracks": {"gauge": 1.85, "width": 0.35, "length": 2.733},

@@ -2,7 +2,7 @@
  "id": "t2-t-12",
  "tier": 2,
  "class": "medium",
- "hp": 320,
+ "hp": 340,
  "speed": 45,
  "reverse": 17,
  "power": 135,
@@ -16,7 +16,7 @@
  },
  "guns": [
   {
-   "reload": 5.5,
+   "reload": 5.2,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.0,

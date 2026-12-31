@@ -1,37 +1,37 @@
 {
  "id": "t2-35m-istvan",
  "tier": 2,
- "class": "medium",
- "hp": 250,
- "speed": 44,
- "reverse": 17,
- "power": 120,
- "hull_turn": 43,
- "turret_turn": 36,
- "view_range": 310,
+ "class": "light",
+ "hp": 240,
+ "speed": 52,
+ "reverse": 21,
+ "power": 134,
+ "hull_turn": 49,
+ "turret_turn": 43,
+ "view_range": 329,
  "concealment": {
-  "still": 0.21,
-  "moving": 0.12,
-  "fired": 0.09
+  "still": 0.28,
+  "moving": 0.23,
+  "fired": 0.12
  },
  "guns": [
   {
-   "reload": 5.5,
+   "reload": 5.4,
    "burst": 1,
    "burst_gap": 0,
-   "aim_time": 1.9,
-   "dispersion": 0.49,
-   "gun_turn": 29,
-   "ammo": 42,
+   "aim_time": 1.7,
+   "dispersion": 0.51,
+   "gun_turn": 35,
+   "ammo": 45,
    "shells": [
     {
      "kind": "ap",
      "pen": [
-      44,
-      37
+      41,
+      35
      ],
-     "damage": 45,
-     "module_damage": 29,
+     "damage": 42,
+     "module_damage": 27,
      "velocity": 756,
      "mass": 0.734,
      "radius": 0
@@ -39,11 +39,11 @@
     {
      "kind": "apcr",
      "pen": [
-      52,
-      45
+      49,
+      42
      ],
-     "damage": 36,
-     "module_damage": 23,
+     "damage": 33,
+     "module_damage": 22,
      "velocity": 907,
      "mass": 0.477,
      "radius": 0
@@ -54,8 +54,8 @@
       11,
       11
      ],
-     "damage": 58,
-     "module_damage": 38,
+     "damage": 54,
+     "module_damage": 35,
      "velocity": 680,
      "mass": 0.628,
      "radius": 1.1
@@ -65,9 +65,9 @@
  ],
  "modules": {
   "engine": 50,
-  "ammo": 50,
+  "ammo": 40,
   "fuel": 40,
-  "turret-ring": 50,
+  "turret-ring": 40,
   "gun": 40,
   "optics": 20,
   "track-l": 40,

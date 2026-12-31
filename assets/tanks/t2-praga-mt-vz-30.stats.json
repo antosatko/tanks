@@ -1,37 +1,37 @@
 {
  "id": "t2-praga-mt-vz-30",
- "tier": 1,
- "class": "medium",
- "hp": 150,
- "speed": 43,
- "reverse": 16,
- "power": 76,
- "hull_turn": 43,
- "turret_turn": 36,
- "view_range": 300,
+ "tier": 2,
+ "class": "light",
+ "hp": 270,
+ "speed": 51,
+ "reverse": 20,
+ "power": 90,
+ "hull_turn": 48,
+ "turret_turn": 43,
+ "view_range": 329,
  "concealment": {
-  "still": 0.22,
-  "moving": 0.13,
-  "fired": 0.1
+  "still": 0.31,
+  "moving": 0.26,
+  "fired": 0.14
  },
  "guns": [
   {
-   "reload": 3.3,
+   "reload": 4.5,
    "burst": 1,
    "burst_gap": 0,
-   "aim_time": 2.1,
-   "dispersion": 0.53,
-   "gun_turn": 29,
-   "ammo": 63,
+   "aim_time": 1.7,
+   "dispersion": 0.54,
+   "gun_turn": 35,
+   "ammo": 45,
    "shells": [
     {
      "kind": "ap",
      "pen": [
-      29,
-      25
+      41,
+      35
      ],
-     "damage": 20,
-     "module_damage": 13,
+     "damage": 42,
+     "module_damage": 27,
      "velocity": 737,
      "mass": 0.734,
      "radius": 0
@@ -39,11 +39,11 @@
     {
      "kind": "apcr",
      "pen": [
-      34,
-      30
+      49,
+      42
      ],
-     "damage": 16,
-     "module_damage": 11,
+     "damage": 33,
+     "module_damage": 22,
      "velocity": 885,
      "mass": 0.477,
      "radius": 0
@@ -54,8 +54,8 @@
       11,
       11
      ],
-     "damage": 26,
-     "module_damage": 17,
+     "damage": 54,
+     "module_damage": 35,
      "velocity": 664,
      "mass": 0.628,
      "radius": 1.1
@@ -68,14 +68,14 @@
    "burst_gap": 0.14,
    "aim_time": 1.4,
    "dispersion": 0.5,
-   "gun_turn": 29,
+   "gun_turn": 35,
    "ammo": 1500,
    "shells": [
     {
      "kind": "ap",
      "pen": [
       28,
-      17
+      10
      ],
      "damage": 2,
      "module_damage": 1,
@@ -87,13 +87,13 @@
   }
  ],
  "modules": {
-  "engine": 20,
-  "ammo": 20,
-  "fuel": 10,
-  "turret-ring": 20,
-  "gun": 20,
-  "optics": 10,
-  "track-l": 10,
-  "track-r": 10
+  "engine": 50,
+  "ammo": 40,
+  "fuel": 40,
+  "turret-ring": 40,
+  "gun": 40,
+  "optics": 20,
+  "track-l": 40,
+  "track-r": 40
  }
 }

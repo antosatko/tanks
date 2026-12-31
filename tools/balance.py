@@ -227,10 +227,10 @@ OVERRIDES = {
 # reload was set by hand only the health moves, so those points are doubled.
 # The first number is the tier they were found in; in another they do not count.
 POINTS = {
-    "t3-gmc-m67": (3, -14),
+    "t3-gmc-m67": (3, -34),  # 1.60 times with -14, 1.30 with -24.
     "t8-100-mm-shptk-16-900-tvp": (8, -14),  # Balanced around its magazine, so not doubled.
     "t6-jagdpanzer-38t": (5, -12),
-    "t8-sipahi": (8, -12),
+    "t8-sipahi": (8, -22),  # Still 1.27 times with -12.
     "t8-152-mm-shkh-435-675-tvp": (8, 14),
     "t3-pzkpfw-38t-ausf-g": (3, 14),
     "t4-katzchen-38t-3-7cm": (4, 26),
@@ -240,6 +240,29 @@ POINTS = {
     "t9-tr-23": (9, 20),
     # 0.84 times in 95, its first as a tank destroyer.
     "t7-katzchen-38t": (6, 12),
+    # From 400 battles of bots on 2026-12-31: the damage of their battles, as a multiple of the tier's.
+    "t2-t-12": (2, 12),  # 0.74
+    "t6-smk": (5, -12),  # 1.29
+    "t6-shptk-vz-40": (6, -6),  # 1.44
+    "t6-pz-hb-155": (6, -10),  # 1.27
+    "t6-skoda-s-iv-a": (6, 10),  # 0.80
+    "t8-t-52": (8, 10),  # 0.80
+    "t9-mizrak": (9, -10),  # 1.21
+    "t9-vercors": (9, -10),  # 1.21
+    "t9-vz-77-dana": (9, 10),  # 0.79
+    "t10-t-55a": (10, -10),  # 1.29
+    "t10-skoda-t-28-86": (10, -10),  # 1.26
+    "t10-shkh-vz-64": (10, 14),  # 0.70
+    # From 592 more that day, in the tiers they were moved to.
+    "t2-praga-mt-vz-30": (2, 14),  # 0.72
+    "t3-lt-vz-38": (3, 10),  # 0.77
+    "t5-shptk-vz-38": (4, -10),  # 1.30
+    "t5-pz-iv-d": (4, -14),  # 1.27
+    "t6-25tp-ksus": (5, -12),  # 1.40
+    "t6-skoda-t-24": (5, 8),  # 0.86
+    "t5-krahujec": (5, 8),  # 0.70
+    "t4-bergepanzer-38t": (5, 12),  # 0.79
+    "t8-lt-62b-vydra": (9, 14),  # 0.73
 }
 
 # Changes from the workbench come last and win.

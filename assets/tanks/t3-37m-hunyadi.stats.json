@@ -1,37 +1,37 @@
 {
  "id": "t3-37m-hunyadi",
  "tier": 3,
- "class": "medium",
- "hp": 380,
- "speed": 44,
- "reverse": 17,
- "power": 145,
- "hull_turn": 42,
- "turret_turn": 36,
- "view_range": 320,
+ "class": "light",
+ "hp": 360,
+ "speed": 52,
+ "reverse": 21,
+ "power": 162,
+ "hull_turn": 48,
+ "turret_turn": 43,
+ "view_range": 339,
  "concealment": {
-  "still": 0.21,
-  "moving": 0.13,
-  "fired": 0.09
+  "still": 0.28,
+  "moving": 0.24,
+  "fired": 0.12
  },
  "guns": [
   {
-   "reload": 5.5,
+   "reload": 5.4,
    "burst": 1,
    "burst_gap": 0,
-   "aim_time": 2.0,
-   "dispersion": 0.47,
-   "gun_turn": 29,
-   "ammo": 39,
+   "aim_time": 1.8,
+   "dispersion": 0.5,
+   "gun_turn": 35,
+   "ammo": 42,
    "shells": [
     {
      "kind": "ap",
      "pen": [
-      63,
-      56
+      59,
+      53
      ],
-     "damage": 67,
-     "module_damage": 43,
+     "damage": 62,
+     "module_damage": 41,
      "velocity": 811,
      "mass": 1.51,
      "radius": 0
@@ -39,11 +39,11 @@
     {
      "kind": "apcr",
      "pen": [
-      76,
-      67
+      71,
+      63
      ],
-     "damage": 53,
-     "module_damage": 35,
+     "damage": 50,
+     "module_damage": 32,
      "velocity": 974,
      "mass": 0.979,
      "radius": 0
@@ -54,8 +54,8 @@
       14,
       14
      ],
-     "damage": 87,
-     "module_damage": 56,
+     "damage": 81,
+     "module_damage": 53,
      "velocity": 730,
      "mass": 1.29,
      "radius": 1.4
@@ -68,14 +68,14 @@
    "burst_gap": 0.09,
    "aim_time": 1.2,
    "dispersion": 0.6,
-   "gun_turn": 29,
+   "gun_turn": 35,
    "ammo": 3200,
    "shells": [
     {
      "kind": "ap",
      "pen": [
       11,
-      6
+      3
      ],
      "damage": 1,
      "module_damage": 1,
@@ -88,12 +88,12 @@
  ],
  "modules": {
   "engine": 70,
-  "ammo": 70,
-  "fuel": 60,
-  "turret-ring": 70,
+  "ammo": 60,
+  "fuel": 50,
+  "turret-ring": 60,
   "gun": 60,
   "optics": 30,
-  "track-l": 60,
-  "track-r": 60
+  "track-l": 50,
+  "track-r": 50
  }
 }

@@ -2,7 +2,7 @@
  "id": "t9-vz-77-dana",
  "tier": 9,
  "class": "spg",
- "hp": 1350,
+ "hp": 1420,
  "speed": 72,
  "reverse": 25,
  "power": 860,
@@ -16,7 +16,7 @@
  },
  "guns": [
   {
-   "reload": 21.8,
+   "reload": 20.7,
    "burst": 3,
    "burst_gap": 2.5,
    "aim_time": 3.4,

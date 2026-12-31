@@ -1,37 +1,37 @@
 {
  "id": "t3-lt-vz-38",
  "tier": 3,
- "class": "medium",
- "hp": 410,
- "speed": 48,
- "reverse": 18,
- "power": 117,
- "hull_turn": 44,
- "turret_turn": 36,
- "view_range": 320,
+ "class": "light",
+ "hp": 400,
+ "speed": 59,
+ "reverse": 24,
+ "power": 144,
+ "hull_turn": 53,
+ "turret_turn": 43,
+ "view_range": 339,
  "concealment": {
-  "still": 0.23,
-  "moving": 0.14,
-  "fired": 0.1
+  "still": 0.3,
+  "moving": 0.26,
+  "fired": 0.14
  },
  "guns": [
   {
-   "reload": 3.6,
+   "reload": 3.4,
    "burst": 1,
    "burst_gap": 0,
-   "aim_time": 1.9,
-   "dispersion": 0.46,
-   "gun_turn": 29,
-   "ammo": 51,
+   "aim_time": 1.7,
+   "dispersion": 0.49,
+   "gun_turn": 35,
+   "ammo": 54,
    "shells": [
     {
      "kind": "ap",
      "pen": [
-      61,
-      52
+      58,
+      49
      ],
-     "damage": 51,
-     "module_damage": 33,
+     "damage": 48,
+     "module_damage": 31,
      "velocity": 888,
      "mass": 0.734,
      "radius": 0
@@ -39,11 +39,11 @@
     {
      "kind": "apcr",
      "pen": [
-      73,
-      62
+      69,
+      59
      ],
-     "damage": 41,
-     "module_damage": 26,
+     "damage": 38,
+     "module_damage": 25,
      "velocity": 1066,
      "mass": 0.477,
      "radius": 0
@@ -54,8 +54,8 @@
       11,
       11
      ],
-     "damage": 66,
-     "module_damage": 43,
+     "damage": 62,
+     "module_damage": 40,
      "velocity": 799,
      "mass": 0.628,
      "radius": 1.1
@@ -65,12 +65,12 @@
  ],
  "modules": {
   "engine": 70,
-  "ammo": 70,
-  "fuel": 60,
-  "turret-ring": 70,
+  "ammo": 60,
+  "fuel": 50,
+  "turret-ring": 60,
   "gun": 60,
   "optics": 30,
-  "track-l": 60,
-  "track-r": 60
+  "track-l": 50,
+  "track-r": 50
  }
 }

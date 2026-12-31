@@ -2,7 +2,7 @@
  "id": "t8-t-52",
  "tier": 8,
  "class": "medium",
- "hp": 1200,
+ "hp": 1260,
  "speed": 52,
  "reverse": 20,
  "power": 749,
@@ -16,7 +16,7 @@
  },
  "guns": [
   {
-   "reload": 8.7,
+   "reload": 8.3,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.4,
@@ -75,7 +75,7 @@
      "kind": "ap",
      "pen": [
       11,
-      6
+      3
      ],
      "damage": 1,
      "module_damage": 1,

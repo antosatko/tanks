@@ -1,37 +1,37 @@
 {
  "id": "t6-katzchen-t40",
- "tier": 5,
- "class": "medium",
- "hp": 630,
- "speed": 47,
- "reverse": 18,
- "power": 227,
- "hull_turn": 42,
- "turret_turn": 37,
- "view_range": 340,
+ "tier": 6,
+ "class": "light",
+ "hp": 860,
+ "speed": 56,
+ "reverse": 22,
+ "power": 266,
+ "hull_turn": 48,
+ "turret_turn": 46,
+ "view_range": 371,
  "concealment": {
-  "still": 0.26,
-  "moving": 0.15,
-  "fired": 0.09
+  "still": 0.37,
+  "moving": 0.31,
+  "fired": 0.13
  },
  "guns": [
   {
-   "reload": 7.5,
+   "reload": 5.6,
    "burst": 1,
    "burst_gap": 0,
-   "aim_time": 2.2,
-   "dispersion": 0.44,
-   "gun_turn": 30,
-   "ammo": 31,
+   "aim_time": 2.0,
+   "dispersion": 0.46,
+   "gun_turn": 36,
+   "ammo": 38,
    "shells": [
     {
      "kind": "ap",
      "pen": [
-      102,
-      95
+      108,
+      100
      ],
-     "damage": 145,
-     "module_damage": 94,
+     "damage": 151,
+     "module_damage": 98,
      "velocity": 688,
      "mass": 6.12,
      "radius": 0
@@ -39,11 +39,11 @@
     {
      "kind": "apcr",
      "pen": [
-      122,
-      113
+      130,
+      120
      ],
-     "damage": 116,
-     "module_damage": 76,
+     "damage": 121,
+     "module_damage": 79,
      "velocity": 825,
      "mass": 3.98,
      "radius": 0
@@ -54,8 +54,8 @@
       22,
       22
      ],
-     "damage": 189,
-     "module_damage": 123,
+     "damage": 197,
+     "module_damage": 128,
      "velocity": 619,
      "mass": 5.23,
      "radius": 2.2
@@ -64,13 +64,13 @@
   }
  ],
  "modules": {
-  "engine": 140,
-  "ammo": 130,
-  "fuel": 100,
-  "turret-ring": 130,
-  "gun": 120,
-  "optics": 60,
-  "track-l": 100,
-  "track-r": 100
+  "engine": 160,
+  "ammo": 150,
+  "fuel": 120,
+  "turret-ring": 150,
+  "gun": 140,
+  "optics": 70,
+  "track-l": 120,
+  "track-r": 120
  }
 }

@@ -1,7 +1,7 @@
 {
   "id": "t9-bvp-78",
   "name": "BVP-78",
-  "tier": 9,
+  "tier": 8,
   "mass": 12033,
   "bounds": {"min": [-1.5, 0.0, -3.256], "max": [1.5, 2.798, 3.505]},
   "tracks": {"gauge": 2.7, "width": 0.3, "length": 4.13},

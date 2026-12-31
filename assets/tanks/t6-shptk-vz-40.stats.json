@@ -2,7 +2,7 @@
  "id": "t6-shptk-vz-40",
  "tier": 6,
  "class": "td",
- "hp": 760,
+ "hp": 700,
  "speed": 42,
  "reverse": 14,
  "power": 262,
@@ -16,7 +16,7 @@
  },
  "guns": [
   {
-   "reload": 7.4,
+   "reload": 8.0,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.2,

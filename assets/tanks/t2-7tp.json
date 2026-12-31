@@ -1,7 +1,7 @@
 {
   "id": "t2-7tp",
   "name": "7TP",
-  "tier": 2,
+  "tier": 3,
   "mass": 6763,
   "bounds": {"min": [-1.125, 0.0, -2.217], "max": [1.125, 2.033, 2.102]},
   "tracks": {"gauge": 2.0, "width": 0.25, "length": 2.843},

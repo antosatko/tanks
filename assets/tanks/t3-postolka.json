@@ -1,7 +1,7 @@
 {
   "id": "t3-postolka",
   "name": "Poštolka",
-  "tier": 3,
+  "tier": 2,
   "mass": 6300,
   "bounds": {"min": [-0.93, 0.0, -1.91], "max": [0.93, 1.92, 1.91]},
   "tracks": {"gauge": 1.62, "width": 0.24, "length": 2.068},

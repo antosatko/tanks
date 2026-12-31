@@ -2,7 +2,7 @@
  "id": "t10-is-130",
  "tier": 10,
  "class": "heavy",
- "hp": 1910,
+ "hp": 1790,
  "speed": 37,
  "reverse": 13,
  "power": 853,
@@ -16,7 +16,7 @@
  },
  "guns": [
   {
-   "reload": 11.7,
+   "reload": 13.3,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.8,

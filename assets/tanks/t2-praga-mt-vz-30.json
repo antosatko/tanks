@@ -1,7 +1,7 @@
 {
   "id": "t2-praga-mt-vz-30",
   "name": "Praga MT vz. 30",
-  "tier": 1,
+  "tier": 2,
   "mass": 7196,
   "bounds": {"min": [-0.86, 0.0, -2.142], "max": [0.86, 2.41, 2.223]},
   "tracks": {"gauge": 1.46, "width": 0.26, "length": 2.07},

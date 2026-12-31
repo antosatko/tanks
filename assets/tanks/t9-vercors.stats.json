@@ -2,7 +2,7 @@
  "id": "t9-vercors",
  "tier": 9,
  "class": "medium",
- "hp": 1700,
+ "hp": 1600,
  "speed": 52,
  "reverse": 20,
  "power": 795,
@@ -16,7 +16,7 @@
  },
  "guns": [
   {
-   "reload": 20.9,
+   "reload": 22.3,
    "burst": 3,
    "burst_gap": 2.5,
    "aim_time": 2.3,
@@ -75,7 +75,7 @@
      "kind": "ap",
      "pen": [
       9,
-      5
+      3
      ],
      "damage": 1,
      "module_damage": 1,

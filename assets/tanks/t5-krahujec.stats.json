@@ -2,7 +2,7 @@
  "id": "t5-krahujec",
  "tier": 5,
  "class": "light",
- "hp": 640,
+ "hp": 670,
  "speed": 63,
  "reverse": 25,
  "power": 283,
@@ -16,7 +16,7 @@
  },
  "guns": [
   {
-   "reload": 4.8,
+   "reload": 4.6,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 1.9,
@@ -75,7 +75,7 @@
      "kind": "ap",
      "pen": [
       9,
-      5
+      3
      ],
      "damage": 1,
      "module_damage": 1,
@@ -98,7 +98,7 @@
      "kind": "ap",
      "pen": [
       9,
-      5
+      3
      ],
      "damage": 1,
      "module_damage": 1,

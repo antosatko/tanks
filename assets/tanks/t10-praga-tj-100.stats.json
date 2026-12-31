@@ -2,7 +2,7 @@
  "id": "t10-praga-tj-100",
  "tier": 10,
  "class": "medium",
- "hp": 1780,
+ "hp": 1720,
  "speed": 54,
  "reverse": 21,
  "power": 940,
@@ -16,7 +16,7 @@
  },
  "guns": [
   {
-   "reload": 21.9,
+   "reload": 22.7,
    "burst": 3,
    "burst_gap": 1.0,
    "aim_time": 2.3,
@@ -63,7 +63,7 @@
    ]
   },
   {
-   "reload": 5.3,
+   "reload": 5.5,
    "burst": 7,
    "burst_gap": 0.19,
    "aim_time": 1.2,

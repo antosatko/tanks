@@ -2,7 +2,7 @@
  "id": "t3-gmc-m67",
  "tier": 3,
  "class": "td",
- "hp": 340,
+ "hp": 310,
  "speed": 39,
  "reverse": 12,
  "power": 75,
@@ -16,7 +16,7 @@
  },
  "guns": [
   {
-   "reload": 7.8,
+   "reload": 8.7,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.2,

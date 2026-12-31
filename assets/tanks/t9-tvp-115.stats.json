@@ -1,37 +1,37 @@
 {
  "id": "t9-tvp-115",
- "tier": 9,
+ "tier": 10,
  "class": "heavy",
- "hp": 1480,
+ "hp": 1790,
  "speed": 39,
  "reverse": 14,
  "power": 827,
- "hull_turn": 33,
+ "hull_turn": 34,
  "turret_turn": 29,
- "view_range": 369,
+ "view_range": 378,
  "concealment": {
-  "still": 0.15,
-  "moving": 0.07,
-  "fired": 0.03
+  "still": 0.16,
+  "moving": 0.08,
+  "fired": 0.04
  },
  "guns": [
   {
-   "reload": 12.5,
+   "reload": 11.6,
    "burst": 1,
    "burst_gap": 0,
-   "aim_time": 2.8,
-   "dispersion": 0.39,
-   "gun_turn": 23,
-   "ammo": 31,
+   "aim_time": 2.7,
+   "dispersion": 0.38,
+   "gun_turn": 24,
+   "ammo": 35,
    "shells": [
     {
      "kind": "ap",
      "pen": [
-      227,
-      216
+      250,
+      238
      ],
-     "damage": 354,
-     "module_damage": 230,
+     "damage": 381,
+     "module_damage": 248,
      "velocity": 907,
      "mass": 22.1,
      "radius": 0
@@ -42,8 +42,8 @@
       34,
       34
      ],
-     "damage": 461,
-     "module_damage": 299,
+     "damage": 496,
+     "module_damage": 322,
      "velocity": 816,
      "mass": 18.9,
      "radius": 3.4
@@ -52,13 +52,13 @@
   }
  ],
  "modules": {
-  "engine": 400,
-  "ammo": 360,
-  "fuel": 300,
-  "turret-ring": 360,
-  "gun": 330,
-  "optics": 160,
-  "track-l": 300,
-  "track-r": 300
+  "engine": 480,
+  "ammo": 440,
+  "fuel": 360,
+  "turret-ring": 440,
+  "gun": 400,
+  "optics": 200,
+  "track-l": 360,
+  "track-r": 360
  }
 }

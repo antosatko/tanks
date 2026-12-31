@@ -16,7 +16,7 @@
  },
  "guns": [
   {
-   "reload": 9,
+   "reload": 9.8,
    "burst": 4,
    "burst_gap": 0.6,
    "aim_time": 2.4,

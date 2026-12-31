@@ -2,7 +2,7 @@
  "id": "t10-skoda-t-28-86",
  "tier": 10,
  "class": "medium",
- "hp": 2060,
+ "hp": 1960,
  "speed": 53,
  "reverse": 20,
  "power": 801,
@@ -16,7 +16,7 @@
  },
  "guns": [
   {
-   "reload": 19.7,
+   "reload": 20.7,
    "burst": 3,
    "burst_gap": 2.5,
    "aim_time": 2.3,
@@ -75,7 +75,7 @@
      "kind": "ap",
      "pen": [
       28,
-      17
+      10
      ],
      "damage": 2,
      "module_damage": 1,

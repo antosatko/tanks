@@ -1,7 +1,7 @@
 {
   "id": "t5-pz-iv-d",
   "name": "Pz. IV D",
-  "tier": 5,
+  "tier": 4,
   "mass": 15702,
   "bounds": {"min": [-1.364, 0.0, -2.851], "max": [1.364, 2.754, 3.198]},
   "tracks": {"gauge": 2.27, "width": 0.32, "length": 3.745},

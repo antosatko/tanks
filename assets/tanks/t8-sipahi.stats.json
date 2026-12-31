@@ -2,7 +2,7 @@
  "id": "t8-sipahi",
  "tier": 8,
  "class": "medium",
- "hp": 1220,
+ "hp": 1160,
  "speed": 50,
  "reverse": 19,
  "power": 631,
@@ -16,7 +16,7 @@
  },
  "guns": [
   {
-   "reload": 21.9,
+   "reload": 23.0,
    "burst": 2,
    "burst_gap": 4.0,
    "aim_time": 2.4,

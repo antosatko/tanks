@@ -1,26 +1,26 @@
 {
  "id": "t3-shh-vz-34",
- "tier": 3,
+ "tier": 2,
  "class": "spg",
- "hp": 380,
- "speed": 39,
- "reverse": 12,
- "power": 61,
+ "hp": 260,
+ "speed": 38,
+ "reverse": 11,
+ "power": 56,
  "hull_turn": 32,
  "turret_turn": 14,
- "view_range": 282,
+ "view_range": 273,
  "concealment": {
-  "still": 0.34,
-  "moving": 0.14,
+  "still": 0.33,
+  "moving": 0.13,
   "fired": 0.09
  },
  "guns": [
   {
-   "reload": 15.3,
+   "reload": 16.9,
    "burst": 1,
    "burst_gap": 0,
-   "aim_time": 4.4,
-   "dispersion": 0.75,
+   "aim_time": 4.2,
+   "dispersion": 0.77,
    "gun_turn": 12,
    "ammo": 20,
    "shells": [
@@ -30,8 +30,8 @@
       30,
       30
      ],
-     "damage": 231,
-     "module_damage": 150,
+     "damage": 169,
+     "module_damage": 110,
      "velocity": 418,
      "mass": 12.4,
      "radius": 3.0
@@ -39,11 +39,11 @@
     {
      "kind": "heat",
      "pen": [
-      57,
-      57
+      40,
+      40
      ],
-     "damage": 133,
-     "module_damage": 87,
+     "damage": 97,
+     "module_damage": 63,
      "velocity": 376,
      "mass": 11.6,
      "radius": 0
@@ -52,12 +52,12 @@
   }
  ],
  "modules": {
-  "engine": 70,
-  "ammo": 60,
-  "fuel": 50,
-  "gun": 60,
-  "optics": 30,
-  "track-l": 50,
-  "track-r": 50
+  "engine": 50,
+  "ammo": 40,
+  "fuel": 40,
+  "gun": 40,
+  "optics": 20,
+  "track-l": 40,
+  "track-r": 40
  }
 }

@@ -1,6 +1,6 @@
 {
  "id": "t9-bvp-78",
- "tier": 9,
+ "tier": 8,
  "class": "light",
  "hp": 1720,
  "speed": 70,
@@ -51,7 +51,7 @@
      "kind": "ap",
      "pen": [
       9,
-      5
+      3
      ],
      "damage": 1,
      "module_damage": 1,
@@ -94,22 +94,5 @@
   "optics": 120,
   "track-l": 220,
   "track-r": 220
- },
- "rocket": {
-  "shell": "heat",
-  "velocity": 280,
-  "mass": 12.0,
-  "pen": [
-   250,
-   250
-  ],
-  "damage": 260,
-  "burst": 4,
-  "gap": 1.5,
-  "reload": 55.0,
-  "ammo": 12,
-  "dispersion": 0.45,
-  "aim_time": 2.2,
-  "radius": 0
  }
 }

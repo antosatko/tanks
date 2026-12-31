@@ -12,7 +12,7 @@
  "concealment": {
   "still": 0.23,
   "moving": 0.14,
-  "fired": 0.06
+  "fired": 0.07
  },
  "guns": [
   {

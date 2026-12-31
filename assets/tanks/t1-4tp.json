@@ -1,7 +1,7 @@
 {
   "id": "t1-4tp",
   "name": "4TP",
-  "tier": 1,
+  "tier": 2,
   "mass": 5397,
   "bounds": {"min": [-1.232, 0.0, -2.038], "max": [1.191, 2.096, 2.165]},
   "tracks": {"gauge": 2.04, "width": 0.28, "length": 2.329},
@@ -10,7 +10,7 @@
     {"parent":-1,"pos":[-0.386,1.45,0.403],"yaw":[-180.0,180.0]}
   ],
   "guns": [
-    {"turret":0,"pos":[0.227,0.24,-0.752],"pitch":[-10.0,15.0],"yaw":[0.0,0.0],"muzzle":[0.067,0.0,-1.341],"caliber":15,"propellant":300,"barrel":1.2,"kind":"hmg"},
+    {"turret":0,"pos":[0.227,0.24,-0.752],"pitch":[-10.0,15.0],"yaw":[0.0,0.0],"muzzle":[0.067,0.0,-1.341],"caliber":20,"propellant":300,"barrel":1.2,"kind":"cannon"},
     {"turret":0,"pos":[0.227,0.24,-0.752],"pitch":[-10.0,15.0],"yaw":[0.0,0.0],"muzzle":[-0.301,-0.03,-0.392],"caliber":7.92,"propellant":50,"barrel":0.415,"kind":"mmg"}
   ],
   "armor": [

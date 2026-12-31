@@ -1,7 +1,7 @@
 {
   "id": "t4-bergepanzer-38t",
   "name": "Bergepanzer 38(t)",
-  "tier": 4,
+  "tier": 5,
   "mass": 11562,
   "bounds": {"min": [-1.153, 0.0, -2.332], "max": [1.153, 2.129, 2.332]},
   "tracks": {"gauge": 1.841, "width": 0.294, "length": 2.734},

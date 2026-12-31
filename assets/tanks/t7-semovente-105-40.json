@@ -1,7 +1,7 @@
 {
   "id": "t7-semovente-105-40",
   "name": "Semovente 105/40",
-  "tier": 7,
+  "tier": 8,
   "mass": 27800,
   "bounds": {"min": [-1.43, 0.0, -2.815], "max": [1.43, 2.42, 2.96]},
   "tracks": {"gauge": 2.4, "width": 0.42, "length": 3.604},

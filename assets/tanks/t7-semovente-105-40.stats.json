@@ -1,6 +1,6 @@
 {
  "id": "t7-semovente-105-40",
- "tier": 7,
+ "tier": 8,
  "class": "td",
  "hp": 930,
  "speed": 46,
@@ -75,7 +75,7 @@
      "kind": "ap",
      "pen": [
       11,
-      6
+      3
      ],
      "damage": 1,
      "module_damage": 1,

@@ -2,7 +2,7 @@
  "id": "t10-shkh-vz-64",
  "tier": 10,
  "class": "spg",
- "hp": 2080,
+ "hp": 2230,
  "speed": 42,
  "reverse": 13,
  "power": 576,
@@ -16,7 +16,7 @@
  },
  "guns": [
   {
-   "reload": 21.0,
+   "reload": 19.6,
    "burst": 2,
    "burst_gap": 4.0,
    "aim_time": 4.6,
@@ -63,7 +63,7 @@
      "kind": "ap",
      "pen": [
       11,
-      6
+      3
      ],
      "damage": 1,
      "module_damage": 1,

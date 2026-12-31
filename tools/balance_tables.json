@@ -112,9 +112,9 @@
                  "burst": 5, "gap_per_calibre": 0.008, "about": "Up to 30 mm always; up to 57 mm if the mount elevates 45 degrees or more."},
 
   "machine_guns": {
-    "lmg": {"velocity": 755, "mass": 0.0115, "pen": [9, 5],   "damage": 1, "main_damage": 2, "burst": 60, "gap": 0.11, "reload": 12.0, "ammo": 2400, "dispersion": 0.7, "aim_time": 1.2},
-    "mmg": {"velocity": 800, "mass": 0.0115, "pen": [11, 6],  "damage": 1, "main_damage": 2, "burst": 80, "gap": 0.09, "reload": 12.5, "ammo": 3200, "dispersion": 0.6, "aim_time": 1.2},
-    "hmg": {"velocity": 880, "mass": 0.075,  "pen": [28, 17], "damage": 2, "main_damage": 2, "burst": 30, "gap": 0.14, "reload": 9.5, "ammo": 1500,  "dispersion": 0.5, "aim_time": 1.4}
+    "lmg": {"velocity": 755, "mass": 0.0115, "pen": [9, 3],   "damage": 1, "main_damage": 2, "burst": 60, "gap": 0.11, "reload": 12.0, "ammo": 2400, "dispersion": 0.7, "aim_time": 1.2},
+    "mmg": {"velocity": 800, "mass": 0.0115, "pen": [11, 3],  "damage": 1, "main_damage": 2, "burst": 80, "gap": 0.09, "reload": 12.5, "ammo": 3200, "dispersion": 0.6, "aim_time": 1.2},
+    "hmg": {"velocity": 880, "mass": 0.075,  "pen": [28, 10], "damage": 2, "main_damage": 2, "burst": 30, "gap": 0.14, "reload": 9.5, "ammo": 1500,  "dispersion": 0.5, "aim_time": 1.4}
   },
 
   "special_guns": {

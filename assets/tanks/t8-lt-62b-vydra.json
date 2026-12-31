@@ -1,7 +1,7 @@
 {
   "id": "t8-lt-62b-vydra",
   "name": "LT-62B Vydra",
-  "tier": 8,
+  "tier": 9,
   "mass": 12943,
   "bounds": {"min": [-1.568, 0.0, -3.256], "max": [1.568, 2.966, 3.401]},
   "tracks": {"gauge": 2.7, "width": 0.3, "length": 4.13},

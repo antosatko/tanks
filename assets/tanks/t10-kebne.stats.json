@@ -2,7 +2,7 @@
  "id": "t10-kebne",
  "tier": 10,
  "class": "medium",
- "hp": 2100,
+ "hp": 2130,
  "speed": 51,
  "reverse": 19,
  "power": 813,
@@ -16,7 +16,7 @@
  },
  "guns": [
   {
-   "reload": 6.2,
+   "reload": 6.1,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.3,
@@ -75,7 +75,7 @@
      "kind": "ap",
      "pen": [
       9,
-      5
+      3
      ],
      "damage": 1,
      "module_damage": 1,

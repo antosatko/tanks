@@ -2,7 +2,7 @@
  "id": "t1-tks",
  "tier": 1,
  "class": "td",
- "hp": 160,
+ "hp": 150,
  "speed": 41,
  "reverse": 13,
  "power": 47,
@@ -16,24 +16,24 @@
  },
  "guns": [
   {
-   "reload": 7.0,
-   "burst": 30,
-   "burst_gap": 0.14,
-   "aim_time": 1.4,
-   "dispersion": 0.5,
+   "reload": 5.8,
+   "burst": 5,
+   "burst_gap": 0.16,
+   "aim_time": 1.7,
+   "dispersion": 0.36,
    "gun_turn": 16,
-   "ammo": 1500,
+   "ammo": 225,
    "shells": [
     {
      "kind": "ap",
      "pen": [
-      28,
-      17
+      32,
+      24
      ],
-     "damage": 2,
-     "module_damage": 1,
-     "velocity": 880,
-     "mass": 0.075,
+     "damage": 10,
+     "module_damage": 6,
+     "velocity": 1091,
+     "mass": 0.116,
      "radius": 0
     }
    ]

@@ -1,7 +1,7 @@
 {
   "id": "t3-shh-vz-34",
   "name": "ShH vz. 34",
-  "tier": 3,
+  "tier": 2,
   "mass": 4856,
   "bounds": {"min": [-0.993, 0.0, -1.656], "max": [0.993, 1.662, 1.746]},
   "tracks": {"gauge": 1.7, "width": 0.2, "length": 1.416},

@@ -1,37 +1,37 @@
 {
  "id": "t1-praga-mt-vz-27",
  "tier": 1,
- "class": "medium",
- "hp": 150,
- "speed": 45,
- "reverse": 17,
- "power": 70,
- "hull_turn": 44,
- "turret_turn": 36,
- "view_range": 300,
+ "class": "light",
+ "hp": 140,
+ "speed": 53,
+ "reverse": 21,
+ "power": 78,
+ "hull_turn": 50,
+ "turret_turn": 43,
+ "view_range": 318,
  "concealment": {
-  "still": 0.2,
-  "moving": 0.12,
-  "fired": 0.09
+  "still": 0.26,
+  "moving": 0.22,
+  "fired": 0.12
  },
  "guns": [
   {
    "reload": 3.3,
    "burst": 1,
    "burst_gap": 0,
-   "aim_time": 2.1,
-   "dispersion": 0.53,
-   "gun_turn": 29,
-   "ammo": 63,
+   "aim_time": 1.9,
+   "dispersion": 0.55,
+   "gun_turn": 35,
+   "ammo": 66,
    "shells": [
     {
      "kind": "ap",
      "pen": [
-      28,
-      24
+      27,
+      23
      ],
-     "damage": 20,
-     "module_damage": 13,
+     "damage": 19,
+     "module_damage": 12,
      "velocity": 531,
      "mass": 0.734,
      "radius": 0
@@ -42,8 +42,8 @@
       11,
       11
      ],
-     "damage": 26,
-     "module_damage": 17,
+     "damage": 24,
+     "module_damage": 16,
      "velocity": 478,
      "mass": 0.628,
      "radius": 1.1
@@ -53,10 +53,10 @@
  ],
  "modules": {
   "engine": 20,
-  "ammo": 20,
+  "ammo": 10,
   "fuel": 10,
-  "turret-ring": 20,
-  "gun": 20,
+  "turret-ring": 10,
+  "gun": 10,
   "optics": 10,
   "track-l": 10,
   "track-r": 10

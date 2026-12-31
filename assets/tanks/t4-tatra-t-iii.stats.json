@@ -1,37 +1,37 @@
 {
  "id": "t4-tatra-t-iii",
  "tier": 4,
- "class": "medium",
- "hp": 620,
- "speed": 44,
- "reverse": 17,
- "power": 179,
- "hull_turn": 40,
- "turret_turn": 36,
- "view_range": 330,
+ "class": "heavy",
+ "hp": 710,
+ "speed": 34,
+ "reverse": 12,
+ "power": 150,
+ "hull_turn": 30,
+ "turret_turn": 25,
+ "view_range": 320,
  "concealment": {
-  "still": 0.16,
-  "moving": 0.1,
-  "fired": 0.07
+  "still": 0.09,
+  "moving": 0.05,
+  "fired": 0.04
  },
  "guns": [
   {
-   "reload": 4.1,
+   "reload": 4.5,
    "burst": 1,
    "burst_gap": 0,
-   "aim_time": 2.0,
-   "dispersion": 0.47,
-   "gun_turn": 29,
-   "ammo": 45,
+   "aim_time": 2.3,
+   "dispersion": 0.51,
+   "gun_turn": 20,
+   "ammo": 42,
    "shells": [
     {
      "kind": "ap",
      "pen": [
-      84,
-      75
+      87,
+      77
      ],
-     "damage": 77,
-     "module_damage": 50,
+     "damage": 82,
+     "module_damage": 53,
      "velocity": 886,
      "mass": 1.51,
      "radius": 0
@@ -39,11 +39,11 @@
     {
      "kind": "apcr",
      "pen": [
-      101,
-      89
+      104,
+      92
      ],
-     "damage": 62,
-     "module_damage": 40,
+     "damage": 65,
+     "module_damage": 43,
      "velocity": 1063,
      "mass": 0.979,
      "radius": 0
@@ -54,8 +54,8 @@
       14,
       14
      ],
-     "damage": 100,
-     "module_damage": 65,
+     "damage": 106,
+     "module_damage": 69,
      "velocity": 797,
      "mass": 1.29,
      "radius": 1.4
@@ -68,14 +68,14 @@
    "burst_gap": 0.09,
    "aim_time": 1.2,
    "dispersion": 0.6,
-   "gun_turn": 29,
+   "gun_turn": 20,
    "ammo": 3200,
    "shells": [
     {
      "kind": "ap",
      "pen": [
       11,
-      6
+      3
      ],
      "damage": 1,
      "module_damage": 1,
@@ -91,14 +91,14 @@
    "burst_gap": 0.09,
    "aim_time": 1.2,
    "dispersion": 0.6,
-   "gun_turn": 29,
+   "gun_turn": 20,
    "ammo": 3200,
    "shells": [
     {
      "kind": "ap",
      "pen": [
       11,
-      6
+      3
      ],
      "damage": 1,
      "module_damage": 1,
@@ -110,13 +110,13 @@
   }
  ],
  "modules": {
-  "engine": 110,
-  "ammo": 100,
-  "fuel": 80,
-  "turret-ring": 100,
-  "gun": 90,
-  "optics": 40,
-  "track-l": 80,
-  "track-r": 80
+  "engine": 130,
+  "ammo": 120,
+  "fuel": 100,
+  "turret-ring": 120,
+  "gun": 110,
+  "optics": 50,
+  "track-l": 100,
+  "track-r": 100
  }
 }

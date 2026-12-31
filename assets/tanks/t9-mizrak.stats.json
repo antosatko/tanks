@@ -2,7 +2,7 @@
  "id": "t9-mizrak",
  "tier": 9,
  "class": "td",
- "hp": 1070,
+ "hp": 1020,
  "speed": 45,
  "reverse": 14,
  "power": 578,
@@ -16,7 +16,7 @@
  },
  "guns": [
   {
-   "reload": 14.8,
+   "reload": 15.6,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.5,
@@ -63,7 +63,7 @@
      "kind": "ap",
      "pen": [
       28,
-      17
+      10
      ],
      "damage": 2,
      "module_damage": 1,

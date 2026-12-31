@@ -2,7 +2,7 @@
  "id": "t7-50-mm-shplk-2-12-1020-lp",
  "tier": 7,
  "class": "td",
- "hp": 900,
+ "hp": 950,
  "speed": 53,
  "reverse": 17,
  "power": 400,
@@ -16,7 +16,7 @@
  },
  "guns": [
   {
-   "reload": 5,
+   "reload": 4.6,
    "burst": 3,
    "burst_gap": 0.3,
    "aim_time": 0.7,

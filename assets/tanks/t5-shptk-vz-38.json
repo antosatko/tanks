@@ -1,7 +1,7 @@
 {
   "id": "t5-shptk-vz-38",
   "name": "ShPTK vz. 38",
-  "tier": 5,
+  "tier": 4,
   "mass": 10999,
   "bounds": {"min": [-1.108, 0.0, -2.293], "max": [1.108, 2.112, 2.298]},
   "tracks": {"gauge": 1.869, "width": 0.293, "length": 2.597},
