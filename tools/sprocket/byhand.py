@@ -140,7 +140,7 @@ class Design:
 
     def __init__(self, id_, name, tier, mass, engine, ground=0.0):
         self.id, self.name, self.tier, self.mass, self.ground = id_, name, tier, mass, ground
-        self.engine, self.plates, self.turrets, self.guns, self.parts, self.extras, self.tracks = engine, [], [], [], {}, [], []
+        self.engine, self.plates, self.turrets, self.guns, self.parts, self.extras, self.tracks, self.runs = engine, [], [], [], {}, [], [], []
 
     # What `Export` asks of a blueprint
 
@@ -325,6 +325,32 @@ class Design:
             if hasattr(part, "at"):
                 part.at = frame(part.pos)
 
+    def grow(self, k):
+        """Makes the whole tank `k` times as large, all but the calibre of its guns."""
+        for p in self.plates:
+            p.points, p.size = p.points * k, p.size * k
+        self.extras = [(node, (shape[0] * k, *shape[1:]), *rest) for node, shape, *rest in self.extras]
+        for p in self.parts.values():
+            p.at[:3, 3] *= k
+            p.scale = p.scale * k
+        for place in {id(p): p for p in [*(t.ring for t in self.turrets), *(q for g in self.guns for q in (g.part, g.pivot))]}.values():
+            place.pos = place.pos * k
+            if hasattr(place, "at"):
+                place.at = place.at.copy()
+                place.at[:3, 3] *= k
+        for t in self.turrets:
+            t.width *= k
+        for g in self.guns:
+            if isinstance(g, Small):
+                g.mouth = tuple(np.array(g.mouth, float) * k)
+                continue
+            bore = g.blueprint["caliber"] / 2
+            for q in g.blueprint["segments"][0]["segments"]:
+                q["l"], q["t0"], q["t1"] = q["l"] * k, (q["t0"] + bore) * k - bore, (q["t1"] + bore) * k - bore
+        runs, self.runs, self.tracks = self.runs, [], []
+        for *sizes, wheels, slack in runs:
+            self.running(*[q * k for q in sizes], [(kind, y * k, z * k, r * k, [(a * k, b * k) for a, b in discs], *roller) for kind, y, z, r, discs, *roller in wheels], slack)
+
     def optic(self, node, at):
         """A place whose loss blinds the tank."""
         self.parts[f"optic-{len(self.parts)}"] = Piece("f90f373f", at, 1, node)
@@ -332,6 +358,7 @@ class Design:
     def running(self, hull, inner, wide, thick, pitch, wheels, slack=0.1):
         """`wheels`: (kind, y, z, radius, discs, roller), where a disc is (its inner edge from
         the belt's inner edge, its width)."""
+        self.runs.append((hull, inner, wide, thick, pitch, wheels, slack))
         for side in "lr":
             track = Track(side, hull, inner, wide, thick, pitch, slack)
             for kind, y, z, radius, discs, *roller in wheels:

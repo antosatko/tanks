@@ -85,6 +85,8 @@ enum Act {
     MoreRules,
     /// Opens or closes the tech tree.
     Tree(bool),
+    /// Shows a nation in the tech tree, by its place among all.
+    Nation(usize),
     /// Opens a page of the player's own garage, or closes it.
     Mine(Option<mine::Page>),
     /// Marks the tank on show as a favourite, or no longer.
@@ -324,6 +326,7 @@ fn perform(
             }
         }),
         Act::Tree(open) => garage.tree = open,
+        Act::Nation(n) => garage.nation = n,
         Act::Mine(page) => garage.mine = page,
         Act::Favourite => {
             if let Some(tank) = &garage.viewed {

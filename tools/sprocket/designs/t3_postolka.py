@@ -14,7 +14,7 @@ from shapes import box, drum, lathe, move, rod
 def build():
     SHAPED.update({"ps-road": few(holed(8, 0.10, 0.62, hub=0.28, bolts=6), 22), "ps-roll": few(dished(True, 0), 10), "ps-idle": few(holed(6, 0.17, 0.60, rubber=False, hub=0.30), 16), "ps-drive": toothed(6, 0.12, 0.56)})
     d = Design("t3-postolka", "Poštolka", 3, 6300, {"cylinders": 8, "cylinderDisplacement": 1.45, "tech": 0.6, "targetMaxRPM": 2500})
-    skin = plates(28, 16, 13, 10, 8)
+    skin = plates(12, 10, 8, 6, 5)
     side, y0, deck = 0.62, 0.90, 1.32
     # A tub with a blunt nose, the fighting room over the guards, a low engine deck.
     d.loft("hull", [[(x, y, z) for z, y in [(1.52, 0.34), (1.90, 0.60), (1.90, 0.80), (1.02, 0.99), (-1.84, 0.99), (-1.92, 0.78), (-1.66, 0.34)]] for x in (-side, side)], skin)
@@ -54,16 +54,16 @@ def build():
     # A narrow turret of upright riveted plates, a square shield round the gun.
     z, top = 0.08, 1.77
     half = [(z + 0.56, 0.24), (z + 0.42, 0.38), (z + 0.06, 0.48), (z - 0.32, 0.46), (z - 0.62, 0.27)]
-    mu.walls(d, "turret-0", half, deck + 0.02, top, plates(30, 18, 16, 10), 0.88, step=0.115)
+    mu.walls(d, "turret-0", half, deck + 0.02, top, plates(12, 10, 8, 6), 0.88, step=0.115)
     d.add("turret-0", move(drum(0.50, -0.01, 0.03, "y", 24), frame((0, deck, z))))
     d.turret((0, deck, z), 0.94)
     pivot = np.array([0, deck + 0.24, z + 0.42])
     d.gun(pivot, 0, 47, 180, [(0.16, 0.058), (0.42, 0.056), (0.44, 0.038), (1.24, 0.032), (1.25, 0.039), (1.30, 0.039)], (-7, 20))
-    d.block("gun-0", (-0.19, pivot[1] - 0.145, pivot[2] + 0.08), (0.24, pivot[1] + 0.145, pivot[2] + 0.17), 28, taper=(0.01, 0.01, 0, 0.02))
+    d.block("gun-0", (-0.19, pivot[1] - 0.145, pivot[2] + 0.08), (0.24, pivot[1] + 0.145, pivot[2] + 0.17), 12, taper=(0.01, 0.01, 0, 0.02))
     d.bolts("gun-0", *[(x, pivot[1] + y, pivot[2] + 0.165) for x in (-0.16, 0.21) for y in (-0.11, 0.0, 0.10)], *[(x, pivot[1] + y, pivot[2] + 0.165) for x in (-0.03, 0.09) for y in (-0.115,)], size=0.013, high=0.012, out=(0, 0, 1))
     rp.coaxial(d, pivot, 0.145, 0.03, 0.17, 0.46)
     mu.bow_gun(d, 2, 0.44, 1.14, 1.02, k=0.88)
-    mu.cupola(d, "turret-0", -0.15, top, z - 0.14, 0.20, 0.15, 5)
+    mu.cupola(d, "turret-0", -0.15, top, z - 0.14, 0.20, 0.15, 5, 12)
     mu.lid(d, "turret-0", 0.21, top, z - 0.10, 180, 0.17)
     mu.hood(d, "turret-0", 0.15, top, z + 0.38, z + 0.16, 0.08, 0.07)
     rp.roundel(d, deck + 0.24, z - 0.13, 0.17)

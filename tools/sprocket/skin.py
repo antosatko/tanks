@@ -377,7 +377,58 @@ def written(name):
     return [(WHITE, [[(x0, y0), (x1, y0), (x1, y1), (x0, y1)] for x0, y0, x1, y1 in rows])]
 
 
+# Letters for stencils, five squares wide and seven high, each row a number of five bits.
+LETTERS = {"0": "EHJLPHE", "1": "4C4444E", "2": "EH1248V", "3": "EH161HE", "4": "26AIV22", "5": "VGU11HE", "6": "68GUHHE", "7": "V124888", "8": "EHHEHHE", "9": "EHHF12C",
+           "B": "UHHUHHU", "C": "EHGGGHE", "D": "UHHHHHU", "E": "VGGUGGV", "K": "HIKOKIH", "L": "GGGGGGV", "N": "HHPLJHH", "O": "EHHHHHE", "R": "UHHUKIH", "S": "FGGE11U", "T": "V444444", "V": "HHHHHA4", "W": "HHHLLRH", " ": "0000000"}
+
+
+def stencil(text, colour=WHITE):
+    """A line of block letters over the whole width of the marking."""
+    wide, out = len(text) * 6 - 1, []
+    for i, letter in enumerate(text):
+        for row, bits in enumerate(LETTERS[letter]):
+            bits, start = f"{int(bits, 32):05b}0", None
+            for x, bit in enumerate(bits):
+                if bit == "1" and start is None:
+                    start = x
+                elif bit == "0" and start is not None:
+                    a, b, y = (i * 6 + start) / wide * 2 - 1, (i * 6 + x) / wide * 2 - 1, 1 - row / 3.5
+                    out.append([(a, y - 1 / 3.5), (b, y - 1 / 3.5), (b, y), (a, y)])
+                    start = None
+    return [(colour, out)]
+
+
+def union():
+    """The Union Jack, its red diagonals in the middle of the white ones."""
+    def slant(colour, half):
+        out = []
+        for s in (-1, 1):
+            n = half * np.array([1, -s]) / np.sqrt(2)
+            out.append([tuple(np.clip(np.array(p) + q, -1, 1)) for p, q in (((-1, -s), n), ((1, s), n), ((1, s), -n), ((-1, -s), -n))])
+        return colour, out
+    cross_ = lambda colour, a, b: (colour, [*bar(colour, -1, -b, 1, b)[1], *bar(colour, -a, -1, a, 1)[1]])  # noqa: E731
+    return [bar(BLUE, -1, -1, 1, 1), slant(WHITE, 0.17), slant(RED, 0.06), cross_(WHITE, 0.20, 0.33), cross_(RED, 0.115, 0.19)]
+
+
+def crowns():
+    """Sweden's three crowns, yellow in a blue disc with a yellow rim."""
+    out = []
+    for x, y in ((-0.36, 0.22), (0.36, 0.22), (0.0, -0.40)):
+        out.append([(x - 0.24, y - 0.16), (x + 0.24, y - 0.16), (x + 0.26, y), (x - 0.26, y)])
+        out += [[(x + k - 0.09, y - 0.02), (x + k + 0.09, y - 0.02), (x + k * 1.12 + 0.01, y + 0.22), (x + k * 1.12 - 0.01, y + 0.22)] for k in (-0.18, 0, 0.18)]
+    return [disc(YELLOW, 0.0, 1.0), disc(BLUE, 0.0, 0.88), (YELLOW, out)]
+
+
 MARKINGS = {
+    "union": union(), "crowns": crowns(),
+    "sweden": [bar(BLUE, -1, -1, 1, 1), bar(YELLOW, -1, -0.2, 1, 0.2), bar(YELLOW, -0.375, -1, -0.125, 1)],
+    "france": [bar(BLUE, -1, -1, -0.33, 1), bar(WHITE, -0.33, -1, 0.33, 1), bar(RED, 0.33, -1, 1, 1)],
+    "lorraine": [(WHITE, [*bar(WHITE, -0.11, -1, 0.11, 1)[1], *bar(WHITE, -0.42, 0.42, 0.42, 0.62)[1], *bar(WHITE, -0.66, 0.0, 0.66, 0.20)[1]])],
+    "yugoslavia": [bar(BLUE, -1, 0.33, 1, 1), bar(WHITE, -1, -0.33, 1, 0.33), bar(RED, -1, -1, 1, -0.33), star(YELLOW, 0.62), star(RED, 0.46)],
+    "partisan": [star(YELLOW, 1.0), star(RED, 0.80)],
+    "flash": [bar(RED, -1, -1, -0.33, 1), bar(WHITE, -0.33, -1, 0.33, 1), bar(RED, 0.33, -1, 1, 1)],
+    "squadron": [disc(YELLOW, 0.72, 1.0)],
+    "vercors": stencil("VERCORS"), "cotswold": stencil("COTSWOLD"), "no-1204": stencil("1204"), "no-352": stencil("T352 417"), "no-083": stencil("083", YELLOW), "no-47": stencil("47 209"),
     "szachownica": chequers(),
     "swiss": [fine(bar(RED, -0.9, -0.9, 0.9, 0.9)), *[fine(b) for b in cross(WHITE, 0.6, 0.18)]],
     "regno": [fine(bar(LEAF, -1, -0.7, -0.33, 0.7), 2), fine(bar(WHITE, -0.33, -0.7, 0.33, 0.7), 2), fine(bar(RED, 0.33, -0.7, 1, 0.7), 2), bar(RED, -0.2, -0.32, 0.2, 0.28), *cross(WHITE, 0.17, 0.05), bar(YELLOW, -0.18, 0.32, 0.18, 0.46)],

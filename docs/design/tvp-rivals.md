@@ -32,10 +32,12 @@ agents only and nowhere of radioactivity. The air drums on the Kebne are our own
 
 | Tank | Tier | Nation | Answers | Its idea |
 |---|---:|---|---|---|
-| Triglav | 7 | Yugoslavia | the requirement of 1945 | Light and simple: 88 mm gun, cast dome, a bow gunner. Grenade thrower, mesh along the sides, a steep box before the driver, the flag in its hole. |
-| Cotswold | 8 | Britain | the study of 1946 | Room before all: a high turret to stand in, two hatches ahead, chests of the exact sizes for suits and masks, a cooker with water behind, a round hatch in the turret's back. |
-| Vercors | 9 | France | the specification of 1949 | No loader at all: a drum in the round tail loads the 100 mm gun, so there are four men. Mesh round the drum, flush lockers. |
-| Kebne | 10 | Sweden | the joint project of 1950 | Two days shut in, in the cold: drums that filter the air, two grenade throwers, a very low hull with one plate across its whole front, a crew of three. |
+| Triglav | 7 | Yugoslavia | the requirement of 1945 | Light and simple: 88 mm gun, cast dome, a bow gunner. The partisans' star. Grenade thrower, mesh along the sides, a steep box before the driver, the flag in its hole. |
+| Cotswold | 8 | Britain | the study of 1946 | Room before all: a high turret to stand in, two hatches ahead, chests of the exact sizes for suits and masks, a cooker with water behind, a round hatch in the turret's back. A square cast mantlet with canvas round it, like the Centurion's. |
+| Vercors | 9 | France | the specification of 1949 | No loader at all: two drums in the tail load the 100 mm gun, so there are four men. A big brother of the AMX-13: the upper half of the turret rocks with the gun between two cheeks. Double lorry wheels on tyres filled with air. |
+| Kebne | 10 | Sweden | the joint project of 1950 | Two days shut in, in the cold: drums that filter the air, two grenade throwers, a very low hull with one plate across its whole front, a crew of three. A turret in two pieces: the cast front stands still, the middle and the tail rock with the gun, as on the Swedes' own Emil. |
+
+Each tank wears the marks of its nation: a flag on the bow or the turret, and its army's own sign.
 
 A yellow band marks every chest with protective kit. What is only inside, such as seats and the way
 out through the floor, is not modelled, and fittings such as the thrower and the mesh are for show:
@@ -46,3 +48,4 @@ they do nothing in the simulation.
 - Rota Nazdar, [Poválečná škodovácká konstrukce bojových útočných vozů v letech 1945–1948](https://rotanazdar.cz/?p=9903&lang=cs)
 - Valka, [T-50](https://www.valka.cz/T-50-t36233)
 - Tanks Encyclopedia, [the first Centurion trials](https://tanks-encyclopedia.com/operation-sentry-the-first-centurion-trials-1945/) and [AMX Chasseur de chars](https://tanks-encyclopedia.com/amx-cdc/), for what Britain and France were building then
+- Wikipedia, [Emil](https://en.wikipedia.org/wiki/Emil_(tank)) and [Lorraine 40t](https://en.wikipedia.org/wiki/Lorraine_40t), for the two-piece turret and the wheels on air

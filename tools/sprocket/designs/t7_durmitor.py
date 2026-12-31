@@ -1,10 +1,11 @@
-"""M3U43: our own idea of how the M1U37DK's line ended. A heavy on five of its bogies, its hull
+"""Durmitor: our own idea of how the Yugoslav line ended. A medium on five of its bogies, its hull
 out over the belts, plates bolted on wherever they fit, a long 90 mm between two recoil troughs."""
 
 import numpy as np
 
 import mu_line as mu
 import parts
+import tvp_line as tvp
 from byhand import Design, frame, on, plates
 from parts import CANVAS, DARK, GLASS
 from shapes import box, drum, lathe, move, pipe, rod
@@ -12,8 +13,8 @@ from shapes import box, drum, lathe, move, pipe, rod
 
 def build():
     mu.wheels(12)
-    d = Design("t7-m3u43", "M3U43", 7, 37500, {"cylinders": 12, "cylinderDisplacement": 2.9, "tech": 0.8, "targetMaxRPM": 2600})
-    skin = plates(115, 65, 50, 30, 20)
+    d = Design("t7-durmitor", "Durmitor", 7, 28500, {"cylinders": 12, "cylinderDisplacement": 2.9, "tech": 0.8, "targetMaxRPM": 2600})
+    skin = plates(80, 45, 35, 22, 16)
     side, out, y0, deck = 1.12, 1.50, 1.36, 1.78
     # The tub between the belts, and a wider box on top of it that is cut off across its corners.
     d.loft("hull", [[(x, y, z) for z, y in [(2.70, 0.40), (3.28, 0.86), (3.28, 1.06), (2.72, 1.40), (-3.12, 1.40), (-3.12, 0.78), (-2.72, 0.40)]] for x in (-side, side)], skin)
@@ -46,7 +47,7 @@ def build():
     # The turret: still a drop with a flat roof, but of leaning plates, with a broad bustle.
     z, low, top = 0.40, 1.81, 2.50
     half = [(1.72, 0.30), (1.66, 0.60), (1.38, 0.88), (1.00, 1.05), (0.40, 1.12), (-0.20, 1.06), (-0.80, 0.90), (-1.42, 0.78), (-1.50, 0.70), (-1.52, 0.30)]
-    mu.walls(d, "turret-0", half, low, top, plates(130, 75, 60, 30), 0.90, step=0.16)
+    mu.walls(d, "turret-0", half, low, top, plates(90, 52, 42, 22), 0.90, step=0.16)
     d.add("turret-0", move(drum(0.98, 0, 0.05, "y", 30), frame((0, 1.77, z))))
     d.turret((0, 1.78, z), 1.86)
     mu.cupola(d, "turret-0", 0.48, top, 0.10, 0.29, 0.21, 8)
@@ -68,8 +69,8 @@ def build():
 
     # The gun with a trough above and one below, and a plain brake.
     pivot = np.array([0, 2.15, 1.76])
-    mu.mantlet(d, 0, pivot, 140, 1.50)
-    d.block("turret-0", (-0.30, 1.86, 1.50), (0.30, 2.46, 1.79), 130, base=True)
+    mu.mantlet(d, 0, pivot, 95, 1.50)
+    d.block("turret-0", (-0.30, 1.86, 1.50), (0.30, 2.46, 1.79), 90, base=True)
     d.gun(pivot, 0, 90, 600, [(0.15, 0.098), (0.90, 0.096), (0.95, 0.084), (3.45, 0.066), (3.47, 0.092), (3.58, 0.096), (3.59, 0.070), (3.69, 0.070), (3.70, 0.096), (3.80, 0.092)], (-8, 20))
     mu.trough(d, 0, pivot, 0.12, 1.55, 0.090, 0.082, 0.115)
     mu.trough(d, 0, pivot, 0.12, 0.98, 0.075, -0.080, 0.095)
@@ -107,4 +108,9 @@ def build():
     d.inside("fuel", (-1.02, 0.52, -1.4), (-0.62, 1.3, -0.5))
     d.optic("hull", frame((-0.62, 1.82, 2.05)))
     d.optic("turret-0", frame((0.48, 2.62, 0.38)))
+    # The partisans' star on the turret, the flag on the bow and behind.
+    tvp.signs(d, "partisan", 2.16, 0.42, (0.32, 0.32))
+    tvp.sign(d, "yugoslavia", (0.0, 5, 3.05), (0, -1, 0), (0.28, 0.17), "hull", up=(0, 1, -1))
+    tvp.sign(d, "yugoslavia", (0.84, 1.13, -6), (0, 0, 1), (0.21, 0.13), "hull")
+    d.grow(0.935)  # Avala and Durmitor share one size.
     return d

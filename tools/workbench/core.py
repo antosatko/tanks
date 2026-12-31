@@ -554,7 +554,7 @@ def tree_file() -> Path:
 
 
 def tree() -> dict:
-    """The tech tree: lines of tanks from left to right, and which tank leads to which."""
+    """The tech tree: lines of tanks from left to right, each of a nation, and which tank leads to which."""
     return read_json(tree_file()) if tree_file().exists() else {"lines": [], "links": []}
 
 
@@ -567,13 +567,16 @@ def save_tree(data: Any) -> dict:
         name, tanks = (line.get("name"), line.get("tanks")) if isinstance(line, dict) else (None, None)
         if not isinstance(name, str) or not name.strip() or len(name) > 40 or not isinstance(tanks, list):
             raise WorkbenchError("Every line needs a name of up to 40 letters and its tanks")
+        nation = line.get("nation", "")
+        if not isinstance(nation, str) or len(nation) > 40:
+            raise WorkbenchError("A nation needs a name of up to 40 letters")
         for id_ in tanks:
             if not isinstance(id_, str) or id_ not in known:
                 raise WorkbenchError(f"There is no tank {id_}")
             if id_ in seen:
                 raise WorkbenchError(f"{id_} stands in the tree twice")
             seen.add(id_)
-        lines.append({"name": name.strip(), "tanks": tanks})
+        lines.append({"name": name.strip(), "nation": nation.strip() or "Other nations", "tanks": tanks})
     for link in data["links"]:
         if not isinstance(link, list) or len(link) != 2 or any(not isinstance(i, str) for i in link):
             raise WorkbenchError("A link needs two tanks")

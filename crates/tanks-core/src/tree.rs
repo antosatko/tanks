@@ -16,6 +16,8 @@ pub struct Tree {
 #[derive(Clone, Debug, Default, Deserialize)]
 pub struct Line {
     pub name: String,
+    #[serde(default)]
+    pub nation: String,
     pub tanks: Vec<String>,
 }
 
@@ -30,6 +32,17 @@ pub struct Layout {
 }
 
 impl Tree {
+    /// The nations in the order in which the lines first name them.
+    pub fn nations(&self) -> Vec<&str> {
+        let mut out: Vec<&str> = Vec::new();
+        for line in &self.lines {
+            if !out.contains(&line.nation.as_str()) {
+                out.push(&line.nation);
+            }
+        }
+        out
+    }
+
     /// A line has room for one tank a tier: any more stand apart. So do tanks
     /// that no line names; ids that no tank has are passed over.
     pub fn layout<'a>(&self, tanks: impl IntoIterator<Item = &'a Tank>) -> Layout {
@@ -68,6 +81,8 @@ mod tests {
         assert_eq!(shown.placed.len() + shown.apart.len(), files.tanks.len());
         assert!(shown.placed.len() > shown.apart.len());
         assert!(!shown.links.is_empty());
+        let nations = tree.nations();
+        assert!(nations.len() > 1 && !nations.contains(&""));
     }
 
     #[test]
@@ -77,6 +92,7 @@ mod tests {
         let all = files.tanks.iter().map(|t| t.shape.id.clone()).collect();
         tree.lines.push(super::Line {
             name: "All".into(),
+            nation: "All".into(),
             tanks: all,
         });
         let shown = tree.layout(files.tanks.iter().map(|t| &**t));

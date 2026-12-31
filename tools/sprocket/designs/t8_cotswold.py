@@ -8,8 +8,9 @@ import mu_line as mu
 import parts
 import raptor_line as rp
 import tvp_line as tvp
+from parts import CANVAS
 from byhand import SHAPED, Design, dished, few, frame, plates, turn
-from shapes import box, lathe, move, pipe, rod
+from shapes import box, flat, lathe, move, pipe, rod
 
 
 class Tall(rp.Hull):
@@ -79,15 +80,18 @@ def build():
     # The turret: nearly upright walls, high enough to stand in, long behind for the radio.
     rp.turret(d, z, deck, 0.94, [(1.16, 0.40), (0.98, 0.66), (0.22, 1.03), (-0.80, 1.03), (-1.86, 0.74)], [(1.00, 0.36), (0.84, 0.58), (0.16, 0.88), (-0.80, 0.88), (-1.80, 0.64)], 0.78, plates(125, 76, 60, 25))
     pivot, top = np.array([0, deck + 0.41, z + 0.92]), deck + 0.80
-    d.gun(pivot, 0, 84, 640, [(0.42, 0.125), (0.95, 0.112), (1.00, 0.086), (2.70, 0.069), (4.66, 0.060), (4.67, 0.076), (4.80, 0.076)], (-9, 20))
-    # A cast block as wide as the face rolls with the gun; one hole for gun, machine gun and sight.
-    rp.rolled(d, pivot, 0.50, 0.325, (0.56, 0.095), 125)
-    d.add("gun-0", *[move(lathe([(0, 0), (0, 0.335), (0.03, 0.335), (0.03, 0)], "x", 20), frame(pivot + [x, 0, 0])) for x in (-0.53, 0.50)])
-    rp.coaxial(d, pivot, 0.27, 0.05, 0.30, 0.62)
+    d.gun(pivot, 0, 84, 640, [(0.70, 0.125), (0.95, 0.112), (1.00, 0.086), (2.70, 0.069), (4.66, 0.060), (4.67, 0.076), (4.80, 0.076)], (-9, 20))
+    # The gun looks out of a cast face like a coffin's end, a square block round it, canvas between.
+    d.loft("turret-0", [tvp.oval(a, b, pivot[1], z + q, 0.32) for a, b, q in ((0.56, 0.345, 0.92), (0.55, 0.335, 1.14), (0.50, 0.30, 1.20))], 125, base=False)
+    folds = np.array([tvp.oval(a, b, pivot[1], z + q, 0.36) for a, b, q in ((0.47, 0.275, 1.19), (0.485, 0.285, 1.23), (0.44, 0.255, 1.25), (0.45, 0.265, 1.29), (0.39, 0.215, 1.30))])
+    d.add("gun-0", flat([t for r, q in zip(folds, folds[1:]) for k in range(16) for t in ([r[k - 1], r[k], q[k]], [r[k - 1], q[k], q[k - 1]])]), colour=tuple(np.array(CANVAS) * 0.55))
+    d.loft("gun-0", [tvp.oval(a, b, pivot[1], pivot[2] + q, 0.34) for a, b, q in ((0.40, 0.225, 0.10), (0.40, 0.225, 0.46), (0.36, 0.19, 0.52))], 125, base=False)
+    d.add("gun-0", move(lathe([(0.48, 0), (0.48, 0.17), (0.60, 0.155), (0.74, 0.125), (0.74, 0)], "z", 14), frame(pivot)))
+    rp.coaxial(d, pivot, 0.27, 0.05, 0.52, 0.80)
     # The bow gun comes last, since the main gun has to be the first of all.
     at = d.hit("hull", (-0.40, y - 0.02, 6), (0, 0, -1))[0]
     mu.bow_gun(d, 2, -0.40, y - 0.02, at[2] - 0.04, k=1.0)
-    d.model("gun-0", parts.sight(), frame(pivot + [-0.27, 0.06, 0.31]), 1.0)
+    d.model("gun-0", parts.sight(), frame(pivot + [-0.27, 0.06, 0.52]), 1.0)
     tvp.cupola(d, 0.40, top, z - 0.30, 0.30, 0.19)
     d.model("turret-0", parts.double_hatch(), frame((-0.40, top, z - 0.34)), 1.1)
     tvp.heavy_gun(d, -0.40, top, z - 0.30)
@@ -115,6 +119,13 @@ def build():
         d.add("turret-0", *[rod((s * x, y, back - 0.34), (s * x, y + 0.30, back - 0.34), 0.010, 4) for x in (0.34, 0.52, 0.70)], box((min(s * 0.34, s * 0.70), y - 0.01, back - 0.34), (max(s * 0.34, s * 0.70), y + 0.004, back + 0.04)))
         tvp.rolled_sheet(d, "turret-0", frame((s * 0.52, y + 0.12, back - 0.20)), 0.17, 0.11)
 
+    # The flag on the turret's cheeks, the red and white flash, a squadron's ring, name and number.
+    tvp.signs(d, "union", deck + 0.30, z + 0.42, (0.34, 0.20), proud=0.010)
+    tvp.signs(d, "squadron", deck + 0.66, z + 0.24, (0.19, 0.19), proud=0.010)
+    tvp.signs(d, "cotswold", h.shelf + 0.15, -0.115, (0.70, 0.14), "hull")
+    tvp.sign(d, "no-352", (0, 3.0, h.nose + 3.6), (0, -0.52, -1), (0.62, 0.11), "hull")
+    tvp.sign(d, "flash", (-0.76, 3.0, h.nose + 3.6), (0, -0.52, -1), (0.22, 0.13), "hull")
+    tvp.sign(d, "flash", (0.62, 1.20, -6), (0, 0, 1), (0.22, 0.13), "hull")
     h.run(d, 0.46, 0.060, (1.96, 1.20, 0.44, -0.32, -1.08, -1.84), 0.355, (0.70, 2.66, 0.255), (0.72, -2.86, 0.29), rollers=[(0.98, q) for q in (1.58, 0.06, -1.46)])
     d.inside("engine", (-0.55, 0.60, -2.60), (0.55, 1.45, -1.25), cylinders=12, cylinderDisplacement=2.25)
     d.inside("ammo", (0.3, 0.60, 0.9), (0.86, 1.2, 1.5))

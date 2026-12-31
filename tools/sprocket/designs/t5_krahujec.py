@@ -1,5 +1,5 @@
 """Krahujec, the sparrowhawk: our own idea of the raptors at war. The first with sloping welded
-plates and wheels as high as the belt, a six-sided turret and a long 57 mm gun."""
+plates and wheels as high as the belt, a broad six-sided turret and a long 57 mm gun."""
 
 import numpy as np
 
@@ -14,7 +14,7 @@ from shapes import box, drum, lathe, move, pipe, rod
 def build():
     # Wheels pressed from plain sheet, as large as the belt is high.
     rp.wheels(24, rp.plain)
-    d = Design("t5-krahujec", "Krahujec", 5, 11000, {"cylinders": 8, "cylinderDisplacement": 2.5, "tech": 0.72, "targetMaxRPM": 2600})
+    d = Design("t5-krahujec", "Krahujec", 5, 12200, {"cylinders": 8, "cylinderDisplacement": 2.5, "tech": 0.72, "targetMaxRPM": 2600})
     # One sloping plate ahead, right across; steep flanks.
     h = rp.Hull(0.76, 1.13, 0.40, 0.76, 1.00, 1.40, 2.40, -2.58, 1.55, 0.0, 0.22)
     h.shape(d, plates(48, 25, 20, 14, 10))
@@ -46,28 +46,34 @@ def build():
     h.engine(d, -1.20, 0.25, False)
     d.model("hull", parts.shovel_and_axe(), frame((0.96, 1.0, 0.95)), 0.85)
 
-    z, deck = 0.12, h.deck
-    # Six walls, high and narrow, a short tail.
-    rp.turret(d, z, deck, 0.65, [(0.78, 0.33), (0.60, 0.47), (0.05, 0.68), (-0.45, 0.65), (-0.96, 0.40)], [(0.60, 0.28), (0.46, 0.39), (0.03, 0.53), (-0.42, 0.51), (-0.84, 0.32)], 0.60, plates(50, 30, 25, 14))
-    pivot, top = np.array([0, deck + 0.33, z + 0.60]), deck + 0.62
-    d.gun(pivot, 0, 57, 340, [(0.40, 0.060), (0.80, 0.058), (0.84, 0.048), (2.44, 0.036), (2.45, 0.045), (2.52, 0.045)], (-7, 22))
-    rp.rolled(d, pivot, 0.30, 0.20, (0.42, 0.075), 50)
-    rp.coaxial(d, pivot, 0.21, 0.02, 0.18, 0.46)
+    z, deck = 0.20, h.deck
+    # Six walls, low and as broad as the roof allows, a tail that balances the long gun.
+    rp.turret(d, z, deck, 0.76, [(0.94, 0.42), (0.72, 0.60), (0.06, 0.86), (-0.56, 0.82), (-1.20, 0.52)], [(0.64, 0.34), (0.48, 0.46), (0.02, 0.62), (-0.52, 0.60), (-1.04, 0.42)], 0.52, plates(50, 30, 25, 14))
+    pivot, top = np.array([0, deck + 0.29, z + 0.70]), deck + 0.54
+    d.gun(pivot, 0, 57, 340, [(0.42, 0.064), (0.86, 0.060), (0.90, 0.049), (2.46, 0.037), (2.47, 0.047), (2.55, 0.047)], (-7, 22))
+    rp.rolled(d, pivot, 0.36, 0.195, (0.44, 0.080), 50)
+    rp.coaxial(d, pivot, 0.24, 0.02, 0.18, 0.46)
     mu.bow_gun(d, 2, 0.40, 1.20, h.bow(0.40, 1.20) - 0.03, k=1.0)
-    mu.cupola(d, "turret-0", -0.20, top, z - 0.22, 0.25, 0.20, 6)
-    mu.lid(d, "turret-0", 0.25, top, z - 0.14, 180, 0.19)
-    d.model("turret-0", parts.ventilator(), frame((0.10, top, z + 0.26)), 0.75)
+    mu.cupola(d, "turret-0", -0.27, top, z - 0.28, 0.235, 0.13, 7)
+    mu.lid(d, "turret-0", 0.27, top, z - 0.24, 180, 0.20)
+    d.model("turret-0", parts.ventilator(), frame((0.0, top, z - 0.72)), 0.8)
+    rp.scope(d, 0.22, top, z + 0.20, 0.75)
+    rp.scope(d, -0.24, top, z + 0.20, 0.75)
+    rp.lift(d, [(0.36, top - 0.01, z + 0.38), (0.34, top - 0.01, z - 0.90)], 0.05)
     for s in (-1, 1):
-        seat = d.seat("turret-0", (s * 3, deck + 0.36, z + 0.20), (-s, 0, 0), (0, 1, 0))  # Ports for a pistol.
+        seat = d.seat("turret-0", (s * 3, deck + 0.33, z + 0.22), (-s, 0, 0), (0, 1, 0))  # Ports for a pistol.
         d.add("turret-0", move(lathe([(0, 0), (0, 0.06), (0.025, 0.05), (0.04, 0.025), (0.04, 0)], "y", 10), seat))
-        d.add("turret-0", pipe([d.hit("turret-0", (s * 3, deck + 0.48, z + q), (-s, 0, 0))[0] + [s * e, 0, 0] for q, e in ((-0.08, 0), (-0.08, 0.05), (-0.42, 0.05), (-0.42, 0))], 0.012, 5))
-    d.model("turret-0", parts.antenna(), frame((0.22, top, z - 0.68)), 0.85)
-    rp.roundel(d, deck + 0.28, z - 0.26, 0.20)
+        d.add("turret-0", pipe([d.hit("turret-0", (s * 3, deck + 0.42, z + q), (-s, 0, 0))[0] + [s * e, 0, 0] for q, e in ((-0.52, 0), (-0.52, 0.05), (-0.98, 0.05), (-0.98, 0))], 0.012, 5))
+    # A bin on the tail for what does not fit inside.
+    d.add("turret-0", box((-0.38, deck + 0.17, z - 1.42), (0.38, deck + 0.40, z - 1.12), 0.96), box((-0.39, deck + 0.40, z - 1.43), (0.39, deck + 0.418, z - 1.11)), *[box((x - 0.02, deck + 0.33, z - 1.44), (x + 0.02, deck + 0.42, z - 1.42)) for x in (-0.2, 0.2)])
+    d.model("turret-0", parts.antenna(), frame((0.34, top, z - 0.74)), 0.85)
+    rp.roundel(d, deck + 0.26, z - 0.24, 0.20)
 
     h.run(d, 0.31, 0.055, (1.32, 0.59, -0.14, -0.87, -1.60), 0.350, (0.62, 1.94, 0.235), (0.63, -2.32, 0.265))
     d.inside("engine", (-0.44, 0.48, -2.10), (0.44, 1.20, -1.25), cylinders=8, cylinderDisplacement=2.5)
     d.inside("ammo", (0.38, 0.48, 0.1), (0.71, 0.95, 0.9))
-    d.inside("ammo", (-0.28, 1.60, -0.72), (0.28, 1.85, -0.42), "turret-0")
+    d.inside("ammo", (-0.30, 1.56, -0.78), (0.30, 1.80, -0.42), "turret-0")
     d.inside("fuel", (-0.71, 0.48, -1.0), (-0.40, 1.1, -0.35))
-    d.optic("turret-0", frame((-0.20, 2.12, 0.0)))
+    d.optic("turret-0", frame((-0.27, 2.02, 0.08)))
+    d.grow(1.13)  # It was drawn too small for its tier.
     return d

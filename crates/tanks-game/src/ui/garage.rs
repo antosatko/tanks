@@ -91,6 +91,8 @@ pub struct Garage {
     pub more_rules: bool,
     /// Whether the tech tree lies over the lobby.
     pub tree: bool,
+    /// The nation the tech tree shows, by its place among all.
+    pub nation: usize,
     /// The open page of the player's own garage, which lies over menu and lobby.
     pub mine: Option<mine::Page>,
     /// Which of a look's colours is being changed.

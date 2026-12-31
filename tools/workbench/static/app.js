@@ -546,14 +546,14 @@ function battlesPage(page) {
 
 // ---- the tech tree: drag tanks between lines, link them, save
 
-let tree = null, treeWas = null, treePast = [], treeBack = null;
+let tree = null, treeWas = null, treePast = [], treeBack = null, treeNation = null;
 /** What differs from the saved tree, in words. */
 function treeChanges() {
   if (!tree || !treeWas) return [];
   const spot = t => new Map(t.lines.flatMap(l => l.tanks.map(i => [i, l]))), was = spot(treeWas), now = spot(tree), out = [];
   const old = treeWas.lines, name = i => byId[i] ? get(i, "name") : i, called = l => l ? l.name : "apart", key = l => l.join(">");
   const same = l => l && old.find(o => o.key === l.key);
-  for (const l of tree.lines) { const o = same(l); if (!o) out.push(`New line ${l.name}`); else if (o.name !== l.name) out.push(`${o.name} is now called ${l.name}`); }
+  for (const l of tree.lines) { const o = same(l); if (!o) out.push(`New line ${l.name}`); else { if (o.name !== l.name) out.push(`${o.name} is now called ${l.name}`); if (o.nation !== l.nation) out.push(`Line ${l.name}: ${o.nation} \u2192 ${l.nation}`); } }
   for (const o of old) if (!tree.lines.some(l => l.key === o.key)) out.push(`Line ${o.name} removed`);
   const order = (x, y) => x.filter(l => y.some(m => m.key === l.key)).map(l => l.key).join();
   if (order(tree.lines, old) !== order(old, tree.lines)) out.push("Lines in another order");
@@ -572,13 +572,16 @@ async function treePage(page) {
     if (!page.classList.contains("tree") || page.childElementCount) return;
   }
   let linking = false, first = null, cells = {}, hold = null;
-  const board = h("div.treeboard"), note = h("p.small"), list = h("details.treechanges"), oneBack = () => { if (treePast.length) { tree = treePast.pop(); first = null; draw(); } };
+  /** All nations in the order of the lines; the numbers of the lines on show, those of a nation together. */
+  const nations = () => [...new Set(tree.lines.map(l => l.nation))], ofNation = k => tree.lines.flatMap((l, n) => l.nation === k ? [n] : []);
+  const onShow = () => treeNation === null ? nations().flatMap(ofNation) : ofNation(treeNation);
+  const tabs = h("div.nations"), board = h("div.treeboard"), note = h("p.small"), list = h("details.treechanges"), oneBack = () => { if (treePast.length) { tree = treePast.pop(); first = null; draw(); } };
   const keep = h("button.main", { onclick: async () => {
     try { treeLoaded(await api("/api/tree", { tree })); draw(); toast("The tech tree is saved. The game shows it the next time it starts.", ["Take back", async () => { try { await api("/api/undo", {}); tree = null; route(); } catch (e) { oops(e); } }]); } catch (e) { oops(e); }
   } }, "Save the tree");
   const drop = h("button.quiet", { onclick: () => step(() => { tree = structuredClone(treeWas); }) }, "Throw changes away"), undo = h("button", { title: "Ctrl+Z", onclick: oneBack }, "Undo");
   const links = h("button", { onclick: () => { linking = !linking; first = null; draw(); } });
-  page.append(h("div.treebar", note, links, h("button", { onclick: () => { step(() => tree.lines.push({ name: "New line", tanks: [], key: Math.max(0, ...tree.lines.map(l => l.key), ...treeWas.lines.map(l => l.key)) + 1 })); board.scrollLeft = 1e5; } }, "Add a line"), undo, drop, keep), list, board);
+  page.append(h("div.treebar", note, links, h("button", { onclick: () => { step(() => { const nation = treeNation ?? nations().pop() ?? "Other nations"; tree.lines.splice((ofNation(nation).pop() ?? tree.lines.length - 1) + 1, 0, { name: "New line", nation, tanks: [], key: Math.max(0, ...tree.lines.map(l => l.key), ...treeWas.lines.map(l => l.key)) + 1 }); }); board.scrollLeft = 1e5; } }, "Add a line"), undo, drop, keep), list, tabs, board);
 
   const step = change => { const old = structuredClone(tree), was = JSON.stringify(tree); change(); if (JSON.stringify(tree) !== was) treePast.push(old); draw(); };
   const tier = id => tierOf(byId[id]), at = (n, t) => tree.lines[n].tanks.find(i => byId[i] && tier(i) === t);
@@ -621,14 +624,17 @@ async function treePage(page) {
   function grab(e, id) {
     if (e.button || linking || hold) return;
     e.preventDefault(); document.activeElement?.blur?.();
-    const card = e.currentTarget, box = card.getBoundingClientRect(), row = cells[tier(id)], start = [e.clientX, e.clientY], stop = new AbortController();
-    let last = start, ghost = null, goal = null, frame = 0;
+    const card = e.currentTarget, box = card.getBoundingClientRect(), start = [e.clientX, e.clientY], stop = new AbortController();
+    let row = cells[tier(id)], last = start, ghost = null, goal = null, frame = 0;
+    const mark = () => { row = cells[tier(id)]; document.getElementById(`tree-${id}`)?.classList.add("gone"); for (const n in row) row[n].classList.add("can"); };
     const look = () => {
-      const seen = board.getBoundingClientRect(), [x, y] = last;
+      const [x, y] = last, tab = document.elementFromPoint(x, y)?.closest?.(".nations button");
+      if (tab && !tab.classList.contains("on")) { tab.click(); mark(); }
+      const seen = board.getBoundingClientRect();
       goal = y < seen.top - 20 || x < seen.left || x > seen.right ? null : Object.keys(row).find(n => { const r = row[n].getBoundingClientRect(); return x >= r.left - 4 && x < r.right + 4; }) ?? null;
       for (const n in row) row[n].classList.toggle("aim", n === goal);
       const n = goal === null ? null : +goal, there = n === null || n < 0 ? null : at(n, tier(id)), me = get(id, "name");
-      note.textContent = n === null || n === where(id) ? `${me} stays where it is.` : n < 0 ? `${me} goes apart.` : there ? `${me} and ${get(there, "name")} change places.` : `${me} goes into ${tree.lines[n].name}.`;
+      note.textContent = n === null || n === where(id) ? `${me} stays where it is.` : n < 0 ? `${me} goes apart.` : there ? `${me} and ${get(there, "name")} change places.` : `${me} goes into ${tree.lines[n].name}, ${tree.lines[n].nation}.`;
     };
     const slide = () => { const r = board.getBoundingClientRect(), [x] = last, by = x < r.left + 50 ? -14 : x > r.right - 50 ? 14 : 0; if (by) board.scrollLeft += by; look(); frame = requestAnimationFrame(slide); };
     const end = drops => { stop.abort(); cancelAnimationFrame(frame); hold = null; ghost?.remove(); if (!ghost) return; if (drops && goal !== null) step(() => put(id, +goal)); else draw(); };
@@ -639,7 +645,7 @@ async function treePage(page) {
       if (!ghost) {
         if (Math.hypot(last[0] - start[0], last[1] - start[1]) < 6) return;
         ghost = card.cloneNode(true); ghost.removeAttribute("id"); ghost.classList.add("ghost"); Object.assign(ghost.style, { width: box.width + "px", height: box.height + "px" });
-        document.body.append(ghost); card.classList.add("gone"); for (const n in row) row[n].classList.add("can"); slide();
+        document.body.append(ghost); mark(); slide();
       }
       ghost.style.left = box.left + last[0] - start[0] + "px"; ghost.style.top = box.top + last[1] - start[1] + "px";
     });
@@ -647,18 +653,22 @@ async function treePage(page) {
     on("keydown", k => { if (k.key === "Escape") { k.preventDefault(); k.stopPropagation(); end(false); } });
   }
   const card = (t, inside) => { const pic = picture(t); pic.draggable = false; pic.loading = "eager"; return h("div.card" + (first === t.id ? ".from" : ""), { id: `tree-${t.id}`, onpointerdown: e => grab(e, t.id), onclick: () => { if (linking && inside) link(t.id); } }, pic, h("span.title", get(t.id, "name"))); };
-  const swap = (n, by) => { const m = n + by; if (m >= 0 && m < tree.lines.length) step(() => { [tree.lines[n], tree.lines[m]] = [tree.lines[m], tree.lines[n]]; }); };
+  const swap = (n, by) => { const mine = ofNation(tree.lines[n].nation), m = mine[mine.indexOf(n) + by]; if (m !== undefined) step(() => { [tree.lines[n], tree.lines[m]] = [tree.lines[m], tree.lines[n]]; }); };
   function draw() {
-    const x = board.scrollLeft, grid = h("div.treegrid" + (linking ? ".linking" : ""), { style: { gridTemplateColumns: `40px repeat(${tree.lines.length}, 96px) 210px` } });
-    grid.append(h("div"), ...tree.lines.map((l, n) => h("div.linehead",
+    if (treeNation !== null && !nations().includes(treeNation)) treeNation = null;
+    tabs.replaceChildren(...[null, ...nations()].map(k => h("button" + (k === treeNation ? ".on" : ""), { onclick: () => { treeNation = k; first = null; board.scrollLeft = 0; draw(); } }, k ?? "All nations")));
+    const shown = onShow(), x = board.scrollLeft, grid = h("div.treegrid" + (linking ? ".linking" : ""), { style: { gridTemplateColumns: `40px repeat(${shown.length}, 96px) 210px` } });
+    grid.append(h("div"), ...shown.map(n => [tree.lines[n], n]).map(([l, n]) => h("div.linehead",
       h("input", { value: l.name, maxLength: 40, "aria-label": "Name of the line", onchange: e => { const v = e.target.value.trim(); step(() => { if (v) l.name = v; }); } }),
+      h("select", { "aria-label": "Nation of the line", title: "The nation of this line", onchange: e => { const v = e.target.value === "new" ? prompt("Name of the new nation")?.trim().slice(0, 40) : nations()[e.target.value]; if (v) step(() => { l.nation = v; }); else draw(); } },
+        nations().map((k, i) => h("option", { value: i, selected: k === l.nation }, k)), h("option", { value: "new" }, "New nation\u2026")),
       h("span", h("button.x", { title: "Move the line left", onclick: () => swap(n, -1) }, "\u2039"), h("button.x", { title: "Move the line right", onclick: () => swap(n, 1) }, "\u203a"), h("button.x", { title: "Remove the line; its tanks stand apart", onclick: () => step(() => { tree.links = tree.links.filter(k => !k.some(i => l.tanks.includes(i))); tree.lines.splice(n, 1); }) }, "\u00d7")))), h("div.linehead", h("b", "Apart and special")));
-    const seen = new Set(); cells = {};
+    const seen = new Set(), placed = new Set(tanks.map(k => k.id).filter(i => where(i) >= 0)); cells = {};
     for (let t = 1; t <= 10; t++) {
       const row = cells[t] = {};
       grid.append(h("div.tier", h("b", t)));
-      tree.lines.forEach((l, n) => { const id = at(n, t); if (id) seen.add(id); grid.append(row[n] = h("div.slot", id ? card(byId[id], true) : null)); });
-      grid.append(row[-1] = h("div.slot.apart", tanks.filter(k => tierOf(k) === t && !seen.has(k.id)).map(k => card(k, false))));
+      shown.forEach(n => { const id = at(n, t); if (id) seen.add(id); grid.append(row[n] = h("div.slot", id ? card(byId[id], true) : null)); });
+      grid.append(row[-1] = h("div.slot.apart", tanks.filter(k => tierOf(k) === t && !placed.has(k.id)).map(k => card(k, false))));
     }
     board.replaceChildren(grid); board.scrollLeft = x;
     const lines = document.createElementNS("http://www.w3.org/2000/svg", "svg"), from = grid.getBoundingClientRect(); lines.setAttribute("width", from.width); lines.setAttribute("height", from.height);
