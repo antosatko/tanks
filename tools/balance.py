@@ -127,7 +127,7 @@ CLASSES = {
     "t9-vercors": "medium",
     "t10-kebne": "medium",
     "t5-avala": "medium",
-    "t7-durmitor": "heavy",
+    "t7-durmitor": "medium",
     "t7-semovente-105-40": "td",
     "t8-t-52": "medium",
     "t8-cihla": "heavy",

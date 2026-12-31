@@ -349,7 +349,7 @@ The tanks of today:
 | 50 mm ShPLK 2,12 1020-LP | 7 | td | -41 | +34 | -7 | +7 | +0 | +14 | +7 |
 | 76,2 mm ShH 6,3 900-LP | 7 | td | -24 | +35 | +1 | +6 | -3 | +2 | +16 |
 | Barbaros | 7 | heavy | +62 | -9 | +6 | -18 | -2 | -4 | +36 |
-| Durmitor | 7 | heavy | +25 | -1 | +3 | -5 | -2 | -3 | +19 |
+| Durmitor | 7 | medium | +11 | +0 | +2 | +8 | +0 | -1 | +20 |
 | Holub 2x75 | 7 | medium | +16 | +18 | +9 | +1 | +0 | -1 | +43 |
 | Jestřáb | 7 | medium | +17 | -3 | -1 | +8 | +0 | -1 | +20 |
 | Semovente 105/40 | 7 | td | +0 | +3 | +6 | +2 | -3 | +0 | +9 |
@@ -467,9 +467,9 @@ values, in seconds):
 |---|---:|---:|---:|---:|---:|
 | 0 | 35 | 35 | 30 | 30 | 0% |
 | 1 | 51 | 26 | 38 | 22 | 0% |
-| 2 | 77 | 18 | 50 | 16 | 1% |
+| 2 | 76 | 18 | 50 | 16 | 1% |
 | 3 | 106 | 11 | 63 | 10 | 2% |
-| 4 | 155 | 7 | 88 | 7 | 5% |
+| 4 | 155 | 7 | 87 | 7 | 5% |
 <!-- end -->
 
 Advice for admins:
@@ -891,7 +891,7 @@ tier's damage to a module, so most last two hits.
 | 50 mm ShPLK 2,12 1020-LP | 7 | td | 17.6 | 900 | 50/25/20 | 95% | apcr 176/157 | 3x66 | 5 | 2376 | 53/17 | 23 | +7 |
 | 76,2 mm ShH 6,3 900-LP | 7 | td | 17.5 | 1090 | 60/25/25 | 97% | ap 162/150 | 195 | 4.8 | 2438 | 49/16 | 23 | +16 |
 | Barbaros | 7 | heavy | 38.5 | 990 | 180/100/40 | 30% | ap 155/148 | 278 | 13.7 | 1218 | 32/12 | 11 | +36 |
-| Durmitor | 7 | heavy | 28.5 | 1250 | 80/45/35 | 66% | ap 152/143 | 229 | 8.0 | 1718 | 40/14 | 17 | +19 |
+| Durmitor | 7 | medium | 28.5 | 1080 | 80/45/35 | 66% | ap 148/139 | 216 | 7.5 | 1728 | 55/21 | 23 | +20 |
 | Holub 2x75 | 7 | medium | 29.3 | 1140 | 65/40/30 | 64% | ap 90/65 | 3x100 | 11.5 | 3130 | 49/19 | 18 | +43 |
 | Jestřáb | 7 | medium | 22.3 | 1050 | 90/45/32 | 52% | ap 134/125 | 176 | 6.0 | 1760 | 55/21 | 23 | +20 |
 | Semovente 105/40 | 7 | td | 27.8 | 930 | 110/60/40 | 56% | ap 163/155 | 282 | 9.5 | 1781 | 46/15 | 20 | +9 |
@@ -1063,15 +1063,15 @@ to front, in which the other needs at least 1.5 times as long.
 | T-11 | 6 | medium | 5 to 7 | 21 to 36 | 4 to 6 | 18 to 30 | 0/6/0 |
 | Kätzchen 38t | 6 | td | 4 to 7 | 18 to 32 | 4 to 6 | 15 to 28 | 0/6/0 |
 | Pz 47 | 6 | light | 5 to 8 | 21 to 33 | 4 to 7 | 18 to 30 | 1/5/0 |
-| X1A2 | 7 | light | 5 to 9 | 21 to 45 | 5 to 8 | 19 to 36 | 1/8/1 |
+| X1A2 | 7 | light | 5 to 9 | 21 to 42 | 5 to 8 | 19 to 36 | 1/8/1 |
 | 50 mm ShPLK 2,12 1020-LP | 7 | td | 16 to 25 | 21 to 36 | 15 to 20 | 19 to 28 | 0/8/2 |
 | 76,2 mm ShH 6,3 900-LP | 7 | td | 5 to 7 | 19 to 30 | 5 to 7 | 19 to 29 | 0/10/0 |
-| Barbaros | 7 | heavy | 4 to 5 | 27 to 47 | 3 to 5 | 24 to 40 | 0/10/0 |
-| Durmitor | 7 | heavy | 4 to 7 | 26 to 48 | 4 to 6 | 23 to 38 | 1/9/0 |
-| Holub 2x75 | 7 | medium | 12 to 69 | 12 to 106 | 10 to 34 | 7 to 48 | 5/3/2 |
-| Jestřáb | 7 | medium | 6 to 10 | 30 to 54 | 6 to 8 | 26 to 43 | 0/10/0 |
+| Barbaros | 7 | heavy | 4 to 5 | 27 to 44 | 3 to 5 | 24 to 40 | 0/10/0 |
+| Durmitor | 7 | medium | 5 to 8 | 26 to 46 | 5 to 6 | 23 to 38 | 1/9/0 |
+| Holub 2x75 | 7 | medium | 12 to 59 | 12 to 90 | 10 to 34 | 7 to 48 | 5/3/2 |
+| Jestřáb | 7 | medium | 6 to 10 | 30 to 52 | 6 to 8 | 26 to 43 | 0/10/0 |
 | Semovente 105/40 | 7 | td | 4 to 5 | 23 to 39 | 3 to 5 | 19 to 35 | 0/9/1 |
-| Skoda T-40 | 7 | medium | 5 to 7 | 23 to 39 | 5 to 6 | 22 to 34 | 0/9/1 |
+| Skoda T-40 | 7 | medium | 5 to 7 | 23 to 39 | 5 to 6 | 22 to 33 | 0/9/1 |
 | Triglav | 7 | medium | 5 to 8 | 26 to 47 | 5 to 7 | 25 to 39 | 1/9/0 |
 | Akıncı | 7 | light | 4 to 7 | 22 to 40 | 4 to 6 | 19 to 33 | 0/9/1 |
 | 100 mm ShPTK 16 900-TVP | 8 | td | 4 to 7 | 25 to 49 | 4 to 6 | 22 to 37 | 0/14/0 |

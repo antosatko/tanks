@@ -1,4 +1,4 @@
-"""Durmitor: our own idea of how the Yugoslav line ended. A heavy on five of its bogies, its hull
+"""Durmitor: our own idea of how the Yugoslav line ended. A medium on five of its bogies, its hull
 out over the belts, plates bolted on wherever they fit, a long 90 mm between two recoil troughs."""
 
 import numpy as np
