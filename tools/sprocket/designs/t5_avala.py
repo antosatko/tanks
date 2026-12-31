@@ -1,10 +1,11 @@
-"""M2U40: our own idea of what followed the M1U37DK. The same bogies and guards under a hull
+"""Avala: our own idea of a Yugoslav medium. The bogies and guards of the M1U34 under a hull
 with a sloped bow, a longer gun, and a small turret with a machine gun on the great one's roof."""
 
 import numpy as np
 
 import mu_line as mu
 import parts
+import tvp_line as tvp
 from byhand import Design, frame, mesh, on, plates, turn
 from parts import DARK, GLASS
 from shapes import box, drum, lathe, move, pipe, rod
@@ -12,23 +13,23 @@ from shapes import box, drum, lathe, move, pipe, rod
 
 def build():
     mu.wheels(16)
-    d = Design("t5-m2u40", "M2U40", 5, 18600, {"cylinders": 9, "cylinderDisplacement": 3.6, "tech": 0.65, "targetMaxRPM": 2300})
-    skin = plates(70, 42, 35, 20, 15)
+    d = Design("t5-avala", "Avala", 5, 20200, {"cylinders": 9, "cylinderDisplacement": 3.6, "tech": 0.65, "targetMaxRPM": 2300})
+    skin = plates(52, 34, 28, 16, 12)
     side, y0, deck = 1.08, 1.30, 1.60
     d.loft("hull", [[(x, y, z) for z, y in [(2.42, 0.36), (2.94, 0.78), (2.94, 1.00), (2.06, deck), (-1.62, deck), (-1.62, 1.28), (-2.82, 1.28), (-2.82, 0.70), (-2.42, 0.36)]] for x in (-side, side)], skin)
     d.loft("hull", [[(x, y, z) for z, y in [(-1.60, 1.24), (-1.60, 1.63), (-2.08, 1.63), (-2.82, 1.40), (-2.82, 1.24)]] for x in (-0.82, 0.82)], skin)
     # Two hoods in the glacis for the driver and the gunner beside the driver.
     for s in (-1, 1):
-        d.block("hull", (s * 0.56 - 0.31, 1.18, 1.70), (s * 0.56 + 0.31, 1.70, 2.46), 70, taper=(0.05, 0.05, 0.0, 0.16))
+        d.block("hull", (s * 0.56 - 0.31, 1.18, 1.70), (s * 0.56 + 0.31, 1.70, 2.46), 52, taper=(0.05, 0.05, 0.0, 0.16))
         at = frame((s * 0.56, 1.70, 1.98))
         d.add("hull", move(box((-0.22, 0, -0.20), (0.22, 0.016, 0.20)), at), move(mu.grip(0.09, 0.04, 0.008), at @ frame((0, 0.014, 0.08))), *[move(rod((x - 0.05, 0.018, -0.20), (x + 0.05, 0.018, -0.20), 0.018, 6), at) for x in (-0.14, 0.14)])
         d.bolts("hull", *[(s * 0.56 + x, 1.23, 2.452) for x in (-0.25, -0.1, 0.1, 0.25)], out=(0, 0.3, 1))
     mu.visor(d, on((-0.56, 1.50, 2.365), (0, 0.29, 0.957), (0, 1, 0)))
 
-    # The turret: the drop of the M1U37DK drawn out behind into a bustle.
+    # The turret: a drop drawn out behind into a bustle.
     z, top, low = 0.42, 2.20, 1.63
     half = [(1.52, 0.20), (1.47, 0.46), (1.34, 0.64), (1.08, 0.80), (0.74, 0.88), (0.36, 0.88), (-0.02, 0.83), (-0.40, 0.72), (-0.86, 0.60), (-0.98, 0.52), (-1.00, 0.20)]
-    mu.walls(d, "turret-0", half, low, top, plates(80, 55, 45, 20), 0.95)
+    mu.walls(d, "turret-0", half, low, top, plates(60, 42, 34, 16), 0.95)
     d.add("turret-0", move(drum(0.80, 0, 0.05, "y", 28), frame((0, 1.59, z))))
     d.turret((0, 1.60, z), 1.50)
     mu.lid(d, "turret-0", -0.40, top, 0.62, 170)
@@ -45,7 +46,7 @@ def build():
 
     # The small turret on the right, with its own machine gun.
     c = np.array([0.40, top, 0.28])
-    d.solid("turret-1", *mesh(move(lathe([(0.0, 0), (0.0, 0.31), (0.20, 0.30), (0.25, 0.24), (0.27, 0)], "y", 20, 60), frame(c))), 40, smooth=40)
+    d.solid("turret-1", *mesh(move(lathe([(0.0, 0), (0.0, 0.31), (0.20, 0.30), (0.25, 0.24), (0.27, 0)], "y", 20, 60), frame(c))), 30, smooth=40)
     d.add("turret-1", move(lathe([(0, 0.31), (0, 0.36), (0.025, 0.355), (0.025, 0.31)], "y", 20), frame(c)))
     d.turret(c, 0.6, parent=0)
     for a in (75, 135, 180, 225, 285):
@@ -56,9 +57,9 @@ def build():
 
     # A 75 mm of 40 calibres with a swell at its mouth.
     pivot = np.array([0, 1.92, 1.56])
-    mu.mantlet(d, 0, pivot, 80, 1.18)
-    d.block("turret-0", (-0.225, 1.68, 1.38), (0.225, 2.175, 1.58), 80, base=True)
-    d.gun(pivot, 0, 75, 420, [(0.12, 0.074), (0.55, 0.074), (0.60, 0.066), (2.30, 0.053), (2.33, 0.066), (2.52, 0.066), (2.55, 0.058)], (-9, 20))
+    mu.mantlet(d, 0, pivot, 60, 1.18)
+    d.block("turret-0", (-0.225, 1.68, 1.38), (0.225, 2.175, 1.58), 60, base=True)
+    d.gun(pivot, 0, 75, 420, [(0.12, 0.074), (0.55, 0.074), (0.60, 0.066), (2.30, 0.053), (2.33, 0.066), (2.52, 0.066), (2.55, 0.058)], (-6, 20))
     mu.trough(d, 0, pivot, 0.12, 1.45, 0.082, 0.062, 0.105)
     at = c + [0, 0.12, 0.29]
     d.small(at, 1, (0, 0, 0.55), (-10, 45), charge=40)
@@ -105,4 +106,9 @@ def build():
     d.inside("fuel", (-0.98, 0.48, -1.3), (-0.60, 1.2, -0.6))
     d.optic("hull", frame((-0.56, 1.50, 2.36)))
     d.optic("turret-0", frame((0, 2.25, 0.88)))
+    # The partisans' star on the turret, the flag on the bow and behind.
+    tvp.signs(d, "partisan", 1.86, 0.92, (0.30, 0.30))
+    tvp.sign(d, "yugoslavia", (0.0, 5, 2.83), (0, -1, 0), (0.30, 0.19), "hull", up=(0, 1, -1))
+    tvp.sign(d, "yugoslavia", (0.80, 1.00, -6), (0, 0, 1), (0.21, 0.13), "hull")
+    d.grow(1.04)  # Avala and Durmitor share one size.
     return d

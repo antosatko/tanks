@@ -2,7 +2,7 @@
  "id": "t10-kebne",
  "tier": 10,
  "class": "medium",
- "hp": 2110,
+ "hp": 2100,
  "speed": 51,
  "reverse": 19,
  "power": 813,
@@ -12,7 +12,7 @@
  "concealment": {
   "still": 0.29,
   "moving": 0.18,
-  "fired": 0.07
+  "fired": 0.08
  },
  "guns": [
   {
@@ -20,31 +20,31 @@
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.3,
-   "dispersion": 0.35,
+   "dispersion": 0.36,
    "gun_turn": 34,
    "ammo": 40,
    "shells": [
     {
      "kind": "ap",
      "pen": [
-      226,
-      214
+      225,
+      213
      ],
      "damage": 325,
      "module_damage": 211,
-     "velocity": 857,
+     "velocity": 851,
      "mass": 16.8,
      "radius": 0
     },
     {
      "kind": "apcr",
      "pen": [
-      271,
-      257
+      270,
+      256
      ],
      "damage": 260,
      "module_damage": 169,
-     "velocity": 1028,
+     "velocity": 1021,
      "mass": 10.9,
      "radius": 0
     },
@@ -56,7 +56,7 @@
      ],
      "damage": 423,
      "module_damage": 275,
-     "velocity": 771,
+     "velocity": 765,
      "mass": 14.4,
      "radius": 3.1
     }
@@ -81,29 +81,6 @@
      "module_damage": 1,
      "velocity": 755,
      "mass": 0.0115,
-     "radius": 0
-    }
-   ]
-  },
-  {
-   "reload": 9.5,
-   "burst": 30,
-   "burst_gap": 0.14,
-   "aim_time": 1.4,
-   "dispersion": 0.5,
-   "gun_turn": 34,
-   "ammo": 1500,
-   "shells": [
-    {
-     "kind": "ap",
-     "pen": [
-      28,
-      17
-     ],
-     "damage": 2,
-     "module_damage": 1,
-     "velocity": 880,
-     "mass": 0.075,
      "radius": 0
     }
    ]

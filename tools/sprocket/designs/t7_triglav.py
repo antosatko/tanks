@@ -16,7 +16,7 @@ from shapes import box, lathe, move, pipe
 def build():
     rp.wheels(24)
     SHAPED.update({"rp-road": few(holed(5, 0.135, 0.60, hub=0.30, squash=1.7), 24), "rp-idle": spoked(6)})
-    d = Design("t7-triglav", "Triglav", 7, 29400, {"cylinders": 12, "cylinderDisplacement": 3.24, "tech": 0.72, "targetMaxRPM": 1900})
+    d = Design("t7-triglav", "Triglav", 7, 32400, {"cylinders": 12, "cylinderDisplacement": 3.24, "tech": 0.72, "targetMaxRPM": 1900})
     h = rp.Hull(0.88, 1.40, 0.42, 0.90, 1.05, 1.52, 3.02, -3.12, 1.55, 0.0, 0.62)
     h.shape(d, plates(65, 40, 40, 20, 20))
     h.wings(d, 2.62, -2.86)
@@ -41,7 +41,7 @@ def build():
     pivot, top = np.array([0, e + 0.31, z + 0.72]), e + 0.70
     d.loft("turret-0", [tvp.oval(0.42, 0.225, pivot[1], z + 0.86), tvp.oval(0.40, 0.215, pivot[1], z + 1.06), tvp.oval(0.37, 0.19, pivot[1], z + 1.10)], 70, base=False)
     # One mount for the gun, the machine gun and the sight: a single hole in the turret's face.
-    d.gun(pivot, 0, 88, 560, [(0.74, 0.108), (1.05, 0.102), (1.10, 0.082), (2.60, 0.066), (4.05, 0.058), (4.06, 0.070), (4.16, 0.070)], (-6, 20))
+    d.gun(pivot, 0, 88, 560, [(0.74, 0.108), (1.05, 0.102), (1.10, 0.082), (2.50, 0.066), (3.78, 0.058), (3.79, 0.070), (3.89, 0.070)], (-6, 20))
     d.loft("gun-0", [tvp.oval(w, q, pivot[1], pivot[2] + t) for w, q, t in ((0.345, 0.17, 0.20), (0.35, 0.175, 0.46), (0.30, 0.155, 0.56), (0.17, 0.125, 0.68), (0.13, 0.12, 0.76))], 100, base=False, smooth=40)
     rp.coaxial(d, pivot, 0.225, 0.02, 0.50, 0.82)
     d.model("gun-0", parts.sight(), frame(pivot + [-0.235, 0.04, 0.53]), 0.9)
@@ -93,4 +93,10 @@ def build():
     d.inside("ammo", (-0.3, 1.80, -0.92), (0.3, 2.10, -0.55), "turret-0")
     d.inside("fuel", (-0.84, 0.52, -1.1), (-0.5, 1.3, 0.3))
     d.optic("turret-0", frame((-0.34, 2.36, 0.06)))
+    # The partisans' star on the dome, the flag on the bow and the tail, a number behind the star.
+    tvp.signs(d, "partisan", e + 0.27, z + 0.30, (0.27, 0.27), proud=0.024)
+    tvp.signs(d, "no-1204", e + 0.27, z - 0.44, (0.44, 0.17), proud=0.034)
+    tvp.sign(d, "yugoslavia", (0.0, 1.12 + 1.5, 2.68 + 3.0), (0, -0.5, -1), (0.32, 0.20), "hull")
+    tvp.sign(d, "yugoslavia", (0.70, 1.28, -6), (0, 0, 1), (0.28, 0.17), "hull")
+    d.grow(1.11)
     return d

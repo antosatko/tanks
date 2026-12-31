@@ -1,4 +1,4 @@
-"""M1U34: our own idea of where the M1U37DK's line began. A small scout with its turret to the
+"""M1U34: our own idea of where the Yugoslav line began. A small scout with its turret to the
 left of the middle, so that the bow gunner finds room beside it, and a rail for an aerial on top."""
 
 import numpy as np

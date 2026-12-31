@@ -5,46 +5,46 @@
  "hp": 640,
  "speed": 63,
  "reverse": 25,
- "power": 255,
+ "power": 283,
  "hull_turn": 53,
  "turret_turn": 44,
  "view_range": 360,
  "concealment": {
-  "still": 0.34,
-  "moving": 0.29,
-  "fired": 0.14
+  "still": 0.3,
+  "moving": 0.26,
+  "fired": 0.12
  },
  "guns": [
   {
-   "reload": 4.7,
+   "reload": 4.8,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 1.9,
-   "dispersion": 0.45,
+   "dispersion": 0.44,
    "gun_turn": 36,
    "ammo": 45,
    "shells": [
     {
      "kind": "ap",
      "pen": [
-      91,
-      82
+      92,
+      84
      ],
      "damage": 100,
      "module_damage": 65,
-     "velocity": 754,
+     "velocity": 776,
      "mass": 2.69,
      "radius": 0
     },
     {
      "kind": "apcr",
      "pen": [
-      109,
-      99
+      111,
+      100
      ],
      "damage": 80,
      "module_damage": 52,
-     "velocity": 905,
+     "velocity": 931,
      "mass": 1.75,
      "radius": 0
     },
@@ -56,7 +56,7 @@
      ],
      "damage": 129,
      "module_damage": 84,
-     "velocity": 679,
+     "velocity": 698,
      "mass": 2.3,
      "radius": 1.7
     }

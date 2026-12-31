@@ -1,4 +1,4 @@
-"""What the tanks of the M1U37DK's line share: riveted walls, bogies of two wheels on upright
+"""What the tanks of the M1U34's line share: riveted walls, bogies of two wheels on upright
 springs, long mudguards that carry bins and drums, lamps under hoods, a gun in a rolling mantlet
 over a trough for its recoil cylinder. Each function adds one such thing to a design."""
 
@@ -27,7 +27,7 @@ def grip(wide=0.18, high=0.05, thick=0.009):
 
 
 def bogies(d, side, middle, k=1.0):
-    """Bogies at `middle` along the hull's side at x = `side`, `k` times as large as the M1U37DK's."""
+    """Bogies at `middle` along the hull's side at x = `side`, `k` times their common size."""
     for z_ in middle:
         for s in (-1, 1):
             x = lambda a: s * (side + (a - 1.06) * k)  # noqa: E731, B023
@@ -198,10 +198,10 @@ def tail(d, x, y, z, drop=0.5):
         d.model("hull", parts.tow_loop(0.09), frame((s * x * 0.74, y - drop, z), turn(y=180)), 0.7)
 
 
-def cupola(d, node, x, y, z, radius=0.27, high=0.17, slits=6):
+def cupola(d, node, x, y, z, radius=0.27, high=0.17, slits=6, thick=40):
     """A drum with slits, bolted down by a flange, its hatch on top."""
     at = frame((x, y, z))
-    d.solid(node, *mesh(move(drum(radius, -0.02, high, "y", 18), at)), 40, base=False, smooth=40)
+    d.solid(node, *mesh(move(drum(radius, -0.02, high, "y", 18), at)), thick, base=False, smooth=40)
     d.add(node, move(lathe([(0, radius), (0, radius + 0.05), (0.02, radius + 0.05), (0.02, radius)], "y", 18), at))
     ring = np.arange(12) / 12 * TAU
     d.bolts(node, *[(x + (radius + 0.027) * np.cos(a), y + 0.02, z + (radius + 0.027) * np.sin(a)) for a in ring], size=0.012, high=0.01)

@@ -2,7 +2,7 @@
  "id": "t3-postolka",
  "tier": 3,
  "class": "light",
- "hp": 370,
+ "hp": 410,
  "speed": 59,
  "reverse": 24,
  "power": 111,
@@ -16,7 +16,7 @@
  },
  "guns": [
   {
-   "reload": 4.6,
+   "reload": 4.0,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 1.8,

@@ -1,6 +1,7 @@
 """Kebne: our own idea of a Swedish answer to the joint project of 1950, for a crew that stays
 inside for two days in the cold. One flat plate as wide as the tank is its whole front, over the
-tracks too. A low cast turret for three men and a loading machine, with drums that clean the air."""
+tracks too. The turret is in two pieces, as the Swedes themselves drew one: its cast front stands
+still, its middle and its tail rock with the gun, a loading machine and drums that clean the air."""
 
 import numpy as np
 
@@ -9,7 +10,7 @@ import parts
 import raptor_line as rp
 import tvp_line as tvp
 from byhand import SHAPED, Design, few, frame, holed, plates, turn
-from parts import DARK
+from parts import DARK, GLASS
 from shapes import box, drum, lathe, move, panel, pipe, rod
 
 
@@ -76,48 +77,64 @@ def build():
 
     z, deck = 0.10, h.deck
     e = deck + 0.02
-    # The turret: a broad flat casting like a clam, its front one curve without a mantlet.
-    d.cast("turret-0", [(1.62 + z, e + 0.17, e + 0.29, e + 0.40, 0.18, 0.24, 0.14), (1.40 + z, e + 0.09, e + 0.25, e + 0.46, 0.36, 0.50, 0.24), (1.00 + z, e + 0.01, e + 0.20, e + 0.51, 0.62, 0.86, 0.40), (0.45 + z, e, e + 0.17, e + 0.55, 0.82, 1.14, 0.58), (-0.15 + z, e, e + 0.17, e + 0.56, 0.88, 1.21, 0.66), (-0.75 + z, e + 0.01, e + 0.19, e + 0.56, 0.84, 1.14, 0.66), (-1.35 + z, e + 0.07, e + 0.23, e + 0.54, 0.76, 0.98, 0.62), (-1.95 + z, e + 0.13, e + 0.27, e + 0.49, 0.66, 0.80, 0.54), (-2.10 + z, e + 0.18, e + 0.30, e + 0.44, 0.58, 0.70, 0.46)], plates(180, 90, 60, 30), count=20, bulge=(0.10, 0.84), belly=0.6)
+    # The turret is in two pieces. The front stands still: a deep cast face with two long cheeks.
+    d.cast("turret-0", [(1.50 + z, e + 0.10, e + 0.24, e + 0.38, 0.42, 0.60, 0.40), (1.28 + z, e + 0.03, e + 0.22, e + 0.54, 0.62, 0.86, 0.52), (0.90 + z, e, e + 0.21, e + 0.65, 0.78, 1.06, 0.66), (0.35 + z, e, e + 0.21, e + 0.70, 0.88, 1.18, 0.78), (-0.35 + z, e, e + 0.21, e + 0.68, 0.90, 1.19, 0.80), (-0.90 + z, e + 0.01, e + 0.21, e + 0.52, 0.80, 1.08, 0.74), (-1.12 + z, e + 0.04, e + 0.20, e + 0.36, 0.68, 0.94, 0.62)], plates(180, 90, 60, 30), count=18, bulge=(0.10, 0.90), belly=0.6)
     d.add("turret-0", move(lathe([(-0.02, 0), (-0.02, 0.98), (0.05, 0.98), (0.05, 0)], "y", 32), frame((0, deck, z))))
     d.turret((0, deck, z), 1.94)
-    pivot, top = np.array([0, e + 0.30, z + 1.10]), e + 0.555
+    pivot, top = np.array([0, e + 0.42, z + 0.10]), e + 0.94
     # The gun: a sleeve against frost on its rear half, a fume bell, a plain mouth.
-    d.gun(pivot, 0, 105, 900, [(0.50, 0.135), (0.78, 0.125), (0.82, 0.096), (2.10, 0.090), (2.12, 0.080), (2.70, 0.076), (2.78, 0.118), (3.26, 0.118), (3.36, 0.073), (4.92, 0.066), (4.94, 0.080), (5.04, 0.080)], (-6, 14))
-    d.loft("gun-0", [tvp.oval(w, q, pivot[1], pivot[2] + t, 0.75) for w, q, t in ((0.20, 0.115, 0.44), (0.215, 0.125, 0.58), (0.19, 0.12, 0.70), (0.13, 0.105, 0.80))], 150, base=False, smooth=45)
-    d.add("gun-0", *[move(lathe([(k, 0), (k, 0.101), (k + 0.03, 0.101), (k + 0.03, 0)], "z", 14), frame(pivot)) for k in (1.05, 1.40, 1.75)], colour=DARK, material="metal")
-    rp.coaxial(d, pivot, 0.155, 0.03, 0.56, 0.94)
-    tvp.cupola(d, -0.44, top, z - 0.30, 0.30, 0.17)
-    d.add("turret-0", move(lathe([(-0.10, 0), (-0.10, 0.36), (0.0, 0.32), (0, 0)], "y", 22), frame((0.46, top, z - 0.26))))
-    mu.lid(d, "turret-0", 0.46, top, z - 0.26, 180, 0.255)
-    tvp.heavy_gun(d, 0.46, top, z - 0.26)
-    # A thrower on each side of the roof: one looks ahead, one behind.
-    tvp.thrower(d, 0.52, z + 0.26, 35)
-    tvp.thrower(d, -0.52, z - 0.94, 205)
-    d.model("turret-0", parts.ventilator(), tvp.roof(d, 0.0, z - 0.62), 1.0)
-    at = tvp.roof(d, -0.40, z + 0.42)[:3, 3]
-    rp.scope(d, at[0], at[1], at[2], 1.35)
-    # Clean air: two drums of charcoal and cloth on the tail, a pipe from each into the roof.
+    d.gun(pivot, 0, 105, 900, [(1.55, 0.150), (1.80, 0.135), (1.84, 0.100), (3.10, 0.092), (3.12, 0.082), (3.66, 0.078), (3.74, 0.122), (4.22, 0.122), (4.32, 0.075), (5.82, 0.068), (5.84, 0.082), (5.94, 0.082)], (-6, 12))
+    # The middle and the tail rock with the gun: a ridge between the cheeks that broadens behind them.
+    w = 0.60
+    d.ribs("gun-0", [(q + z, [(a, e + y0), (b, e + y1), (b * 0.98, e + y2 - 0.10), (b - 0.12, e + y2)]) for q, y0, y1, y2, a, b in ((1.66, 0.28, 0.34, 0.56, 0.20, 0.26), (1.30, 0.24, 0.32, 0.72, 0.34, 0.44), (0.80, 0.24, 0.34, 0.86, 0.48, w), (0.20, 0.24, 0.36, 0.94, 0.50, w), (-0.90, 0.26, 0.40, 0.94, 0.50, w), (-1.18, 0.36, 0.46, 0.92, 0.62, 0.84), (-1.95, 0.46, 0.54, 0.86, 0.60, 0.80), (-2.12, 0.50, 0.58, 0.82, 0.54, 0.72))], plates(170, 80, 55, 30), True, 0)
+    at = lambda x, q: tvp.roof(d, x, z + q, "gun-0")  # noqa: E731
+    # A collar round the barrel, rubber lips along the slot, bolts that hold the snout.
+    d.loft("gun-0", [tvp.oval(a, b, pivot[1], pivot[2] + t, 0.75) for a, b, t in ((0.22, 0.140, 1.46), (0.235, 0.150, 1.62), (0.21, 0.145, 1.72), (0.155, 0.125, 1.80))], 150, base=False, smooth=45)
     for s in (-1, 1):
-        c = np.array([s * 0.30, e + 0.36, z - 2.24])
-        d.add("turret-0", move(lathe([(-0.24, 0), (-0.24, 0.12), (-0.21, 0.145), (0.21, 0.145), (0.24, 0.12), (0.24, 0)], "x", 16), frame(c)), *[move(lathe([(k - 0.016, 0), (k - 0.016, 0.152), (k + 0.016, 0.152), (k + 0.016, 0)], "x", 16), frame(c)) for k in (-0.13, 0.13)], pipe([c + [-s * 0.10, 0.13, 0], c + [-s * 0.10, 0.20, 0.10], c + [-s * 0.10, 0.17, 0.42], tvp.roof(d, s * 0.20, z - 1.70)[:3, 3]], 0.040, 8))
-        d.add("turret-0", box((c[0] - 0.18, c[1] - 0.17, c[2] - 0.02), (c[0] + 0.18, c[1] - 0.12, c[2] + 0.30)))
-        d.dark("turret-0", *[move(drum(0.085, s * 0.241 - 0.004, s * 0.241 + 0.004, "x", 12), frame(c))])
-        d.add("turret-0", *[move(rod((s * 0.248, 0.095 * np.cos(a), 0.095 * np.sin(a)), (s * 0.248, -0.095 * np.cos(a), -0.095 * np.sin(a)), 0.007, 4), frame(c)) for a in (0, np.pi / 3, 2 * np.pi / 3)])
-        tvp.plug(d, s, e + 0.30, z + 0.22)
-        # The chests stand upright on the flanks behind: suits on the left, masks and food on the right.
-        at = tvp.upright(tvp.flank(d, s, e + 0.29, z - 1.22), s)
-        tvp.chest(d, "turret-0", at, (0.86, 0.34, 0.20), band=s < 0)
-        for q in (0.95, -1.80):
-            tvp.lift_eye(d, tvp.roof(d, s * (0.46 if q > 0 else 0.40), z + q), 0.07)
-        d.add("turret-0", pipe([tvp.flank(d, s, e + 0.36, z + q)[:3, 3] + [s * k, 0, 0] for q, k in ((0.02, 0), (-0.02, 0.07), (-0.62, 0.07), (-0.66, 0))], 0.013, 5))
-        d.add("turret-0", pipe([tvp.flank(d, s, e + (0.20 if q < 0.9 and q > -1.3 else 0.24), z + q)[:3, 3] for q in np.linspace(1.30, -1.95, 14)], 0.009, 4))
-    tvp.rolled_sheet(d, "turret-0", tvp.roof(d, 0.0, z - 1.30, sink=-0.085), 0.44, 0.085)
-    d.model("turret-0", parts.antenna(), tvp.roof(d, 0.50, z - 1.62), 1.05)
+        lip = [d.hit("turret-0", (s * (w + 0.035), 5, z + q), (0, -1, 0))[0] + [0, 0.012, 0] for q in np.linspace(1.05, -0.86, 9)]
+        d.add("turret-0", pipe(lip, 0.026, 5), colour=(0.09, 0.09, 0.09), material="rubber")
+        d.add("gun-0", pipe([(s * (w - 0.12), e + y, z + q) for q, y in ((0.80, 0.862), (0.20, 0.942), (-0.90, 0.942))], 0.010, 4))
+        d.bolts("gun-0", *[(s * (w * 0.985), e + 0.80, z + q) for q in np.linspace(0.45, -0.85, 8)], size=0.016, high=0.014, out=(s, 0, 0))
+    d.add("gun-0", *[move(lathe([(k, 0), (k, 0.108), (k + 0.03, 0.108), (k + 0.03, 0)], "z", 14), frame(pivot)) for k in (2.10, 2.45, 2.80)], colour=DARK, material="metal")
+    rp.coaxial(d, pivot, 0.19, 0.05, 1.50, 1.92)
+    tvp.cupola(d, -0.27, top, z - 0.46, 0.28, 0.18, node="gun-0")
+    mu.lid(d, "gun-0", 0.29, top, z - 0.40, 180, 0.22)
+    d.model("gun-0", parts.ventilator(), at(0.02, -1.05), 0.8)
+    q = at(-0.24, 0.12)[:3, 3]
+    d.add("gun-0", box(q + [-0.13, -0.03, -0.13], q + [0.13, 0.16, 0.10], 0.88))
+    d.model("gun-0", [(box(q + [-0.095, 0.045, 0.092], q + [0.095, 0.125, 0.106]), GLASS, "glass")], np.eye(4))
+    # A thrower on each side: one looks ahead from the right cheek, one behind from the left.
+    tvp.thrower(d, 0.86, z + 0.10, 35)
+    tvp.thrower(d, -0.86, z - 0.20, 215)
+    # The machine's doors in the roof of the tail, and the flap that cases leave by.
+    for s in (-1, 1):
+        q = at(s * 0.30, -1.62)
+        d.add("gun-0", move(box((-0.25, -0.01, -0.28), (0.25, 0.022, 0.28), 0.985), q), move(mu.grip(0.09, 0.04, 0.008), q @ frame((0, 0.02, 0))))
+        # Clean air: two drums of charcoal and cloth behind the tail, a pipe from each into it.
+        c = np.array([s * 0.33, e + 0.70, z - 2.27])
+        d.add("gun-0", move(lathe([(-0.24, 0), (-0.24, 0.12), (-0.21, 0.145), (0.21, 0.145), (0.24, 0.12), (0.24, 0)], "x", 16), frame(c)), *[move(lathe([(k - 0.016, 0), (k - 0.016, 0.152), (k + 0.016, 0.152), (k + 0.016, 0)], "x", 16), frame(c)) for k in (-0.13, 0.13)], pipe([c + [s * 0.02, 0.13, 0], c + [s * 0.02, 0.19, 0.10], c + [s * 0.02, 0.18, 0.26], c + [s * 0.02, 0.10, 0.34]], 0.040, 8))
+        d.dark("gun-0", move(drum(0.085, s * 0.241 - 0.004, s * 0.241 + 0.004, "x", 12), frame(c)))
+        d.add("gun-0", *[move(rod((s * 0.248, 0.095 * np.cos(a), 0.095 * np.sin(a)), (s * 0.248, -0.095 * np.cos(a), -0.095 * np.sin(a)), 0.007, 4), frame(c)) for a in (0, np.pi / 3, 2 * np.pi / 3)])
+        # Suits in the left chest, masks and food in the right, both on the tail.
+        tvp.chest(d, "gun-0", tvp.upright(tvp.flank(d, s, e + 0.66, z - 1.58, "gun-0"), s), (0.70, 0.32, 0.22), band=s < 0)
+        tvp.plug(d, s, e + 0.40, z + 0.02)
+        for k in range(3):
+            seat = tvp.flank(d, s, e + 0.40, z + 0.86 - 0.13 * k)
+            d.add("turret-0", move(lathe([(-0.09, 0), (-0.09, 0.043), (0.14, 0.043), (0.14, 0.033), (0.10, 0)], "y", 8), frame(seat[:3, 3] + [s * 0.05, 0.02, 0], turn(x=40, z=-28 * s))))
+        tvp.lift_eye(d, tvp.roof(d, s * 0.80, z + 0.62), 0.07)
+        tvp.lift_eye(d, at(s * 0.62, -1.96), 0.06, "gun-0")
+        d.add("turret-0", pipe([tvp.flank(d, s, e + 0.50, z + q)[:3, 3] + [s * k, 0, 0] for q, k in ((-0.16, 0), (-0.18, 0.07), (-0.66, 0.07), (-0.68, 0))], 0.013, 5))
+    d.model("gun-0", parts.antenna(), at(0.62, -1.28), 1.0)
+    # Three crowns on the cheeks, the flag on the bow and behind, a number.
+    tvp.signs(d, "crowns", e + 0.36, z + 0.30, (0.27, 0.27), proud=0.022)
+    tvp.signs(d, "no-083", h.shelf + 0.20, -1.95, (0.46, 0.24), "hull")
+    tvp.sign(d, "sweden", (-0.0, 5, 3.10), (0, -1, 0), (0.34, 0.21), "hull", up=(0, 1, -1))
+    tvp.sign(d, "sweden", (-0.62, 1.22, -6), (0, 0, 1), (0.30, 0.19), "hull")
 
     h.run(d, 0.54, 0.060, (2.02, 1.28, 0.54, -0.20, -0.94, -1.68, -2.36), 0.335, (0.66, 2.62, 0.25), (0.68, -2.92, 0.28), rollers=[(0.90, q) for q in (1.65, 0.17, -1.31)])
     d.inside("engine", (-0.55, 0.56, -2.90), (0.55, 1.35, -1.70), cylinders=16, cylinderDisplacement=1.85)
     d.inside("ammo", (0.3, 0.56, 0.6), (0.82, 1.0, 1.9))
-    d.inside("ammo", (-0.46, e + 0.16, z - 1.75), (0.46, e + 0.42, z - 1.0), "turret-0")
+    d.inside("ammo", (-0.50, e + 0.54, z - 1.90), (0.50, e + 0.80, z - 1.20), "gun-0")
     d.inside("fuel", (-0.82, 0.56, 0.6), (-0.3, 1.0, 1.9))
-    d.optic("turret-0", frame((-0.44, top + 0.12, z)))
+    d.optic("gun-0", frame((-0.27, top + 0.12, z - 0.18)))
     return d

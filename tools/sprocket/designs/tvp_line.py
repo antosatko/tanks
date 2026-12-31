@@ -22,27 +22,27 @@ def roof(d, x, z, node="turret-0", sink=0.0):
     return d.seat(node, (x, 5, z), (0, -1, 0), sink=sink)
 
 
-def cupola(d, x, y, z, radius=0.30, high=0.17, flag=False):
+def cupola(d, x, y, z, radius=0.30, high=0.17, flag=False, node="turret-0"):
     """The commander's cupola as the study of 1946 wants it: a ball race that lets its top stand
     still while the turret turns, five episcopes, a rotating one in the lid, a hole for the flag."""
     at = frame((x, y, z))
-    d.add("turret-0", move(lathe([(-0.10, 0), (-0.10, radius + 0.09), (0.0, radius + 0.055), (0.03, radius + 0.055), (0.03, radius + 0.02), (0.045, radius + 0.02), (0.045, 0)], "y", 22), at))
-    d.solid("turret-0", *mesh(move(lathe([(0.03, 0), (0.03, radius), (high * 0.75, radius * 0.985), (high, radius * 0.86), (high, 0)], "y", 18), at)), 45, base=False, smooth=40)
+    d.add(node, move(lathe([(-0.10, 0), (-0.10, radius + 0.09), (0.0, radius + 0.055), (0.03, radius + 0.055), (0.03, radius + 0.02), (0.045, radius + 0.02), (0.045, 0)], "y", 22), at))
+    d.solid(node, *mesh(move(lathe([(0.03, 0), (0.03, radius), (high * 0.75, radius * 0.985), (high, radius * 0.86), (high, 0)], "y", 18), at)), 45, base=False, smooth=40)
     for a in np.arange(5) * 72.0:  # The housings stand proud, the glass looks out between two lips.
         here = at @ frame((0, 0, 0), turn(y=a))
-        d.add("turret-0", move(box((-0.095, 0.05, radius - 0.06), (0.095, high * 0.98, radius + 0.035), 0.93), here))
-        d.model("turret-0", [(box((-0.065, 0.085, radius + 0.030), (0.065, high * 0.74, radius + 0.040)), GLASS, "glass")], here)
+        d.add(node, move(box((-0.095, 0.05, radius - 0.06), (0.095, high * 0.98, radius + 0.035), 0.93), here))
+        d.model(node, [(box((-0.065, 0.085, radius + 0.030), (0.065, high * 0.74, radius + 0.040)), GLASS, "glass")], here)
     a = np.radians(np.arange(24) * 15.0)  # The scale of 6000 parts round its foot.
-    d.add("turret-0", *[move(box((-0.004, 0.028, radius + 0.022), (0.004, 0.034, radius + 0.050)), at @ frame((0, 0, 0), turn(y=np.degrees(k)))) for k in a], colour=STEEL, material="metal")
-    mu.lid(d, "turret-0", x, y + high, z, 180, radius * 0.80)
+    d.add(node, *[move(box((-0.004, 0.028, radius + 0.022), (0.004, 0.034, radius + 0.050)), at @ frame((0, 0, 0), turn(y=np.degrees(k)))) for k in a], colour=STEEL, material="metal")
+    mu.lid(d, node, x, y + high, z, 180, radius * 0.80)
     top = at @ frame((0.0, high + 0.02, radius * 0.30))
-    d.add("turret-0", move(lathe([(0, 0), (0, 0.065), (0.02, 0.06), (0.02, 0)], "y", 10), top), move(box((-0.045, 0.015, -0.035), (0.045, 0.075, 0.035), 0.9), top))
-    d.model("turret-0", [(box((-0.032, 0.035, 0.033), (0.032, 0.062, 0.037)), GLASS, "glass")], top)
+    d.add(node, move(lathe([(0, 0), (0, 0.065), (0.02, 0.06), (0.02, 0)], "y", 10), top), move(box((-0.045, 0.015, -0.035), (0.045, 0.075, 0.035), 0.9), top))
+    d.model(node, [(box((-0.032, 0.035, 0.033), (0.032, 0.062, 0.037)), GLASS, "glass")], top)
     hole = at @ frame((radius * 0.42, high + 0.02, -radius * 0.12))
-    d.add("turret-0", move(lathe([(0, 0), (0, 0.042), (0.03, 0.036), (0.03, 0)], "y", 8), hole))
+    d.add(node, move(lathe([(0, 0), (0, 0.042), (0.03, 0.036), (0.03, 0)], "y", 8), hole))
     if flag:
-        d.add("turret-0", move(rod((0, 0, 0), (0, 0.62, 0), 0.008, 5), hole), colour=STEEL, material="metal")
-        d.add("turret-0", move(panel([(0, 0.36, 0), (0, 0.60, 0), (0, 0.58, -0.30), (0, 0.38, -0.30)], 0.004), hole), colour=(0.55, 0.10, 0.07))
+        d.add(node, move(rod((0, 0, 0), (0, 0.62, 0), 0.008, 5), hole), colour=STEEL, material="metal")
+        d.add(node, move(panel([(0, 0.36, 0), (0, 0.60, 0), (0, 0.58, -0.30), (0, 0.38, -0.30)], 0.004), hole), colour=(0.55, 0.10, 0.07))
 
 
 def thrower(d, x, z, aim=0.0, y=None, node="turret-0"):
@@ -133,8 +133,8 @@ def heavy_gun(d, x, y, z):
     d.add("turret-0", pipe([(x, y + 0.02, z + 0.24), (x, y + 0.16, z + 0.24), (x, y + 0.36, z + 0.16)], 0.024, 6), move(lathe([(0, 0.255), (0.0, 0.31), (0.035, 0.31), (0.035, 0.255)], "y", 22), frame((x, y, z))))
 
 
-def lift_eye(d, at, k=0.07):
-    d.add("turret-0", move(pipe([(0, -0.02, -k), (0, k, -k * 0.6), (0, k, k * 0.6), (0, -0.02, k)], 0.015, 6), at))
+def lift_eye(d, at, k=0.07, node="turret-0"):
+    d.add(node, move(pipe([(0, -0.02, -k), (0, k, -k * 0.6), (0, k, k * 0.6), (0, -0.02, k)], 0.015, 6), at))
 
 
 def rolled_sheet(d, node, at, half=0.40, radius=0.10):
@@ -147,3 +147,15 @@ def oval(wide, high, y, z, power=0.5, count=16, x=0.0):
     """A ring that is round only at its corners, for loft: mantlets and rims."""
     a = np.radians(np.arange(count) * 360 / count + 180 / count)
     return [(x + np.sign(np.cos(t)) * abs(np.cos(t)) ** power * wide, y + np.sign(np.sin(t)) * abs(np.sin(t)) ** power * high, z) for t in a]
+
+
+def sign(d, name, start, way, size, node="turret-0", proud=0.008, up=(0, 1, 0)):
+    """A marking where a ray meets the plates of a node, `proud` of them; more where they are round."""
+    at, n = d.hit(node, start, way)
+    d.paste(node, name, at + n * proud, size, n, up)
+
+
+def signs(d, name, y, z, size, node="turret-0", proud=0.008):
+    """The same marking on both sides."""
+    for s in (-1, 1):
+        sign(d, name, (s * 4, y, z), (-s, 0, 0), size, node, proud)

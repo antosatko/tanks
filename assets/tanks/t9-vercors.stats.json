@@ -2,7 +2,7 @@
  "id": "t9-vercors",
  "tier": 9,
  "class": "medium",
- "hp": 1630,
+ "hp": 1700,
  "speed": 52,
  "reverse": 20,
  "power": 795,
@@ -10,13 +10,13 @@
  "turret_turn": 41,
  "view_range": 380,
  "concealment": {
-  "still": 0.26,
-  "moving": 0.16,
-  "fired": 0.07
+  "still": 0.29,
+  "moving": 0.17,
+  "fired": 0.08
  },
  "guns": [
   {
-   "reload": 21.8,
+   "reload": 20.9,
    "burst": 3,
    "burst_gap": 2.5,
    "aim_time": 2.3,
@@ -27,24 +27,24 @@
     {
      "kind": "ap",
      "pen": [
-      194,
+      195,
       184
      ],
      "damage": 286,
      "module_damage": 186,
-     "velocity": 807,
+     "velocity": 808,
      "mass": 14.5,
      "radius": 0
     },
     {
      "kind": "apcr",
      "pen": [
-      233,
+      234,
       221
      ],
      "damage": 229,
      "module_damage": 149,
-     "velocity": 968,
+     "velocity": 969,
      "mass": 9.43,
      "radius": 0
     },
@@ -56,32 +56,9 @@
      ],
      "damage": 372,
      "module_damage": 241,
-     "velocity": 726,
+     "velocity": 727,
      "mass": 12.4,
      "radius": 3.0
-    }
-   ]
-  },
-  {
-   "reload": 12.0,
-   "burst": 60,
-   "burst_gap": 0.11,
-   "aim_time": 1.2,
-   "dispersion": 0.7,
-   "gun_turn": 33,
-   "ammo": 2400,
-   "shells": [
-    {
-     "kind": "ap",
-     "pen": [
-      9,
-      5
-     ],
-     "damage": 1,
-     "module_damage": 1,
-     "velocity": 755,
-     "mass": 0.0115,
-     "radius": 0
     }
    ]
   },

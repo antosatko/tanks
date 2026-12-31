@@ -1,50 +1,50 @@
 {
- "id": "t7-m3u43",
+ "id": "t7-durmitor",
  "tier": 7,
  "class": "heavy",
- "hp": 990,
+ "hp": 1250,
  "speed": 40,
  "reverse": 14,
- "power": 623,
+ "power": 474,
  "hull_turn": 33,
  "turret_turn": 27,
  "view_range": 349,
  "concealment": {
-  "still": 0.12,
-  "moving": 0.06,
+  "still": 0.13,
+  "moving": 0.07,
   "fired": 0.04
  },
  "guns": [
   {
-   "reload": 11.3,
+   "reload": 8.0,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.6,
-   "dispersion": 0.42,
+   "dispersion": 0.43,
    "gun_turn": 22,
    "ammo": 32,
    "shells": [
     {
      "kind": "ap",
      "pen": [
-      154,
-      144
+      152,
+      143
      ],
      "damage": 229,
      "module_damage": 149,
-     "velocity": 791,
+     "velocity": 780,
      "mass": 10.6,
      "radius": 0
     },
     {
      "kind": "apcr",
      "pen": [
-      185,
-      173
+      183,
+      172
      ],
      "damage": 183,
      "module_damage": 119,
-     "velocity": 950,
+     "velocity": 936,
      "mass": 6.87,
      "radius": 0
     },
@@ -56,7 +56,7 @@
      ],
      "damage": 297,
      "module_damage": 193,
-     "velocity": 712,
+     "velocity": 702,
      "mass": 9.04,
      "radius": 2.7
     }

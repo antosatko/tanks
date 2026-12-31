@@ -1,26 +1,26 @@
 {
- "id": "t5-m2u40",
+ "id": "t5-avala",
  "tier": 5,
  "class": "medium",
- "hp": 550,
+ "hp": 670,
  "speed": 51,
  "reverse": 19,
- "power": 351,
+ "power": 381,
  "hull_turn": 44,
  "turret_turn": 37,
  "view_range": 340,
  "concealment": {
-  "still": 0.2,
+  "still": 0.19,
   "moving": 0.12,
   "fired": 0.07
  },
  "guns": [
   {
-   "reload": 9.1,
+   "reload": 7.6,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.2,
-   "dispersion": 0.45,
+   "dispersion": 0.44,
    "gun_turn": 30,
    "ammo": 31,
    "shells": [
@@ -32,7 +32,7 @@
      ],
      "damage": 145,
      "module_damage": 94,
-     "velocity": 720,
+     "velocity": 726,
      "mass": 6.12,
      "radius": 0
     },
@@ -40,11 +40,11 @@
      "kind": "apcr",
      "pen": [
       126,
-      116
+      117
      ],
      "damage": 116,
      "module_damage": 76,
-     "velocity": 864,
+     "velocity": 871,
      "mass": 3.98,
      "radius": 0
     },
@@ -56,7 +56,7 @@
      ],
      "damage": 189,
      "module_damage": 123,
-     "velocity": 648,
+     "velocity": 653,
      "mass": 5.23,
      "radius": 2.2
     }
