@@ -28,7 +28,7 @@ tanks-sim = { path = "crates/tanks-sim" }
 
 [package]
 name = "tanks"
-version = "0.1.7"
+version = "0.1.8"
 edition = "2024"
 
 [dependencies]
