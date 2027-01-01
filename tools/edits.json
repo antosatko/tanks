@@ -23085,7 +23085,92 @@
   ],
   "guns.0.reload": [
    6.6,
-   6.5
+   7.3
+  ],
+  "mounts.1.kind": [
+   "hmg",
+   "flame",
+   {
+    "reload": 9.5,
+    "burst": 30,
+    "burst_gap": 0.14,
+    "aim_time": 1.4,
+    "dispersion": 0.5,
+    "gun_turn": 31,
+    "ammo": 1500,
+    "shells": [
+     {
+      "kind": "ap",
+      "pen": [
+       28,
+       10
+      ],
+      "damage": 2,
+      "module_damage": 1,
+      "velocity": 880,
+      "mass": 0.075,
+      "radius": 0
+     }
+    ]
+   }
+  ],
+  "mounts.1.caliber": [
+   15,
+   20
+  ],
+  "guns.1.reload": [
+   9.5,
+   20.5
+  ],
+  "guns.1.burst": [
+   30,
+   40
+  ],
+  "guns.1.burst_gap": [
+   0.14,
+   0.1
+  ],
+  "guns.1.aim_time": [
+   1.4,
+   1
+  ],
+  "guns.1.dispersion": [
+   0.5,
+   1.6
+  ],
+  "guns.1.ammo": [
+   1500,
+   1000
+  ],
+  "guns.1.shells": [
+   [
+    {
+     "kind": "ap",
+     "pen": [
+      28,
+      10
+     ],
+     "damage": 2,
+     "module_damage": 1,
+     "velocity": 880,
+     "mass": 0.075,
+     "radius": 0
+    }
+   ],
+   [
+    {
+     "kind": "flame",
+     "pen": [
+      40,
+      40
+     ],
+     "damage": 5,
+     "module_damage": 3,
+     "velocity": 90,
+     "mass": 0.3,
+     "radius": 0
+    }
+   ]
   ]
  },
  "t8-100-mm-shptk-16-900-tvp": {
