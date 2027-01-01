@@ -1,0 +1,63 @@
+{
+ "id": "t5-cati-90",
+ "tier": 6,
+ "class": "td",
+ "hp": 820,
+ "speed": 39,
+ "reverse": 12,
+ "power": 68,
+ "hull_turn": 32,
+ "turret_turn": 21,
+ "view_range": 332,
+ "concealment": {
+  "still": 0.45,
+  "moving": 0.23,
+  "fired": 0.14
+ },
+ "guns": [
+  {
+   "reload": 5.8,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.3,
+   "dispersion": 0.39,
+   "gun_turn": 17,
+   "ammo": 26,
+   "shells": [
+    {
+     "kind": "heat",
+     "pen": [
+      141,
+      141
+     ],
+     "damage": 217,
+     "module_damage": 141,
+     "velocity": 637,
+     "mass": 8.46,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      27,
+      27
+     ],
+     "damage": 283,
+     "module_damage": 184,
+     "velocity": 574,
+     "mass": 9.04,
+     "radius": 2.7
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 180,
+  "ammo": 160,
+  "fuel": 140,
+  "gun": 150,
+  "optics": 80,
+  "track-l": 140,
+  "track-r": 140
+ }
+}

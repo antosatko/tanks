@@ -24,7 +24,7 @@ pub fn plugin(app: &mut App) {
 struct Marker(usize);
 
 #[derive(Component, Clone, Copy, Debug, Default)]
-struct Name(usize);
+pub struct Name(usize);
 
 #[derive(Component, Clone, Copy, Debug, Default)]
 struct Health(usize);

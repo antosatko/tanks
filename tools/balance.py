@@ -158,6 +158,14 @@ CLASSES = {
     "t6-skoda-s-iv-a": "medium",
     "t6-skoda-t-24": "medium",
     "t7-44m-tas": "heavy",
+    "t2-verdeja-no-1": "light",
+    "t3-verdeja-no-2": "medium",
+    "t4-verdeja-75-40": "td",
+    "t4-beskid": "heavy",
+    "t5-badger": "td",
+    "t6-giewont": "heavy",
+    "t5-cati-90": "td",
+    "t7-acec-cobra-90": "light",
 }
 
 # Exceptions to the rules. "shell": the kind loaded first; any other key
@@ -220,6 +228,11 @@ OVERRIDES = {
     "t10-fatih": {"tier": 9, "apcr": True},
     "t10-praga-tj-100": {"autoloader": (3, 1.0)},
     "t10-skoda-t-28-86": {"autoloader": (3, 2.5)},
+    # Its low-pressure gun fires finned shaped charges.
+    "t5-cati-90": {"shell": "heat"},
+    # 75 to 80 km/h in truth on 190 hp, and electric motors that turn either way alike.
+    # At 5.5 s it did 1.34 times the damage of its tier in 32 bot entries.
+    "t7-acec-cobra-90": {"speed": 66, "reverse": 33, "reload": 7.2},
 }
 
 # Points more or less than the budget, half in health and half in rate of fire.

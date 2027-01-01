@@ -1,0 +1,122 @@
+{
+ "id": "t6-giewont",
+ "tier": 6,
+ "class": "heavy",
+ "hp": 930,
+ "speed": 34,
+ "reverse": 12,
+ "power": 466,
+ "hull_turn": 29,
+ "turret_turn": 27,
+ "view_range": 340,
+ "concealment": {
+  "still": 0.12,
+  "moving": 0.06,
+  "fired": 0.04
+ },
+ "guns": [
+  {
+   "reload": 8.5,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.6,
+   "dispersion": 0.46,
+   "gun_turn": 21,
+   "ammo": 34,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      139,
+      129
+     ],
+     "damage": 171,
+     "module_damage": 111,
+     "velocity": 789,
+     "mass": 6.12,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      167,
+      155
+     ],
+     "damage": 137,
+     "module_damage": 89,
+     "velocity": 947,
+     "mass": 3.98,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      22,
+      22
+     ],
+     "damage": 222,
+     "module_damage": 144,
+     "velocity": 710,
+     "mass": 5.23,
+     "radius": 2.2
+    }
+   ]
+  },
+  {
+   "reload": 12.0,
+   "burst": 60,
+   "burst_gap": 0.11,
+   "aim_time": 1.2,
+   "dispersion": 0.7,
+   "gun_turn": 21,
+   "ammo": 2400,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      9,
+      3
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 755,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  },
+  {
+   "reload": 12.0,
+   "burst": 60,
+   "burst_gap": 0.11,
+   "aim_time": 1.2,
+   "dispersion": 0.7,
+   "gun_turn": 21,
+   "ammo": 2400,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      9,
+      3
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 755,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 220,
+  "ammo": 200,
+  "fuel": 160,
+  "turret-ring": 200,
+  "gun": 180,
+  "optics": 90,
+  "track-l": 160,
+  "track-r": 160
+ }
+}

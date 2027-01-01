@@ -57,6 +57,8 @@ pub struct Session {
     /// Shown in the menu: why the last connection ended.
     pub notice: Option<String>,
     pub admin: bool,
+    /// A test battle, which earns nothing.
+    pub trial: bool,
     pub server: String,
     /// Our name, which the server may have changed to a free one.
     pub name: String,
@@ -75,6 +77,8 @@ pub struct Battlefield {
     /// The tank and its armour in each seat.
     pub tanks: Vec<(Arc<Tank>, Arc<Armor>)>,
     pub you: Option<usize>,
+    /// A test battle, which earns nothing.
+    pub trial: bool,
     pub team: u8,
     pub countdown: f32,
     pub time: f32,
@@ -97,10 +101,11 @@ impl Session {
             return;
         };
         let address = format!("127.0.0.1:{}", config.port);
-        let password = config.password.clone();
+        let (password, trial) = (config.password.clone(), config.trial);
         match Host::start(config, files) {
             Ok(host) => {
                 self.host = Some(host);
+                self.trial = trial;
                 self.join_kept(&address, name, &password);
             }
             Err(why) => self.notice = Some(why),
@@ -129,6 +134,7 @@ impl Session {
         self.client = None;
         self.host = None;
         self.admin = false;
+        self.trial = false;
         self.lobby = None;
         self.pending = None;
         self.picked = None;
@@ -342,6 +348,7 @@ fn enter_battle(
         ground: Arc::new(Ground::new(map)),
         team: you.map_or(0, |i| start.roster[i].team),
         you,
+        trial: session.trial,
         tanks,
         countdown: start.rules.countdown as f32,
         time: 0.0,

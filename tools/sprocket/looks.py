@@ -160,4 +160,12 @@ LOOKS = {
     "t9-hetman": Look(((0.455, 0.372, 0.250),), wear=0.16, dirt=0.18, mud="sand", scars=2, blocks=True),
     "t10-x103d": Look(((0.196, 0.222, 0.202), (0.30, 0.29, 0.26)), wheels=1, wear=0.26, dirt=0.34, mud="grey", scars=3),
     "t10-yavuz": Look(((0.49, 0.38, 0.24), (0.34, 0.25, 0.16), (0.60, 0.50, 0.34)), "patches", 1.35, 1.5, rare=0.10, wear=0.48, dirt=0.52, mud="sand", scars=14, kit=("links5:glacis", "cable:side", "smoke*:cheek", "tarp:bustle", "shackle*:front")),
+    "t7-acec-cobra-90": Look(((0.212, 0.238, 0.172),), wear=0.22, dirt=0.34, mud="grey", scars=3),
+    "t5-cati-90": Look(((0.285, 0.300, 0.205),), wear=0.38, dirt=0.44, scars=4),
+    "t2-verdeja-no-1": Look(((0.50, 0.43, 0.28), (0.275, 0.300, 0.195), (0.32, 0.225, 0.150)), "patches", 0.75, 1.8, soft=0.05, rare=0.04, wear=0.36, dirt=0.46, mud="sand", scars=4),
+    "t3-verdeja-no-2": Look(((0.395, 0.370, 0.235),), wear=0.36, dirt=0.44, mud="sand", scars=5),
+    "t4-verdeja-75-40": Look(((0.335, 0.360, 0.255),), wear=0.34, dirt=0.42, mud="sand", scars=4),
+    "t5-badger": Look((DRAB,), wear=0.42, dirt=0.50),
+    "t4-beskid": Look(((0.47, 0.40, 0.25), (0.27, 0.29, 0.17), (0.25, 0.18, 0.125)), "patches", 0.85, 1.9, soft=0.05, rare=0.02, wear=0.38, dirt=0.42),
+    "t6-giewont": Look(((0.27, 0.29, 0.17), (0.47, 0.40, 0.25), (0.25, 0.18, 0.125)), "patches", 1.0, 2.0, soft=0.05, rare=0.04, wear=0.34, dirt=0.40),
 }

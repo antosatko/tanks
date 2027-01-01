@@ -260,6 +260,8 @@ impl Server {
                 }
                 self.tell_lobby();
             }
+            // There a tank is as it was built.
+            ClientMsg::Setup(_) if self.config.trial => {}
             ClientMsg::Setup(setup) => {
                 if let Some(p) = self.players.get_mut(&id) {
                     p.setup = setup.clean();
@@ -286,7 +288,7 @@ impl Server {
                 }
             }
             ClientMsg::Admin(password) => self.promote(id, &password),
-            ClientMsg::SetRules(rules) if admin => {
+            ClientMsg::SetRules(rules) if admin && !self.config.trial => {
                 self.config.rules = rules.sane();
                 self.draw_tier();
                 if let Phase::Lobby { left } = &mut self.phase {
@@ -535,6 +537,7 @@ impl Server {
                 name: p.name.clone(),
                 tank: p.pick.as_ref().and_then(|t| self.assets.tank(t).cloned()),
                 setup: p.setup.clone(),
+                free: self.config.trial,
             })
             .collect();
         let rules = self.config.rules.clone();

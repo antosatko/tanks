@@ -259,13 +259,14 @@ mod tests {
         let world = app.world_mut();
         let mut windows = world.query::<&Window>();
         let room = windows.single(world).unwrap().size();
-        let mut all = world.query::<(
+        // The names over tanks go where those are.
+        let mut all = world.query_filtered::<(
             &Text,
             &ComputedNode,
             &UiGlobalTransform,
             &InheritedVisibility,
             Option<&ChildOf>,
-        )>();
+        ), Without<ui::MarkerName>>();
         for (text, node, at, seen, parent) in all.iter(world) {
             // What scrolls may lie outside.
             let mut up = parent;
@@ -353,5 +354,63 @@ mod tests {
         assert!(account.experience() > 100 && account.silver() > 3_000);
         assert_eq!(account.deed("t2-lt-vz-35").unwrap().battles, 1);
         fits(&mut app, "result");
+    }
+
+    /// Starts a test battle from the tank on show, ends it, and waits for `after`.
+    fn try_out(app: &mut App, tank: &str, after: &str) {
+        press(app, "Test battle");
+        until_true(app, |world| {
+            // That of the last battle may still be there.
+            let screen = world.resource::<State<Screen>>();
+            let fights = *screen.get() == Screen::Battle;
+            let field = world.get_resource::<session::Battlefield>();
+            fights && field.is_some_and(|f| f.time > 2.0)
+        });
+        let field = app.world().resource::<session::Battlefield>();
+        assert!(field.trial && field.start.roster.len() == 20);
+        assert_eq!(field.start.rules.bot_skill, tanks_core::BotSkill::Hard);
+        let seat = field.seat(field.you.unwrap());
+        assert_eq!((seat.tank.as_str(), &seat.setup), (tank, &default()));
+        let mut session = app.world_mut().resource_mut::<session::Session>();
+        session.send(tanks_net::ClientMsg::EndMatch);
+        until(app, "A test battle earns nothing.");
+        fits(app, "result of a test battle");
+        assert!(!texts(app).iter().any(|t| t.starts_with("Earned")));
+        press(app, "Back to the garage");
+        until(app, after);
+        until(app, "Not yours yet.");
+    }
+
+    /// From the own garage and from the lobby, and back to where it began.
+    #[test]
+    fn a_tank_is_tried_out_for_nothing() {
+        let mut app = bare();
+        let account = app.world().resource::<Account>().loose(default());
+        app.insert_resource(account);
+        // What was made of the tank stays at home.
+        let upgrades = vec!["rammer".to_string()];
+        let mut setups = app.world_mut().resource_mut::<setups::Setups>();
+        setups.change("t2-lt-vz-35", |s| s.upgrades = upgrades);
+        until(&mut app, "Ann");
+        press(&mut app, "My garage");
+        until(&mut app, "Back to the menu");
+        press(&mut app, "LT vz. 35");
+        until(&mut app, "Test battle");
+        fits(&mut app, "my garage");
+        try_out(&mut app, "t2-lt-vz-35", "Back to the menu");
+
+        press(&mut app, "Back to the menu");
+        until(&mut app, "Play against bots");
+        press(&mut app, "Play against bots");
+        until(&mut app, "Start the battle");
+        press(&mut app, "LT vz. 35");
+        press(&mut app, "Tech tree");
+        until(&mut app, "LT vz. 35: ");
+        fits(&mut app, "tech tree");
+        try_out(&mut app, "t2-lt-vz-35", "Start the battle");
+
+        let account = app.world().resource::<Account>();
+        assert_eq!((account.silver(), account.experience()), (2_000, 0));
+        assert!(account.deed("t2-lt-vz-35").is_none() && !account.owns("t2-lt-vz-35"));
     }
 }

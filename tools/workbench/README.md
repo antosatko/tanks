@@ -34,6 +34,10 @@ It listens on this computer only and needs nothing but Python and a browser.
 - **Battles**, **Maps**, **Tools**: results, names and descriptions, checks. "Archive
   records" moves the results so far to `records/archive/`.
 
+- **Log**: every change with its time: not saved yet, saved, or refused and why. "Bring
+  back" puts it on the page again. A red line on top says when the workbench or the
+  page has to be started anew, because one is older than the other.
+
 Changes wait in the bar below until they are saved. Ctrl+S saves, Ctrl+Z and
 Ctrl+Y go back and forth, `/` finds a tank, `[` and `]` go through the tier. The
 game reads the files when it starts.
@@ -46,6 +50,9 @@ every value and writes the files in `assets/tanks`, with the old ones in
 `[what the rules say, what you want]`. `tools/balance.py` and
 `tools/sprocket/export.py` put these back in (`tools/edits.py`) when they write a
 tank anew. A new size is not noted there: an export brings the old one back.
+
+The log is `records/workbench.log`, a line of JSON for each change with all its data. The
+page also keeps the last 60 changes in the browser, for when the program does not run.
 
 `server.py` is the HTTP side and starts the tools, `core.py` handles the files,
 `scale.py` resizes models, `static/` is the page with a copy of three.js (MIT).

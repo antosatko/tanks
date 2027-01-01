@@ -2,7 +2,7 @@
  "id": "t6-skoda-s-iv-a",
  "tier": 6,
  "class": "medium",
- "hp": 970,
+ "hp": 840,
  "speed": 42,
  "reverse": 18,
  "power": 327,
@@ -16,7 +16,7 @@
  },
  "guns": [
   {
-   "reload": 5.8,
+   "reload": 6.7,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.2,

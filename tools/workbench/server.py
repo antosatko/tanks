@@ -29,6 +29,16 @@ def param(name: str, label: str, kind: str = "number", default=None, **extra) ->
     return {"name": name, "label": label, "type": kind, "default": default, **extra}
 
 
+def program() -> float:
+    """When the newest file of the program was written."""
+    return max(p.stat().st_mtime for p in Path(__file__).parent.glob("*.py"))
+
+
+STARTED_WITH = program()
+
+# What is noted in the log, whether it worked or was refused.
+NOTED = {"/api/save": "tanks", "/api/tree": "tree", "/api/undo": "take back", "/api/tank/": "size", "/api/map/": "map", "/api/document/": "document"}
+
 # The match that "Play it" starts: a full battle that begins and ends quickly.
 PLAY_RULES = ["--team", "15", "--countdown", "5", "--capture", "30"]
 
@@ -377,6 +387,7 @@ class WorkbenchServer(ThreadingHTTPServer):
 
 class Handler(BaseHTTPRequestHandler):
     server_version = "TanksWorkbench/1.0"
+    sent = None
 
     def log_message(self, format, *args):
         # Keep the terminal useful when a simulation is printing at the same time.
@@ -398,7 +409,21 @@ class Handler(BaseHTTPRequestHandler):
             # The browser left before the answer came, as on a quick reload.
             self.close_connection = True
 
+    def note(self, data, status: int) -> None:
+        """A save that is refused must not be lost: the log keeps what the page sent."""
+        about = next((k for p, k in NOTED.items() if self.command == "POST" and unquote(self.path).startswith(p)), None)
+        if about is None:
+            return
+        try:
+            if self.sent is None:
+                self.body()
+            sent = self.sent or {}
+            core.log("saved" if status < 400 else f"refused: {data.get('error')}", about, sent.get("tree") or sent.get("changes") or sent)
+        except (OSError, core.WorkbenchError) as exc:
+            print(f"Not in the log: {exc}", file=sys.stderr)
+
     def send_json(self, data, status: int = 200):
+        self.note(data, status)
         payload = json.dumps(core.clean_json(data), ensure_ascii=False, allow_nan=False).encode("utf-8")
         self.send_bytes(payload, "application/json; charset=utf-8", status)
 
@@ -418,6 +443,7 @@ class Handler(BaseHTTPRequestHandler):
             raise core.WorkbenchError(f"Invalid JSON request: {exc}") from exc
         if not isinstance(value, dict):
             raise core.WorkbenchError("Request body must be a JSON object")
+        self.sent = value
         return value
 
     @staticmethod
@@ -475,7 +501,10 @@ class Handler(BaseHTTPRequestHandler):
         query = self.query(parsed)
         try:
             if path == "/api/health":
-                return self.send_json({"ok": True})
+                page = (Path(__file__).parent / "static" / "app.js").stat().st_mtime
+                return self.send_json({"ok": True, "fresh": program() == STARTED_WITH, "page": page})
+            if path == "/api/log":
+                return self.send_json(core.logged())
             if path == "/api/summary":
                 return self.send_json({
                     "tanks": len(core.tank_ids()), "maps": len(core.map_ids()),
@@ -534,6 +563,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error_json(f"Internal workbench error: {exc}", 500)
 
     def do_POST(self):
+        self.sent = None
         parsed = urlparse(self.path)
         path = unquote(parsed.path)
         try:
@@ -544,6 +574,12 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/save":
                 self.server.jobs.none_writing()
                 return self.send_json(core.save_changes(self.body().get("changes")))
+            if path == "/api/log":
+                data = self.body()
+                if data.get("about") not in ("tree", "tanks"):
+                    raise core.WorkbenchError("Only changes of tanks and the tree are noted")
+                core.log("not saved yet", data["about"], data.get("data"), data.get("words"))
+                return self.send_json({"ok": True})
             if path == "/api/tree":
                 self.server.jobs.none_writing()
                 return self.send_json(core.save_tree(self.body().get("tree")))

@@ -33,7 +33,7 @@ pub fn scenes(
         ]
     }));
     if !account.owns(&tank.shape.id) {
-        all.extend(offer::scenes(tank, session, account));
+        all.extend(offer::scenes(tank, session, account, garage.tries(session)));
     } else if let Some(lobby) = garage.bound(session)
         && garage.misfit(tank, lobby).is_some()
     {

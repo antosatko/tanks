@@ -12,7 +12,7 @@ mod tree;
 use std::{collections::BTreeMap, sync::Arc};
 
 use bevy::prelude::*;
-use tanks_core::{Class, Look, Tank};
+use tanks_core::{Class, Look, Rules, Tank};
 use tanks_net::{ClientMsg, LobbyState};
 
 pub use ratings::Ratings;
@@ -85,6 +85,14 @@ pub struct Filter {
     pub fitting: bool,
 }
 
+/// A test battle in a tank that the account lacks.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Trial {
+    pub tank: String,
+    /// The rules of the lobby it was started from, to go back to.
+    pub back: Option<Rules>,
+}
+
 #[derive(Resource, Default)]
 pub struct Garage {
     /// Alone against bots: the match follows the tank, not the other way round.
@@ -113,6 +121,10 @@ pub struct Garage {
     pub locked: BTreeMap<String, bool>,
     /// Whether a tank has been looked for since the lobby came up.
     pub settled: bool,
+    /// The test battle that is being played or about to start.
+    pub trial: Option<Trial>,
+    /// The tank to show when the lobby comes up again.
+    pub tried: Option<String>,
 }
 
 /// Why a special tank stays out, short enough for its card.
@@ -142,6 +154,11 @@ impl Garage {
             t if t > *tiers.end() => Some("Tier too high"),
             _ => None,
         }
+    }
+
+    /// Whether a test battle can start from here: others are not left waiting for one.
+    pub fn tries(&self, session: &Session) -> bool {
+        session.lobby.is_none() || self.solo
     }
 
     /// The lobby whose rules bind; in the player's own garage none do.
@@ -225,6 +242,13 @@ fn settle(
     let (Some(files), Some(lobby)) = (&session.files, &session.lobby) else {
         return;
     };
+    if let Some(trial) = &garage.trial {
+        let pick = ClientMsg::Pick(trial.tank.clone());
+        session.send(pick);
+        session.send(ClientMsg::StartNow);
+        garage.settled = true;
+        return;
+    }
     let fits = |t: &&Arc<Tank>| garage.misfit(t, lobby).is_none();
     let known = |id: &str| files.tank(id).filter(fits);
     let tank = (args.tank.as_deref().and_then(known))
@@ -238,5 +262,8 @@ fn settle(
     garage.settled = true;
     if let Some(id) = id {
         garage.choose(&id, &mut session, &mut saved);
+    }
+    if let Some(tried) = garage.tried.take() {
+        garage.viewed = Some(tried);
     }
 }

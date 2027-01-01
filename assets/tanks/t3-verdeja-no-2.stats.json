@@ -1,0 +1,145 @@
+{
+ "id": "t3-verdeja-no-2",
+ "tier": 3,
+ "class": "medium",
+ "hp": 420,
+ "speed": 39,
+ "reverse": 15,
+ "power": 103,
+ "hull_turn": 38,
+ "turret_turn": 36,
+ "view_range": 320,
+ "concealment": {
+  "still": 0.27,
+  "moving": 0.16,
+  "fired": 0.12
+ },
+ "guns": [
+  {
+   "reload": 4.6,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.0,
+   "dispersion": 0.44,
+   "gun_turn": 29,
+   "ammo": 41,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      73,
+      64
+     ],
+     "damage": 63,
+     "module_damage": 41,
+     "velocity": 760,
+     "mass": 1.32,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      87,
+      77
+     ],
+     "damage": 51,
+     "module_damage": 33,
+     "velocity": 912,
+     "mass": 0.859,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      14,
+      14
+     ],
+     "damage": 82,
+     "module_damage": 54,
+     "velocity": 684,
+     "mass": 1.13,
+     "radius": 1.3
+    }
+   ]
+  },
+  {
+   "reload": 12.0,
+   "burst": 60,
+   "burst_gap": 0.11,
+   "aim_time": 1.2,
+   "dispersion": 0.7,
+   "gun_turn": 29,
+   "ammo": 2400,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      9,
+      3
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 755,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  },
+  {
+   "reload": 12.0,
+   "burst": 60,
+   "burst_gap": 0.11,
+   "aim_time": 1.2,
+   "dispersion": 0.7,
+   "gun_turn": 29,
+   "ammo": 2400,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      9,
+      3
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 755,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  },
+  {
+   "reload": 12.0,
+   "burst": 60,
+   "burst_gap": 0.11,
+   "aim_time": 1.2,
+   "dispersion": 0.7,
+   "gun_turn": 29,
+   "ammo": 2400,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      9,
+      3
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 755,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 70,
+  "ammo": 70,
+  "fuel": 60,
+  "turret-ring": 70,
+  "gun": 60,
+  "optics": 30,
+  "track-l": 60,
+  "track-r": 60
+ }
+}

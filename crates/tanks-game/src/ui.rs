@@ -22,21 +22,27 @@ mod strikes;
 mod theme;
 mod tips;
 
+#[cfg(test)]
+pub use markers::Name as MarkerName;
+
 use bevy::{prelude::*, text::EditableText, ui_widgets::Activate};
 use tanks_core::{BotSkill, Class, Rules};
 use tanks_net::{ClientMsg, ServerConfig};
 
 use self::{
-    garage::{Garage, Tab, mine},
+    garage::{Garage, Tab, Trial, mine},
     help::Help,
     saved::Saved,
 };
-use crate::{account::Account, args::Args, controls::Paused, session::Session, setups::Setups};
+use crate::{
+    Screen, account::Account, args::Args, controls::Paused, session::Session, setups::Setups,
+};
 
 pub fn plugin(app: &mut App) {
     app.init_resource::<Typed>()
         .add_observer(act)
         .add_systems(Update, listen)
+        .add_systems(OnExit(Screen::Battle), end_trial)
         .add_plugins((
             saved::plugin,
             theme::plugin,
@@ -97,6 +103,8 @@ enum Act {
     Nation(usize),
     /// Pays for a tank.
     Unlock(String),
+    /// A test battle in a tank that the account lacks.
+    Try(String),
     /// Goes on with another account on this computer.
     Account(String),
     NewAccount,
@@ -229,6 +237,42 @@ fn free_port() -> Option<u16> {
     socket.local_addr().ok().map(|a| a.port())
 }
 
+/// A game for one player, whom nobody else can join.
+fn alone(args: &Args, name: &str, rules: Rules) -> ServerConfig {
+    let mut config = ServerConfig {
+        name: format!("{name}'s game"),
+        max_players: 1,
+        rules,
+        ..default()
+    };
+    config.port = free_port().unwrap_or(config.port);
+    if args.shots.is_some() {
+        // Nobody drives in a test.
+        config.records.clear();
+    }
+    config
+}
+
+/// After a test battle, back to where it was started, with its tank still on show.
+fn end_trial(
+    args: Res<Args>,
+    account: Res<Account>,
+    mut session: ResMut<Session>,
+    mut garage: ResMut<Garage>,
+) {
+    let Some(trial) = garage.trial.take() else {
+        return;
+    };
+    session.leave();
+    if let Some(rules) = trial.back {
+        garage.tried = Some(trial.tank);
+        session.host(alone(&args, &account.name, rules), &account.name);
+    } else {
+        garage.viewed = Some(trial.tank);
+        garage.mine = Some(mine::Page::Tank);
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 fn perform(
     In(act): In<Act>,
@@ -275,7 +319,44 @@ fn perform(
         typed.search.clear();
     }
     match act {
-        Act::Play | Act::Host => {
+        Act::Play => {
+            let rules = Rules {
+                special: saved.special,
+                sprung: saved.sprung,
+                lobby_time: 0,
+                bot_skill: saved.skill,
+                ..default()
+            };
+            session.host(alone(&args, &account.name, rules), &account.name);
+        }
+        Act::Try(id) => {
+            let tank = session.files.as_ref().and_then(|f| f.tank(&id));
+            let tier = tank.map(|t| t.shape.tier);
+            let Some(tier) = tier.filter(|_| garage.tries(&session) && !account.owns(&id)) else {
+                return;
+            };
+            let back = session.lobby.as_ref().map(|l| l.rules.clone());
+            let rules = Rules {
+                sprung: saved.sprung,
+                ..Rules::trial(tier)
+            };
+            let config = ServerConfig {
+                trial: true,
+                ..alone(&args, &account.name, rules)
+            };
+            session.host(config, &account.name);
+            if session.hosting() {
+                // The own garage lies over the lobby until the battle begins.
+                garage.mine = Some(mine::Page::Tank);
+                garage.viewed = Some(id.clone());
+                (garage.tree, garage.settled) = (false, false);
+                garage.trial = Some(Trial { tank: id, back });
+            } else {
+                // Lets the menu say why.
+                garage.mine = None;
+            }
+        }
+        Act::Host => {
             let mut config = ServerConfig {
                 name: format!("{}'s game", account.name),
                 ..default()
@@ -289,17 +370,11 @@ fn perform(
             config.rules.sprung = saved.sprung;
             // Whoever hosts starts the match, not the clock.
             config.rules.lobby_time = 0;
-            if act == Act::Play {
-                config.port = free_port().unwrap_or(config.port);
-                config.max_players = 1;
-                config.rules.bot_skill = saved.skill;
-            } else {
-                config.password = typed.password.clone();
-                // Of a tier for which the host has a tank; the rules change it.
-                let own = session.files.as_ref().and_then(|f| f.tank(&saved.tank));
-                let own = own.filter(|t| account.owns(&t.shape.id));
-                config.rules.tier = own.map_or(1, |t| t.shape.tier);
-            }
+            config.password = typed.password.clone();
+            // Of a tier for which the host has a tank; the rules change it.
+            let own = session.files.as_ref().and_then(|f| f.tank(&saved.tank));
+            let own = own.filter(|t| account.owns(&t.shape.id));
+            config.rules.tier = own.map_or(1, |t| t.shape.tier);
             session.host(config, &account.name);
         }
         Act::Join => session.join(&typed.address, &account.name, &typed.password),

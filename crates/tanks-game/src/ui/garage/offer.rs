@@ -31,7 +31,12 @@ pub fn terms(tank: &Tank, files: &Files, account: &Account) -> String {
 }
 
 /// For the page about a tank that the account lacks.
-pub fn scenes(tank: &Tank, session: &Session, account: &Account) -> Vec<Box<dyn Scene>> {
+pub fn scenes(
+    tank: &Tank,
+    session: &Session,
+    account: &Account,
+    tries: bool,
+) -> Vec<Box<dyn Scene>> {
     let Some(files) = &session.files else {
         return Vec::new();
     };
@@ -46,6 +51,14 @@ pub fn scenes(tank: &Tank, session: &Session, account: &Account) -> Vec<Box<dyn 
             @button("Unlock it", act, false)
             Node { align_self: AlignSelf::FlexStart }
         }));
+    }
+    if tries {
+        all.push(Box::new(bsn! {
+            @button("Test battle", Act::Try(id.clone()), false)
+            Node { align_self: AlignSelf::FlexStart }
+        }));
+        let about = "10 against 10 with hard bots, in this tank as it was built. It earns nothing.";
+        all.push(Box::new(words(about, 14.0, QUIET)));
     }
     all
 }

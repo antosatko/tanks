@@ -27,7 +27,7 @@ OPEN = 0.012  # The share of rays at the body's middle that may find a way in.
 THIN = 0.10  # Mudguards are single sheets, whose underside shows from below.
 # The crew stands in the open, behind low walls. The SMK's wide mudguards let rays
 # from below pass.
-OPEN_TOPPED = {"t7-50-mm-shplk-2-12-1020-lp": 0.045, "t6-pz-hb-155": 0.09, "t6-smk": 0.025}
+OPEN_TOPPED = {"t7-50-mm-shplk-2-12-1020-lp": 0.045, "t6-pz-hb-155": 0.09, "t6-smk": 0.025, "t4-verdeja-75-40": 0.055}
 INSIDE_SEEN = {"t3-gmc-m67": 0.12}
 # How far a muzzle may be from the middle of its mount: a machine gun at the edge of a wide turret.
 ASIDE = {"t7-44m-tas": 0.7}

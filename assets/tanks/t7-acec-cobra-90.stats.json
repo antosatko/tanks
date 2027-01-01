@@ -1,0 +1,99 @@
+{
+ "id": "t7-acec-cobra-90",
+ "tier": 7,
+ "class": "light",
+ "hp": 1150,
+ "speed": 66,
+ "reverse": 33,
+ "power": 172,
+ "hull_turn": 47,
+ "turret_turn": 47,
+ "view_range": 382,
+ "concealment": {
+  "still": 0.42,
+  "moving": 0.36,
+  "fired": 0.13
+ },
+ "guns": [
+  {
+   "reload": 6.5,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 2.1,
+   "dispersion": 0.42,
+   "gun_turn": 37,
+   "ammo": 36,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      151,
+      142
+     ],
+     "damage": 203,
+     "module_damage": 132,
+     "velocity": 768,
+     "mass": 10.6,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      181,
+      170
+     ],
+     "damage": 162,
+     "module_damage": 105,
+     "velocity": 922,
+     "mass": 6.87,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      27,
+      27
+     ],
+     "damage": 263,
+     "module_damage": 171,
+     "velocity": 691,
+     "mass": 9.04,
+     "radius": 2.7
+    }
+   ]
+  },
+  {
+   "reload": 12.0,
+   "burst": 60,
+   "burst_gap": 0.11,
+   "aim_time": 1.2,
+   "dispersion": 0.7,
+   "gun_turn": 37,
+   "ammo": 2400,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      9,
+      3
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 755,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 200,
+  "ammo": 180,
+  "fuel": 150,
+  "turret-ring": 180,
+  "gun": 170,
+  "optics": 80,
+  "track-l": 150,
+  "track-r": 150
+ }
+}

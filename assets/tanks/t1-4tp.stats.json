@@ -20,7 +20,7 @@
    "burst": 24,
    "burst_gap": 0.22,
    "aim_time": 1.4,
-   "dispersion": 0.44,
+   "dispersion": 0.32,
    "gun_turn": 35,
    "ammo": 225,
    "shells": [

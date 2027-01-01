@@ -4,8 +4,11 @@ import json
 import shutil
 import struct
 import tempfile
+import threading
 import unittest
 from pathlib import Path
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
 
 from . import core
 from . import server
@@ -49,6 +52,40 @@ class TankFileTests(unittest.TestCase):
                 core.save_tree(bad)
         core.undo_save()
         self.assertEqual(core.tree(), {"lines": [], "links": []})
+
+    def test_the_log_keeps_what_was_refused(self):
+        self.assertEqual(core.logged(), [])
+        web = server.WorkbenchServer(("127.0.0.1", 0), server.Handler)
+        threading.Thread(target=web.serve_forever, daemon=True).start()
+        url = f"http://127.0.0.1:{web.server_address[1]}"
+
+        def post(path, body):
+            try:
+                with urlopen(Request(url + path, json.dumps(body).encode())) as answer:
+                    return answer.status
+            except HTTPError as exc:
+                exc.close()
+                return exc.code
+        good, bad = {"lines": [{"nation": "Poland", "tanks": [self.id]}], "links": []}, {"lines": [{"nation": "Poland", "tanks": ["gone"]}], "links": []}
+        try:
+            self.assertEqual(post("/api/log", {"about": "tree", "words": ["moved"], "data": good}), 200)
+            self.assertEqual(post("/api/tree", {"tree": bad}), 400)
+            web.jobs.none_writing = lambda: (_ for _ in ()).throw(core.WorkbenchError("Busy", 409))
+            self.assertEqual(post("/api/tree", {"tree": good}), 409)
+            del web.jobs.none_writing
+            self.assertEqual(post("/api/tree", {"tree": good}), 200)
+        finally:
+            web.shutdown()
+            web.server_close()
+        saved, busy, refused, open_ = core.logged()
+        self.assertEqual((saved["what"], saved["data"]), ("saved", good))
+        self.assertEqual((busy["what"], busy["data"]), ("refused: Busy", good))
+        self.assertEqual((refused["what"], refused["data"]), ("refused: There is no tank gone", bad))
+        self.assertEqual((open_["what"], open_["words"]), ("not saved yet", ["moved"]))
+        with core.log_file().open("a") as file:
+            file.write('{"half a li')
+        self.assertEqual(len(core.logged()), 4)
+        core.undo_save()
 
     def test_special_is_a_list_beside_the_tanks(self):
         (self.root / "tools").mkdir()

@@ -14,6 +14,7 @@ use crate::{
 
 /// Seconds the server shows the result, as in `tanks-net`'s server.
 const SHOWN: f32 = 20.0;
+const TRIAL: &str = "A test battle earns nothing.";
 
 pub fn plugin(app: &mut App) {
     app.init_resource::<Own>()
@@ -72,7 +73,9 @@ fn sheet(
         return;
     }
     sheet.0 = now;
-    let leave = if session.hosting() {
+    let leave = if field.trial {
+        "Leave the test battle"
+    } else if session.hosting() {
         "Leave and stop hosting"
     } else {
         "Leave"
@@ -87,11 +90,16 @@ fn sheet(
         );
     } else if paused.0 {
         let end = when(
-            session.admin,
+            session.admin && !field.trial,
             bsn_list! {
                 @button("End the match for all", Act::EndMatch, false)
             },
         );
+        let note = if field.trial {
+            TRIAL
+        } else {
+            "Who leaves before the end earns nothing."
+        };
         refill(
             &mut commands,
             entity,
@@ -107,7 +115,7 @@ fn sheet(
                     --
                     @words("The battle goes on meanwhile.", 15.0, QUIET)
                     --
-                    @words("Who leaves before the end earns nothing.", 15.0, QUIET)
+                    @words(note, 15.0, QUIET)
                 })
                 Node { width: px(310) }
             },
@@ -192,6 +200,9 @@ fn result(
         rows
     };
     let mut praise: Vec<Box<dyn Scene>> = Vec::new();
+    if field.trial {
+        praise.push(Box::new(words(TRIAL, 19.0, QUIET)));
+    }
     if latest.pay != default() {
         let earned = format!("Earned: {}", account::sum(latest.pay));
         let more = if latest.unlocks {

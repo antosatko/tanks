@@ -20,6 +20,10 @@ pub struct ServerConfig {
     /// Folder for what each tank did in every battle. Empty saves nothing.
     pub records: String,
     pub rules: Rules,
+    /// A test battle, started from the game only: the player gets the tank they pick
+    /// even if the rules leave it out, as it was built, and the rules are fixed.
+    #[serde(skip)]
+    pub trial: bool,
 }
 
 impl Default for ServerConfig {
@@ -32,6 +36,7 @@ impl Default for ServerConfig {
             admin_password: String::new(),
             records: "records".into(),
             rules: Rules::default(),
+            trial: false,
         }
     }
 }

@@ -398,3 +398,41 @@ fn the_totals_outlast_the_clients_own_reckoning() {
     };
     assert_eq!(Own::new(0, &client).sums, sums);
 }
+
+#[test]
+fn nothing_can_be_changed_in_a_test_battle() {
+    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets");
+    let assets = Assets::load(root).unwrap();
+    let odd = assets.tanks.iter().find(|t| t.special).unwrap().clone();
+    let port = 27397;
+    let rules = Rules::trial(odd.shape.tier);
+    let config = ServerConfig {
+        port,
+        records: String::new(),
+        rules: rules.clone(),
+        trial: true,
+        ..ServerConfig::default()
+    };
+    let stop = Arc::new(AtomicBool::new(false));
+    let server = Server::new(config, assets, true).unwrap();
+    let running = thread::spawn({
+        let stop = stop.clone();
+        move || server.run(stop)
+    });
+    let mut a = Player::join(port, "Ann");
+    wait(&mut [&mut a], "admin rights", |p| p[0].admin);
+    a.client.send(&ClientMsg::SetRules(Rules::default()));
+    a.client.send(&ClientMsg::Pick(odd.shape.id.clone()));
+    a.client.send(&ClientMsg::Setup(wild_setup()));
+    a.client.send(&ClientMsg::StartNow);
+    wait(&mut [&mut a], "the start", |p| p[0].start.is_some());
+    let start = a.start.clone().unwrap();
+    assert_eq!((&start.rules, start.roster.len()), (&rules, 20));
+    let seat = &start.roster[start.you.unwrap() as usize];
+    assert_eq!(
+        (&seat.tank, &seat.setup),
+        (&odd.shape.id, &Setup::default())
+    );
+    stop.store(true, Ordering::Relaxed);
+    running.join().unwrap().unwrap();
+}

@@ -57,7 +57,7 @@ struct Purse;
 
 /// Holds the button that unlocks the chosen tank, and what it was made for.
 #[derive(Component, Clone, Debug, Default)]
-struct Unlock(Option<String>);
+struct Unlock(Option<(String, bool)>);
 
 /// The name on a card, whose colour tells whether the tank is the player's.
 #[derive(Component, Clone, Copy, Debug, Default)]
@@ -349,17 +349,22 @@ fn mark(
     let viewed = garage.viewed.as_ref().and_then(|id| files.tank(id));
     let affords = viewed.filter(|t| account.affords(&t.shape.id));
     for (place, mut shown) in &mut unlock {
-        let now = affords.map(|t| t.shape.id.clone());
+        let lacks = viewed.filter(|t| garage.lock(t).is_some());
+        let now = lacks.map(|t| (t.shape.id.clone(), affords.is_some()));
         if shown.0 != now {
-            let button = now
-                .clone()
-                .map(|id| button("Unlock it", Act::Unlock(id), false));
+            let mut buttons: Vec<Box<dyn Scene>> = Vec::new();
+            if let Some((id, affords)) = &now {
+                if garage.tries(&session) {
+                    let act = Act::Try(id.clone());
+                    buttons.push(Box::new(button("Test battle", act, false)));
+                }
+                if *affords {
+                    let act = Act::Unlock(id.clone());
+                    buttons.push(Box::new(button("Unlock it", act, false)));
+                }
+            }
             shown.0 = now;
-            let button: Vec<Box<dyn Scene>> = button
-                .into_iter()
-                .map(|b| Box::new(b) as Box<dyn Scene>)
-                .collect();
-            refill(&mut commands, place, button);
+            refill(&mut commands, place, buttons);
         }
     }
     for (mut text, mut color) in &mut remark {

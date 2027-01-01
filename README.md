@@ -17,6 +17,9 @@ one presses **Host a game**; the others type the address shown in that lobby and
 press **Join**. Hosting uses UDP port 27020; for play over the internet the
 host's router has to forward it.
 
+**Test battle**, on the page of a tank you do not own, lets you try it as it was built: 10 against
+10 with hard bots. It earns nothing.
+
 You win by destroying the enemy team or by standing in its base for 100 s. A hit
 takes away what you had captured.
 

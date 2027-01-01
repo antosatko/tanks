@@ -1,0 +1,122 @@
+{
+ "id": "t2-verdeja-no-1",
+ "tier": 2,
+ "class": "light",
+ "hp": 280,
+ "speed": 48,
+ "reverse": 19,
+ "power": 73,
+ "hull_turn": 45,
+ "turret_turn": 43,
+ "view_range": 329,
+ "concealment": {
+  "still": 0.39,
+  "moving": 0.33,
+  "fired": 0.17
+ },
+ "guns": [
+  {
+   "reload": 5.3,
+   "burst": 1,
+   "burst_gap": 0,
+   "aim_time": 1.8,
+   "dispersion": 0.48,
+   "gun_turn": 35,
+   "ammo": 36,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      51,
+      45
+     ],
+     "damage": 52,
+     "module_damage": 34,
+     "velocity": 760,
+     "mass": 1.32,
+     "radius": 0
+    },
+    {
+     "kind": "apcr",
+     "pen": [
+      62,
+      54
+     ],
+     "damage": 42,
+     "module_damage": 27,
+     "velocity": 912,
+     "mass": 0.859,
+     "radius": 0
+    },
+    {
+     "kind": "he",
+     "pen": [
+      14,
+      14
+     ],
+     "damage": 68,
+     "module_damage": 44,
+     "velocity": 684,
+     "mass": 1.13,
+     "radius": 1.3
+    }
+   ]
+  },
+  {
+   "reload": 12.0,
+   "burst": 60,
+   "burst_gap": 0.11,
+   "aim_time": 1.2,
+   "dispersion": 0.7,
+   "gun_turn": 35,
+   "ammo": 2400,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      9,
+      3
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 755,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  },
+  {
+   "reload": 12.0,
+   "burst": 60,
+   "burst_gap": 0.11,
+   "aim_time": 1.2,
+   "dispersion": 0.7,
+   "gun_turn": 35,
+   "ammo": 2400,
+   "shells": [
+    {
+     "kind": "ap",
+     "pen": [
+      9,
+      3
+     ],
+     "damage": 1,
+     "module_damage": 1,
+     "velocity": 755,
+     "mass": 0.0115,
+     "radius": 0
+    }
+   ]
+  }
+ ],
+ "modules": {
+  "engine": 50,
+  "ammo": 40,
+  "fuel": 40,
+  "turret-ring": 40,
+  "gun": 40,
+  "optics": 20,
+  "track-l": 40,
+  "track-r": 40
+ }
+}

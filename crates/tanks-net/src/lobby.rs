@@ -19,6 +19,8 @@ pub struct Pick {
     pub tank: Option<Arc<Tank>>,
     /// For that tank only.
     pub setup: Setup,
+    /// Plays that tank even if the rules leave it out.
+    pub free: bool,
 }
 
 /// The entries of a match, how each looks, and which client plays it. Upgrades that
@@ -47,7 +49,8 @@ pub fn teams(
     order.sort_by_key(|p| std::cmp::Reverse(p.tank.as_ref().map_or(tier, |t| t.shape.tier)));
     let flip = dice.below(2) as u8;
     for (i, p) in order.into_iter().take(size * 2).enumerate() {
-        let tank = p.tank.clone().filter(|t| rules.allows(tier, t));
+        let fits = |t: &Arc<Tank>| p.free || rules.allows(tier, t);
+        let tank = p.tank.clone().filter(fits);
         // 0 1 1 0: neither side always gets the better of a pair.
         let team = [0, 1, 1, 0][i % 4] ^ flip;
         // What was chosen for one tank does not go with another.
@@ -135,6 +138,7 @@ mod tests {
                 name: "Ann".into(),
                 tank: assets.tanks.iter().find(plain).cloned(),
                 setup: Setup::default(),
+                free: false,
             };
             let dice = &mut Dice::new(seed);
             let made = teams(&rules, tier, &assets, "summer", &[pick], dice).0;
@@ -171,6 +175,7 @@ mod tests {
                 name: "Ann".into(),
                 tank: Some(odd.clone()),
                 setup: Setup::default(),
+                free: false,
             };
             teams(
                 rules,
@@ -191,5 +196,29 @@ mod tests {
         };
         assert_eq!(run(&open, 1)[0].tank.shape.id, odd.shape.id);
         assert!((0..20).any(|seed| run(&open, seed).iter().any(|e| e.bot && e.tank.special)));
+    }
+
+    #[test]
+    fn a_test_battle_takes_any_tank_but_only_usual_bots() {
+        let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets");
+        let assets = Assets::load(root).unwrap();
+        for (seed, tank) in assets.tanks.iter().enumerate() {
+            let tier = tank.shape.tier;
+            let pick = Pick {
+                client: 1,
+                name: "Ann".into(),
+                tank: Some(tank.clone()),
+                setup: Setup::default(),
+                free: true,
+            };
+            let (rules, dice) = (Rules::trial(tier).sane(), &mut Dice::new(seed as u64));
+            let made = teams(&rules, tier, &assets, "summer", &[pick], dice).0;
+            assert_eq!(made[0].tank.shape.id, tank.shape.id);
+            for team in 0..2 {
+                assert_eq!(made.iter().filter(|e| e.team == team).count(), 10);
+            }
+            assert!(made.iter().all(|e| e.tank.upgrades.is_empty()));
+            assert!(made[1..].iter().all(|e| e.bot && !e.tank.special));
+        }
     }
 }

@@ -93,13 +93,13 @@ function set(changes, group) {
   const last = past[past.length - 1];
   if (group && last && last.group === group && Date.now() - last.at < 900) { const known = new Set(last.step.map(s => s[0])); last.step.push(...step.filter(s => !known.has(s[0]))); last.at = Date.now(); }
   else past.push({ step, group, at: Date.now() });
-  future = []; refresh();
+  future = []; refresh(); noteTanks();
 }
 function back(from, to) {
   const last = from.pop(); if (!last) return;
   to.push({ step: last.step.map(([k]) => [k, draft.get(k)]), at: 0 });
   for (const [k, old] of last.step.reverse()) old === undefined ? draft.delete(k) : draft.set(k, old);
-  refresh();
+  refresh(); noteTanks();
 }
 function refresh() { if (stale?.()) route(); else live.forEach(f => f()); bar(); }
 const watch = f => { live.push(f); f(); };
@@ -110,12 +110,13 @@ async function save() {
   const changes = {};
   for (const [k, v] of draft) { const [id, path] = k.split("|"); (changes[id] ||= {})[path] = v; }
   try {
+    await flush();
     const out = await api("/api/save", { changes });
     for (const [k, v] of draft) { const [id, path] = k.split("|"); if (path.startsWith("armor.")) { const [, g, i] = path.split("."); shapes[id].armor[g].tris[i][3] = v; } }
     const moved = [...draft.keys()].filter(k => k.includes("|layer.")).map(k => k.split("|")[0]);
     out.tanks.forEach(take); draft.clear(); moved.forEach(id => { delete shapes[id]; }); past = []; future = []; saved = true; if (moved.length) { route(); bar(); } else refresh(); loadRecords();
     toast(`Saved ${plural(out.tanks.length, "tank")}. The game uses it the next time it starts.`, ["Take back", takeBack]);
-  } catch (e) { oops(e); }
+  } catch (e) { refused(e); }
 }
 async function takeBack() {
   try { await api("/api/undo", {}); shapes = {}; await load(); route(); toast("The last save is taken back."); } catch (e) { oops(e); }
@@ -565,6 +566,7 @@ function treeChanges() {
   for (const l of treeWas.links) if (!after.has(key(l))) out.push(`Link ${name(l[0])} \u2013 ${name(l[1])} cut`);
   return out;
 }
+const noteTree = () => keepSafe("tree", () => ({ words: treeChanges(), data: { lines: tree.lines, links: tree.links } }));
 const treeOpen = () => treeChanges().length > 0;
 /** Lines get a key, so that a renamed or moved one is still known. */
 function treeLoaded(data) { data.lines.forEach((l, n) => { l.key = n + 1; }); tree = data; treeWas = structuredClone(data); treePast = []; }
@@ -572,20 +574,21 @@ async function treePage(page) {
   if (!treeOpen()) {
     try { treeLoaded(await api("/api/tree")); } catch (e) { oops(e); return; }
     if (!page.classList.contains("tree") || page.childElementCount) return;
+    if (treeWanted) { treePast.push(structuredClone(tree)); bringTree(treeWanted); treeWanted = null; }
   }
   let linking = false, first = null, cells = {}, hold = null;
   /** All nations in the order of the lines; the numbers of the lines on show, those of a nation together. */
   const nations = () => [...new Set(tree.lines.map(l => l.nation))], ofNation = k => tree.lines.flatMap((l, n) => l.nation === k ? [n] : []);
   const onShow = () => treeNation === null ? nations().flatMap(ofNation) : ofNation(treeNation);
-  const tabs = h("div.nations"), board = h("div.treeboard"), note = h("p.small"), list = h("details.treechanges"), oneBack = () => { if (treePast.length) { tree = treePast.pop(); first = null; draw(); } };
+  const tabs = h("div.nations"), board = h("div.treeboard"), note = h("p.small"), list = h("details.treechanges"), oneBack = () => { if (treePast.length) { tree = treePast.pop(); first = null; draw(); noteTree(); } };
   const keep = h("button.main", { onclick: async () => {
-    try { treeLoaded(await api("/api/tree", { tree })); draw(); toast("The tech tree is saved. The game shows it the next time it starts.", ["Take back", async () => { try { await api("/api/undo", {}); tree = null; route(); } catch (e) { oops(e); } }]); } catch (e) { oops(e); }
+    try { await flush(); treeLoaded(await api("/api/tree", { tree })); draw(); toast("The tech tree is saved. The game shows it the next time it starts.", ["Take back", async () => { try { await api("/api/undo", {}); tree = null; route(); } catch (e) { oops(e); } }]); } catch (e) { refused(e); }
   } }, "Save the tree");
   const drop = h("button.quiet", { onclick: () => step(() => { tree = structuredClone(treeWas); }) }, "Throw changes away"), undo = h("button", { title: "Ctrl+Z", onclick: oneBack }, "Undo");
   const links = h("button", { onclick: () => { linking = !linking; first = null; draw(); } });
   page.append(h("div.treebar", note, links, h("button", { onclick: () => { step(() => { const nation = treeNation ?? nations().pop() ?? "Other nations"; tree.lines.splice((ofNation(nation).pop() ?? tree.lines.length - 1) + 1, 0, { nation, tanks: [], key: Math.max(0, ...tree.lines.map(l => l.key), ...treeWas.lines.map(l => l.key)) + 1 }); }); board.scrollLeft = 1e5; } }, "Add a line"), undo, drop, keep), list, tabs, board);
 
-  const step = change => { const old = structuredClone(tree), was = JSON.stringify(tree); change(); if (JSON.stringify(tree) !== was) treePast.push(old); draw(); };
+  const step = change => { const old = structuredClone(tree), was = JSON.stringify(tree); change(); if (JSON.stringify(tree) !== was) { treePast.push(old); noteTree(); } draw(); };
   const tier = id => tierOf(byId[id]), at = (n, t) => tree.lines[n].tanks.find(i => byId[i] && tier(i) === t);
   /** The line a tank is seen in; -1 is apart. */
   const where = id => tree.lines.findIndex((l, n) => at(n, tier(id)) === id);
@@ -709,6 +712,73 @@ async function mapsPage(page) {
   })), h("p.foot", "Hills, houses and roads come from the map generator in tools/maps and cannot be drawn here."));
 }
 
+// ---- the log: every change, saved or not, can be brought back
+
+const LOG = "log", pending = {};
+let treeWanted = null;
+/** Kept in the browser, too: the program may be an old one, or not run at all. */
+function keepHere(entry) {
+  let all = []; try { all = JSON.parse(localStorage.getItem(LOG)) || []; } catch { /* Begin anew. */ }
+  all.unshift(entry); all = all.slice(0, 60);
+  while (all.length) try { localStorage.setItem(LOG, JSON.stringify(all)); return; } catch { all = all.slice(0, all.length >> 1); }
+}
+const here = () => { try { return JSON.parse(localStorage.getItem(LOG)) || []; } catch { return []; } };
+async function note(about, make) {
+  const { words, data } = make();
+  keepHere({ at: new Date().toISOString(), what: "not saved yet", about, words, data });
+  await fetch("/api/log", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ about, words, data }) }).catch(() => null);
+}
+/** Notes a change a moment later, so that a slider does not fill the log. */
+function keepSafe(about, make) {
+  clearTimeout(pending[about]?.timer);
+  pending[about] = { make, timer: setTimeout(() => { delete pending[about]; note(about, make); }, 700) };
+}
+const flush = () => Promise.all(Object.entries(pending).map(([about, p]) => { clearTimeout(p.timer); delete pending[about]; return note(about, p.make); }));
+addEventListener("pagehide", flush);
+const noteTanks = () => keepSafe("tanks", () => {
+  const changes = {}, words = [];
+  for (const [k, v] of draft) { const [id, path] = k.split("|"); (changes[id] ||= {})[path] = v; words.push(/^(armor|layer)\./.test(path) ? `${get(id, "name")}: armour` : `${get(id, "name")}: ${wording(path)} ${brief(base(id, path))} \u2192 ${brief(v)}`); }
+  return { words: [...new Set(words)], data: changes };
+});
+const refused = e => { toast(`NOT SAVED: ${e.message.replace(/\.?$/, ".")} Your changes are kept in the log.`, ["Open the log", () => { location.hash = "#/log"; }], true); outdated(); };
+/** A page and a program of different ages do not understand each other: say so before work is lost. */
+let pageOf = null;
+async function outdated() {
+  const r = await fetch("/api/health").catch(() => null), state = r?.ok ? await r.json() : null, box = $("#old");
+  if (state?.page !== undefined) pageOf ??= state.page;
+  const text = !state ? "The workbench is not running any more, and nothing can be saved. Start it again." : !state.fresh ? "The workbench was changed since it was started, and saving may fail. Stop it, start it again and reload this page." : state.page !== pageOf ? "This page is older than the workbench. Reload it." : "";
+  box.hidden = !text; box.textContent = text && `${text} Your changes are kept in the log.`;
+}
+setInterval(outdated, 15000); addEventListener("focus", outdated);
+function bringTree(data) {
+  const was = treeWas.lines, lines = data.lines.map(l => ({ nation: l.nation || "Other nations", tanks: l.tanks.filter(i => byId[i]) })), used = new Set();
+  // The line of the saved tree that holds most of the same tanks is the same line.
+  for (const l of lines) { const best = was.filter(o => !used.has(o.key)).map(o => [o.tanks.filter(i => l.tanks.includes(i)).length + (o.nation === l.nation ? .5 : 0), o.key]).sort((a, b) => b[0] - a[0])[0]; if (best && best[0] >= 1) { l.key = best[1]; used.add(l.key); } }
+  let next = Math.max(0, ...was.map(l => l.key)); for (const l of lines) l.key ??= was.find(o => !used.has(o.key) && o.nation === l.nation && !o.tanks.length && used.add(o.key))?.key ?? ++next;
+  tree = { lines, links: data.links.filter(l => l.every(i => byId[i])) };
+}
+async function bring(entry) {
+  if (entry.about === "tree") {
+    if (!tree) { treeWanted = entry.data; } else { treePast.push(structuredClone(tree)); bringTree(entry.data); noteTree(); }
+    location.hash = "#/tree"; toast("Brought back, but not saved yet. Look at it, then press \u201cSave the tree\u201d.");
+  } else {
+    const all = Object.entries(entry.data).filter(([id]) => byId[id]);
+    for (const [id, paths] of all) if (Object.keys(paths).some(p => /^(armor|layer)\./.test(p)) && !shapes[id]) shapes[id] = (await api(`/api/tank/${id}`)).shape;
+    set(all.flatMap(([id, paths]) => Object.entries(paths).map(([p, v]) => [id, p, v]))); toast("Brought back, but not saved yet. The bar below lists the changes.");
+  }
+}
+async function logPage(page) {
+  await flush();
+  const there = await api("/api/log").catch(() => []), told = new Set(there.map(e => JSON.stringify(e.data)));
+  if (!page.classList.contains("log") || page.childElementCount) return;
+  const all = [...there, ...here().filter(e => !told.has(JSON.stringify(e.data)))].sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 200);
+  const NAMES = { tree: "Tech tree", tanks: "Tanks", "take back": "Last save taken back", size: "Size of a tank", map: "Map", document: "Rules or texts" };
+  page.append(h("p", "Every change, saved or not. \u201cBring back\u201d puts it on the page again, and nothing is written until you save."),
+    all.length ? h("div.entries", all.map(e => h("section" + (e.what.startsWith("refused") ? ".bad" : ""), h("div", h("b", NAMES[e.about] || e.about), h("span", new Date(e.at).toLocaleString()), h("span.how", e.what === "not saved yet" && e.about === "tanks" && !e.words?.length ? "no open changes left" : e.what),
+      ["tree", "tanks"].includes(e.about) && e.data && (e.about === "tree" || Object.keys(e.data).length) ? h("button", { onclick: () => bring(e).catch(oops) }, "Bring back") : null),
+      e.words?.length ? h("details", h("summary", plural(e.words.length, "change")), h("ul", e.words.map(w => h("li", w)))) : null))) : h("p", "Nothing yet."));
+}
+
 function toolsPage(page) {
   const tool = (title, text, id, params = {}, sure) => h("div.tool", h("div", h("b", title), h("p", text)), h("button", { onclick: () => { if (!sure || confirm(sure)) run(id, { ...params, confirm: true }); } }, "Run"));
   const open = (title, text, name) => h("div.tool", h("div", h("b", title), h("p", text)), h("button", { onclick: () => api("/api/open", { name }).then(() => toast("It opens in your text editor.")).catch(oops) }, "Open"));
@@ -774,7 +844,7 @@ function route() {
   const y = key === shown ? scrollY : 0; shown = key; page.replaceChildren(); page.className = name || "tanks";
   document.querySelectorAll("#top nav a").forEach(x => x.classList.toggle("on", x.hash === `#/${name || "tanks"}` || (name === "tank" && x.hash === "#/tanks")));
   document.title = name === "tank" && byId[a] ? `${byId[a].name} · Workbench` : "Tanks Workbench";
-  ({ tank: () => tankPage(page, a, b || undefined), compare: () => comparePage(page, a), battles: () => battlesPage(page), maps: () => mapsPage(page), tree: () => treePage(page), tools: () => toolsPage(page) }[name] || (() => tanksPage(page)))();
+  ({ tank: () => tankPage(page, a, b || undefined), compare: () => comparePage(page, a), battles: () => battlesPage(page), maps: () => mapsPage(page), tree: () => treePage(page), tools: () => toolsPage(page), log: () => logPage(page) }[name] || (() => tanksPage(page)))();
   scrollTo(0, y);
 }
 const find = $("#find"), found = $("#found");
@@ -796,4 +866,5 @@ addEventListener("keydown", e => {
 });
 addEventListener("beforeunload", e => { if (draft.size || treeOpen()) e.preventDefault(); });
 addEventListener("hashchange", route);
+outdated();
 (async () => { try { await load(); route(); await loadRecords(); if (["tanks", ""].includes($("#page").className) || !location.hash) route(); jobs = (await api("/api/jobs")).filter(j => j.status === "running"); drawJobs(); if (jobs.length) poll(); } catch (e) { oops(e); } })();

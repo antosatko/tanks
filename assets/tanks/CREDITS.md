@@ -16,7 +16,8 @@ Everything here is written by `tools/sprocket/export.py`; do not edit it by hand
 - **Skin textures** (colour, normals, material, and occlusion with wear and
   dirt, inside each glb): computed from the model by `tools/sprocket/bake.py`.
 - **National markings** (Czechoslovakia, Germany, Switzerland, Romania,
-  Lithuania, Iran, Turkey, France, Brazil, the Soviet Union, the United States): drawn as triangles by `tools/sprocket/skin.py`.
+  Lithuania, Iran, Turkey, France, Brazil, the Soviet Union, the United States,
+  Belgium, Spain): drawn as triangles by `tools/sprocket/skin.py`.
 
 - **Pictures in `thumbs/`**: renders of these models by `tools/sprocket/thumbs.py`.
 

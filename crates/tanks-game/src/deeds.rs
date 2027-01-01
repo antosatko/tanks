@@ -212,6 +212,9 @@ fn reckon(field: Res<Battlefield>, mut latest: ResMut<Latest>, mut account: ResM
         return;
     }
     latest.done = true;
+    if field.trial {
+        return;
+    }
     let (Some(you), Some(report)) = (field.you, &field.report) else {
         return;
     };

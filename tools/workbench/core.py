@@ -15,6 +15,7 @@ import re
 import shutil
 import struct
 import sys
+import threading
 import uuid
 from copy import deepcopy
 from datetime import datetime, timezone
@@ -588,6 +589,47 @@ def save_tree(data: Any) -> dict:
     atomic_write(tree_file(), text)
     UNDO.append(old)
     return tree()
+
+
+LOG_LOCK = threading.Lock()
+LOG_FULL = 30_000_000  # Bytes; then a new file is begun, and the old one stays.
+
+
+def log_file() -> Path:
+    return RECORD_DIR / "workbench.log"
+
+
+def log(what: str, about: str, data: Any = None, words: Any = None) -> None:
+    """Notes a change, saved or not, with all that is needed to bring it back: a line of JSON each."""
+    now = datetime.now().astimezone()
+    line = {"at": now.isoformat(timespec="seconds"), "what": what, "about": about, "words": words or [], "data": data}
+    with LOG_LOCK:
+        path = log_file()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if path.exists() and path.stat().st_size > LOG_FULL:
+            path.rename(path.with_name(f"workbench-{now:%Y%m%d-%H%M%S}.log"))
+        with path.open("a", encoding="utf-8", newline="\n") as file:
+            file.write(json.dumps(line, ensure_ascii=False) + "\n")
+
+
+def logged(count: int = 200) -> list[dict]:
+    """The newest lines of the log, the last one first."""
+    if not log_file().exists():
+        return []
+    with LOG_LOCK, log_file().open("rb") as file:
+        file.seek(max(0, file.seek(0, 2) - 6_000_000))
+        lines = file.read().split(b"\n")
+    out = []
+    for line in reversed(lines):
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            continue  # The end, or one cut in two.
+        if isinstance(entry, dict):
+            out.append(entry)
+        if len(out) == count:
+            break
+    return out
 
 
 def brief(id_: str) -> dict:

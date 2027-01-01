@@ -86,6 +86,19 @@ impl Default for Rules {
 }
 
 impl Rules {
+    /// Those of a test battle: hard bots, ten a side, and every tank as it was built.
+    pub fn trial(tier: u8) -> Self {
+        Self {
+            tier,
+            special: false,
+            upgrades: false,
+            team_size: 10,
+            bot_skill: BotSkill::Hard,
+            lobby_time: 0,
+            ..Self::default()
+        }
+    }
+
     /// Brings every value into the range the game can play.
     pub fn sane(mut self) -> Self {
         self.tier_min = self.tier_min.clamp(1, 10);
