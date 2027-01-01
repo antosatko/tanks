@@ -2,7 +2,7 @@
 // the line of sight has to beat, by the same rules as the game
 // (crates/tanks-sim/src/armor.rs), and colours it by the shell's penetration.
 const Armour = (() => {
-  const RULES = { ap: [5, 70], apcr: [2, 70], heat: [0, 85] };
+  const RULES = { ap: [5, 70], apcr: [2, 70], aphe: [0, 65], heat: [0, 85] };
   const rad = Math.PI / 180;
 
   function effective(thick, cos, kind, caliber) {

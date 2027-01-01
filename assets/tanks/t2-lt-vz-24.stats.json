@@ -4,10 +4,11 @@
  "class": "medium",
  "hp": 190,
  "speed": 28,
- "reverse": 16,
- "power": 63,
- "hull_turn": 41,
- "turret_turn": 36,
+ "reverse": 12,
+ "power": 60,
+ "hull_turn": 32,
+ "turret_turn": 29,
+ "moving_spread": 4.2,
  "view_range": 300,
  "concealment": {
   "still": 0.2,
@@ -27,8 +28,8 @@
     {
      "kind": "ap",
      "pen": [
-      37,
-      32
+      35,
+      30
      ],
      "damage": 20,
      "module_damage": 13,
@@ -39,8 +40,8 @@
     {
      "kind": "apcr",
      "pen": [
-      45,
-      38
+      43,
+      36
      ],
      "damage": 16,
      "module_damage": 11,
@@ -63,23 +64,23 @@
    ]
   },
   {
-   "reload": 12.5,
-   "burst": 80,
-   "burst_gap": 0.09,
+   "reload": 12,
+   "burst": 60,
+   "burst_gap": 0.11,
    "aim_time": 1.2,
-   "dispersion": 0.6,
+   "dispersion": 0.7,
    "gun_turn": 29,
-   "ammo": 3200,
+   "ammo": 2400,
    "shells": [
     {
      "kind": "ap",
      "pen": [
-      11,
+      9,
       3
      ],
      "damage": 1,
      "module_damage": 1,
-     "velocity": 800,
+     "velocity": 755,
      "mass": 0.0115,
      "radius": 0
     }

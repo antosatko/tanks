@@ -89,10 +89,11 @@ pub fn words(text: impl Into<String>, size: f32, color: Color) -> impl Scene {
 }
 
 /// The icons, drawn by `tools/icons.py`.
-pub const ICONS: [&str; 22] = [
+pub const ICONS: [&str; 24] = [
     "ammo",
     "ap",
     "apcr",
+    "aphe",
     "blocked",
     "damage",
     "engine",
@@ -105,6 +106,7 @@ pub const ICONS: [&str; 22] = [
     "gun-rocket",
     "he",
     "heat",
+    "hesh",
     "kills",
     "mouse",
     "optics",

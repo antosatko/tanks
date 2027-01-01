@@ -8,6 +8,7 @@
  "power": 389,
  "hull_turn": 48,
  "turret_turn": 48,
+ "moving_spread": 4.2,
  "view_range": 392,
  "concealment": {
   "still": 0.3,

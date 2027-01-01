@@ -8,6 +8,7 @@
  "power": 41,
  "hull_turn": 36,
  "turret_turn": 20,
+ "moving_spread": 4.2,
  "view_range": 285,
  "concealment": {
   "still": 0.45,
@@ -16,47 +17,47 @@
  },
  "guns": [
   {
-   "reload": 14.5,
-   "burst": 30,
-   "burst_gap": 0.14,
-   "aim_time": 1.4,
-   "dispersion": 0.5,
+   "reload": 38.7,
+   "burst": 80,
+   "burst_gap": 0.09,
+   "aim_time": 1.2,
+   "dispersion": 0.6,
    "gun_turn": 16,
-   "ammo": 1500,
+   "ammo": 3200,
    "shells": [
     {
      "kind": "ap",
      "pen": [
-      28,
-      10
+      17,
+      8
      ],
      "damage": 2,
      "module_damage": 1,
-     "velocity": 880,
-     "mass": 0.075,
+     "velocity": 800,
+     "mass": 0.0115,
      "radius": 0
     }
    ]
   },
   {
-   "reload": 14.5,
-   "burst": 30,
-   "burst_gap": 0.14,
-   "aim_time": 1.4,
-   "dispersion": 0.5,
+   "reload": 19.3,
+   "burst": 80,
+   "burst_gap": 0.09,
+   "aim_time": 1.2,
+   "dispersion": 0.6,
    "gun_turn": 16,
-   "ammo": 1500,
+   "ammo": 3200,
    "shells": [
     {
      "kind": "ap",
      "pen": [
-      28,
-      10
+      17,
+      8
      ],
-     "damage": 2,
+     "damage": 1,
      "module_damage": 1,
-     "velocity": 880,
-     "mass": 0.075,
+     "velocity": 800,
+     "mass": 0.0115,
      "radius": 0
     }
    ]

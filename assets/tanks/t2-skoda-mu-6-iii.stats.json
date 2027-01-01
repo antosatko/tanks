@@ -3,11 +3,12 @@
  "tier": 2,
  "class": "light",
  "hp": 300,
- "speed": 38,
+ "speed": 34,
  "reverse": 20,
  "power": 44,
  "hull_turn": 47,
  "turret_turn": 43,
+ "moving_spread": 4.2,
  "view_range": 329,
  "concealment": {
   "still": 0.36,
@@ -16,7 +17,7 @@
  },
  "guns": [
   {
-   "reload": 4.6,
+   "reload": 5.8,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 1.8,
@@ -27,8 +28,8 @@
     {
      "kind": "ap",
      "pen": [
-      51,
-      45
+      48,
+      43
      ],
      "damage": 50,
      "module_damage": 36,

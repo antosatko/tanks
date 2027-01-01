@@ -46,13 +46,15 @@ const BATTLE: [&str; 11] = [
     "Damage, kills, spotting and blocked shells bring silver and experience once the battle is over, and half as much again if you win. They unlock tanks in the tech tree.",
 ];
 
-const WORDS: [&str; 7] = [
+const WORDS: [&str; 9] = [
     tips::TIER,
     tips::PIERCE,
     tips::AP,
     tips::APCR,
     tips::HEAT,
     tips::HE,
+    tips::APHE,
+    tips::HESH,
     tips::VIEW,
 ];
 

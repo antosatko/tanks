@@ -136,6 +136,7 @@ that balance can change without exporting models again.
 {
   "id": "t7-skoda-t-40", "tier": 7, "class": "medium", "hp": 1200,
   "speed": 45, "reverse": 16, "power": 520, "hull_turn": 38, "turret_turn": 32,
+  "moving_spread": 4.2,
   "view_range": 370, "concealment": {"still": 0.19, "moving": 0.11, "fired": 0.06},
   "guns": [{
     "reload": 8.5, "burst": 1, "burst_gap": 0, "aim_time": 2.3,
@@ -151,12 +152,13 @@ that balance can change without exporting models again.
 
 - `class`: `light`, `medium`, `heavy`, `td` or `spg`.
 - `speed`/`reverse` in km/h, `power` in kW, turns in degrees per second.
+- `moving_spread`: how many times wider the aim is at top speed than at a stand, 1 to 6.
 - `concealment`: shares of an enemy's view range that hide the tank in the open.
 - `guns` matches the exporter's list one to one and in order.
 - `reload` is the whole cycle; `burst` shells leave `burst_gap` s apart.
 - `dispersion`: metres of radius at 100 m, fully aimed.
-- `shells[].kind`: `ap`, `apcr`, `heat` or `he`. `pen` in mm at 100 m and at
-  500 m. `radius` is the blast radius in metres of `he`, else 0. The first
+- `shells[].kind`: `ap`, `apcr`, `aphe`, `heat`, `he` or `hesh`, at most three. `pen` in mm at 100 m and at
+  500 m. `radius` is the blast radius in metres of `he` and `hesh`, else 0. The first
   shell is the one loaded at the start.
 
 ## Upgrades: `assets/upgrades.json`

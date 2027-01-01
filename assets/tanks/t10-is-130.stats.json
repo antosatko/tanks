@@ -8,6 +8,7 @@
  "power": 853,
  "hull_turn": 32,
  "turret_turn": 29,
+ "moving_spread": 4.2,
  "view_range": 378,
  "concealment": {
   "still": 0.17,
@@ -47,6 +48,18 @@
      "velocity": 639,
      "mass": 27.2,
      "radius": 3.9
+    },
+    {
+     "kind": "aphe",
+     "pen": [
+      202,
+      194
+     ],
+     "damage": 504,
+     "module_damage": 327,
+     "velocity": 710,
+     "mass": 31.9,
+     "radius": 0
     }
    ]
   }

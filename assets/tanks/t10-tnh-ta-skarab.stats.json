@@ -8,6 +8,7 @@
  "power": 925,
  "hull_turn": 35,
  "turret_turn": 29,
+ "moving_spread": 4.2,
  "view_range": 378,
  "concealment": {
   "still": 0.14,
@@ -47,6 +48,18 @@
      "velocity": 770,
      "mass": 21.4,
      "radius": 3.6
+    },
+    {
+     "kind": "hesh",
+     "pen": [
+      108,
+      108
+     ],
+     "damage": 440,
+     "module_damage": 286,
+     "velocity": 727,
+     "mass": 21.4,
+     "radius": 2.4
     }
    ]
   },

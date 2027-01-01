@@ -13,6 +13,9 @@ fn track(tier: u8) -> f32 {
     2.0 + f32::from(tier)
 }
 
+/// What a spaced plate counts for against a squash head, as a share of its thickness.
+const SQUASH: f32 = 0.75;
+
 /// Which moving part something is fixed to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Node {
@@ -288,9 +291,10 @@ pub fn effective(thick: f32, cos: f32, kind: ShellKind, caliber: f32) -> Option<
         ShellKind::Ap => (5.0_f32, 70.0_f32),
         ShellKind::Apcr => (2.0, 70.0),
         ShellKind::Heat => (0.0, 85.0),
-        ShellKind::He | ShellKind::Flame => (0.0, 90.0),
+        ShellKind::Aphe => (0.0, 65.0),
+        ShellKind::He | ShellKind::Hesh | ShellKind::Flame => (0.0, 90.0),
     };
-    let solid = matches!(kind, ShellKind::Ap | ShellKind::Apcr);
+    let solid = matches!(kind, ShellKind::Ap | ShellKind::Apcr | ShellKind::Aphe);
     // A shell over three times as wide as the plate is thick cannot bounce.
     let overmatch = solid && caliber > 3.0 * thick;
     if angle > limit.to_radians() && !overmatch {
@@ -363,6 +367,11 @@ pub fn resolve(met: &[Meet], dir: Vec3, kind: ShellKind, caliber: f32, pen: f32)
                     out.verdict = Verdict::Bounced;
                     return out;
                 };
+                let need = if kind == ShellKind::Hesh && !main {
+                    need * SQUASH
+                } else {
+                    need
+                };
                 out.armor += need;
                 if need > left {
                     out.verdict = Verdict::Stopped;
@@ -422,6 +431,15 @@ mod tests {
     }
 
     #[test]
+    fn a_filled_shell_is_worse_against_slopes() {
+        let cos = |deg: f32| deg.to_radians().cos();
+        let need = |deg, kind| effective(100.0, cos(deg), kind, 75.0);
+        assert!(need(50.0, ShellKind::Aphe) > need(50.0, ShellKind::Ap));
+        assert!(need(67.0, ShellKind::Aphe).is_none() && need(67.0, ShellKind::Ap).is_some());
+        assert!(need(85.0, ShellKind::Hesh).is_some());
+    }
+
+    #[test]
     fn skirts_cost_penetration_and_set_off_jets() {
         let plate = |distance, thick, main| Meet {
             distance,
@@ -437,6 +455,10 @@ mod tests {
         assert_eq!(shoot(ShellKind::Ap, 65.0), Verdict::Stopped);
         assert_eq!(shoot(ShellKind::Heat, 90.0), Verdict::Stopped);
         assert_eq!(shoot(ShellKind::He, 200.0), Verdict::Stopped);
+        // A squash head goes on through the skirt, which costs it less.
+        assert_eq!(shoot(ShellKind::Hesh, 69.0), Verdict::Pierced);
+        assert_eq!(shoot(ShellKind::Ap, 69.0), Verdict::Stopped);
+        assert_eq!(shoot(ShellKind::Hesh, 66.0), Verdict::Stopped);
     }
 
     #[test]

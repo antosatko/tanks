@@ -213,10 +213,18 @@ pub struct TankStats {
     /// Degrees per second.
     pub hull_turn: f32,
     pub turret_turn: f32,
+    /// How many times wider the aim is at top speed than at a stand.
+    #[serde(default = "usual_moving_spread")]
+    pub moving_spread: f32,
     pub view_range: f32,
     pub concealment: Concealment,
     pub guns: Vec<GunStats>,
     pub modules: BTreeMap<ModuleKind, f32>,
+}
+
+/// For stats written before this was one of them.
+fn usual_moving_spread() -> f32 {
+    4.2
 }
 
 /// The share of an enemy's view range that hides a tank: 0.3 means it is seen
@@ -275,4 +283,8 @@ pub enum ShellKind {
     /// Burning fuel. Slopes do not matter to it; its `pen` is the plate behind
     /// which it still does all its harm.
     Flame,
+    /// Armour piercing with a filling: it bursts inside, or on what stops it.
+    Aphe,
+    /// A squash head: high explosive that spreads on the plate before it goes off.
+    Hesh,
 }

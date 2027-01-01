@@ -32,6 +32,11 @@ PHYS, FIT, DUEL, COMBAT, BUDGET = T["physics"], T["fit"], T["duel"], T["combat"]
 RAISE = BUDGET["raise"]
 LIFT = math.exp(RAISE / 200)
 
+# Shells on top of the usual ones, at the end of a main gun's list. They cost no points.
+# A gun takes three shells at most: these tanks had a place left.
+APHE = ("t3-praga-tt-vz-32-ii", "t4-tatra-tt-vz-35", "t4-verdeja-75-40", "t8-cihla", "t9-hetman", "t10-is-130", "t10-x103d")
+HESH = ("t5-cati-90", "t7-barbaros", "t8-tr-60", "t9-mizrak", "t10-tnh-ta-skarab")
+
 # The class of every tank. The rules are in the document, borderline tanks too.
 CLASSES = {
     "t2-35m-istvan": "medium",
@@ -416,7 +421,7 @@ def plate(thick, cos, kind, calibre):
     angle = math.degrees(math.acos(min(1, cos)))
     if kind == "flame":
         return thick
-    solid = kind in ("ap", "apcr")
+    solid = kind in ("ap", "apcr", "aphe")
     if angle > COMBAT["ricochet"][kind] and not (solid and calibre > COMBAT["no_bounce"] * thick):
         return None
     turn = COMBAT["normalisation"][kind]
@@ -437,16 +442,18 @@ def hit_effect(way, shell, calibre, pen):
     if kind == "he":  # Goes off on the first thing it meets.
         what, thick, cos, _ = way[0]
         chance = rolled(pen, plate(thick, cos, kind, calibre)) if what == "main" else 0
-        return chance + (1 - chance) * max(0, COMBAT["he_stopped"] - COMBAT["he_armour"] * thick / shell["damage"])
+        return chance + (1 - chance) * COMBAT["stopped"]["he"]
+    outside = COMBAT["stopped"].get(kind, 0)
     need, fade = 0, 0
     for what, thick, cos, gap in way:
         cost = thick if what.startswith("track") else plate(thick, cos, kind, calibre)
         if cost is None:
-            return 0
-        need += cost
+            return outside
+        need += cost * (COMBAT["squash"] if kind == "hesh" and what == "spaced" else 1)
         if kind == "heat":
             fade += COMBAT["heat_fade"] * gap
-    return rolled(pen * (1 - fade), need) if fade < 1 else 0
+    chance = rolled(pen * (1 - fade), need) if fade < 1 else 0
+    return chance + (1 - chance) * outside
 
 
 def hit_chance_map(view, shell, calibre, pen):
@@ -617,7 +624,7 @@ def build(tank, cls=None):
         "hp": fit("hp", cls, tier, span("hp", cls, tier)[1] * tons / mid, FIT["hp"]),
         "speed": round(speed), "reverse": round(speed * T["classes"][cls]["reverse"]),
         "power": round(kwt * tons), "hull_turn": round(of("hull_turn", FIT["turn"])),
-        "turret_turn": round(span("turret_turn", cls, tier)[1]),
+        "turret_turn": round(span("turret_turn", cls, tier)[1]), "moving_spread": T["moving_spread"]["value"],
         "view_range": round(span("view", cls, tier)[1]), "concealment": concealment(tank, cls), "guns": guns,
         "modules": {k: max(10, int(round(ref * T["modules"][k] / 10) * 10)) for k in T["modules"] if k in kinds},
     }
@@ -720,10 +727,9 @@ def budget(tank, stats, taken):
     best = 0
     for sh in g["shells"]:
         # All cannons got their lift, so none pays for it.
-        pen = sh["pen"][0] / (lifted(tier) if tank["guns"][0]["kind"] == "cannon" and sh["kind"] != "he" else 1)
+        pen = sh["pen"][0] / (lifted(tier) if tank["guns"][0]["kind"] == "cannon" and sh["kind"] not in ("he", "hesh") else 1)
         share = mix(reference_open(w["reference_front"], tier, pen), reference_open(w["reference_side"], tier, pen))
-        if sh["kind"] == "he":
-            share += (1 - share) * COMBAT["he_stopped"] * .6
+        share += (1 - share) * COMBAT["stopped"].get(sh["kind"], 0)
         best = max(best, share * sh["damage"] / s["damage"])
     usual_hit = mix(reference_open(w["reference_front"], tier, ref["pen"]), reference_open(w["reference_side"], tier, ref["pen"]))
     for i, x in enumerate(stats["guns"]):
@@ -765,7 +771,7 @@ def settle(tank, stats, taken):
 
 # What the workbench lets one hold: the stats, and those of the main guns.
 HOLD = {
-    "hp": ["hp"], "speed": ["speed", "reverse"], "power": ["power"], "hull_turn": ["hull_turn"], "turret_turn": ["turret_turn"],
+    "hp": ["hp"], "speed": ["speed", "reverse"], "power": ["power"], "hull_turn": ["hull_turn"], "turret_turn": ["turret_turn"], "moving_spread": ["moving_spread"],
     "view_range": ["view_range"], "concealment": ["concealment"], "modules": ["modules"],
 }
 HOLD_GUN = {"reload": ["reload"], "magazine": ["burst", "burst_gap"], "aim_time": ["aim_time"], "dispersion": ["dispersion"], "gun_turn": ["gun_turn"], "ammo": ["ammo"]}
@@ -969,6 +975,21 @@ def check_facts(e):
     return out
 
 
+def more_shells(tank, stats):
+    """The shells of APHE and HESH, by the main shell of the gun."""
+    rules, most = T["shells"], T["shells"]["max_alpha_of_hp"] * T["tiers"]["hp"][stats["tier"] - 1]
+    for i in main_guns(tank):
+        d, shells = tank["guns"][i]["caliber"], stats["guns"][i]["shells"]
+        main = shells[0]
+        if tank["id"] in APHE:
+            r = rules["aphe"]
+            shells.append(shell("aphe", [p * r["pen"] for p in main["pen"]], min(most, main["damage"] * r["damage"]), main["velocity"], main["mass"]))
+        if tank["id"] in HESH:
+            r = rules["hesh"]
+            shells.append(shell("hesh", [d * r["pen_per_calibre"]] * 2, min(most, main["damage"] * r["damage"]), main["velocity"] * r["velocity"],
+                                PHYS["he_mass"] * d ** 3, d * r["radius_per_calibre"]))
+
+
 def ruled(tank, cls, taken):
     """The stats the rules give a tank, without changes made by hand."""
     stats = build(tank, cls)
@@ -1003,6 +1024,7 @@ def ruled(tank, cls, taken):
         for s in stats["guns"][i]["shells"]:
             if s["kind"] in over["pen"]:
                 s["pen"] = [round(over["pen"][s["kind"]] * lifted(stats["tier"]))] * 2
+    more_shells(tank, stats)
     if extra(tank):
         more = math.exp(extra(tank) / 200)
         stats["hp"] = int(round(stats["hp"] * more / 10) * 10)

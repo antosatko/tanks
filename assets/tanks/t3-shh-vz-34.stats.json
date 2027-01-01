@@ -8,6 +8,7 @@
  "power": 56,
  "hull_turn": 32,
  "turret_turn": 14,
+ "moving_spread": 4.2,
  "view_range": 273,
  "concealment": {
   "still": 0.33,
@@ -39,8 +40,8 @@
     {
      "kind": "heat",
      "pen": [
-      50,
-      50
+      48,
+      48
      ],
      "damage": 97,
      "module_damage": 63,

@@ -40,7 +40,7 @@ if str(TOOLS_DIR) not in sys.path:
 ID_RE = re.compile(r"[a-z0-9-]+")
 CLASSES = {"light", "medium", "heavy", "td", "spg"}
 GUN_KINDS = {"cannon", "lmg", "mmg", "hmg", "flame", "rocket"}
-SHELL_KINDS = {"ap", "apcr", "heat", "he", "flame"}
+SHELL_KINDS = {"ap", "apcr", "aphe", "heat", "he", "hesh", "flame"}
 LAYERS = {"main", "spaced"}
 DOCUMENTS = {
     "balance_tables": TOOLS_DIR / "balance_tables.json",
@@ -187,7 +187,7 @@ def validate_tank(id_: str, shape: Any, stats: Any) -> None:
 # to load a tank with 4.5 shells.
 WHOLE = re.compile(r"guns\.\d+\.(burst|ammo)")
 NUMBERS = re.compile(
-    r"hp|speed|reverse|power|hull_turn|turret_turn|view_range|concealment\.(still|moving|fired)|modules\.[a-z-]+"
+    r"hp|speed|reverse|power|hull_turn|turret_turn|moving_spread|view_range|concealment\.(still|moving|fired)|modules\.[a-z-]+"
     r"|guns\.\d+\.(reload|burst|burst_gap|aim_time|dispersion|gun_turn|ammo)"
     r"|guns\.\d+\.shells\.\d+\.(pen\.[01]|damage|module_damage|velocity|radius)"
 )
@@ -247,6 +247,8 @@ def checked_value(path: str, value: Any) -> Any:
         raise WorkbenchError(f"{path} has to be a whole number")
     if value < 0 or (value == 0 and not ZERO.fullmatch(path)) or value > 100000:
         raise WorkbenchError(f"{path} cannot be {value}")
+    if path == "moving_spread" and not 1 <= value <= 6:
+        raise WorkbenchError("The spread at top speed has to be from 1 to 6 times")
     return value
 
 

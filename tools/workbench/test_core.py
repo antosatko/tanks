@@ -41,6 +41,13 @@ class TankFileTests(unittest.TestCase):
         core.validate_tank(self.id, tank["shape"], tank["stats"])
         self.assertEqual(tank["armor"][0]["node"], "hull")
 
+    def test_spread_at_top_speed_is_a_stat(self):
+        core.save_changes({self.id: {"moving_spread": 5.5}})
+        self.assertEqual(core.get_tank(self.id)["stats"]["moving_spread"], 5.5)
+        for bad in (0.9, 6.1, "4"):
+            with self.assertRaises(core.WorkbenchError):
+                core.save_changes({self.id: {"moving_spread": bad}})
+
     def test_tree_keeps_every_tank_once(self):
         good = {"lines": [{"nation": " Poland ", "tanks": [self.id]}], "links": [[self.id, self.id], [self.id, "gone"]]}
         self.assertEqual(core.save_tree(good), {"lines": [{"nation": "Poland", "tanks": [self.id]}], "links": []})

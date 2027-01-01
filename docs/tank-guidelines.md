@@ -181,9 +181,11 @@ guns whose real speed is known:
 | APCR | × 1.2 | × 0.8 | × 1.2 | 37 to 105 mm, from 650 m/s |
 | HEAT | the same at any distance | 1 as main shell, 0.72 on an spg | 0.9 on an spg | recoilless guns, and the spg as second shell |
 | HE | 0.3 × calibre | × 1.3; 1 on an spg | × 0.9; 1 on an spg | from 37 mm; main shell of an spg |
+| APHE | × 0.85 | × 1.15 | 1 | tanks listed in `APHE` in `tools/balance.py` |
+| HESH | 0.9 × calibre | × 1.1 | × 0.85 | tanks listed in `HESH` there |
 
 - HE has a blast radius of 0.03 m per mm of calibre. Where it does not get
-  through, it does half its damage less 1.1 per mm of armour.
+  through, it does 40 % of its damage, and so does APHE. HESH does 55 %, and its radius is 0.02 m per mm.
 - No shell may do more than half the health of the tier's reference tank. With
   the 20 % roll no tank dies to one shell of its own tier.
 - Damage to modules is 0.65 of the damage.
@@ -468,15 +470,16 @@ this on export, and the Armour tab of the workbench can overrule it for each pla
 These are the rules of the simulation. If they change, change `combat` in
 the JSON file and run the tool again.
 
-| Rule | AP | APCR | HEAT | HE |
-|---|---:|---:|---:|---:|
-| Turned towards the plate by | 5° | 2° | 0° | 0° |
-| Bounces off from | 70° | 70° | 85° | never |
+| Rule | AP | APCR | APHE | HEAT | HE | HESH |
+|---|---:|---:|---:|---:|---:|---:|
+| Turned towards the plate by | 5° | 2° | 0° | 0° | 0° | 0° |
+| Bounces off from | 70° | 70° | 65°, and bursts | 85° | never | never |
 
 - AP and APCR over 2 times the plate's thickness turn in further, by
   1.4 × calibre ÷ (2 × thickness). Over 3 times they never bounce.
 - A track costs a shell 2 mm and 1 mm more for each tier: 3 at tier 1, 12 at tier 10. HEAT loses half its penetration per metre behind
-  the first thing it strikes. HE goes off on the first thing it strikes.
+  the first thing it strikes. HE goes off on the first thing it strikes. Spaced plates
+  count for three quarters against HESH.
 - Penetration and damage stray by up to 20 %, mostly much less.
 
 ## 7. Matches of mixed tiers
@@ -490,7 +493,7 @@ Admins may allow any tiers and any spread. These limits keep that playable:
 | Side plates | at most 0.65 × the tier's penetration | A gun two tiers lower still gets through a flank. |
 | Damage per shot | at most half the tier's reference health | Nobody of the same tier dies to one shell. |
 | View range, turning, speed | grow by a third or less over all ten tiers | A low tank can still scout, flank and capture. |
-| HE | half damage even where it does not get through | There is always something to shoot. |
+| HE | 40 % of the damage even where it does not get through | There is always something to shoot. |
 
 What a gap in tiers does, from duels of all tanks of today at 150 m (middle
 values, in seconds):

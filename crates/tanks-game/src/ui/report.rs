@@ -96,6 +96,8 @@ fn shell(kind: ShellKind) -> &'static str {
         ShellKind::Heat => "HEAT",
         ShellKind::He => "HE",
         ShellKind::Flame => "flame",
+        ShellKind::Aphe => "APHE",
+        ShellKind::Hesh => "HESH",
         #[allow(unreachable_patterns)]
         _ => "shell",
     }

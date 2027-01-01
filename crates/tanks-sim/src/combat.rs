@@ -31,12 +31,18 @@ fn chance(kind: ModuleKind) -> f32 {
     }
 }
 
-/// What high explosive that bursts on a plate of `thick` mm does behind it.
-fn outside(s: &Shell, thick: f32) -> f32 {
-    match s.stats.kind {
-        ShellKind::He => (s.stats.damage * 0.5 - 1.1 * thick).max(0.0),
-        _ => 0.0,
+/// The share of its damage that a shell does when it bursts on armour it does not
+/// get through, however thick.
+pub fn burst(kind: ShellKind) -> f32 {
+    match kind {
+        ShellKind::He | ShellKind::Aphe => 0.4,
+        ShellKind::Hesh => 0.55,
+        ShellKind::Ap | ShellKind::Apcr | ShellKind::Heat | ShellKind::Flame => 0.0,
     }
+}
+
+fn outside(s: &Shell) -> f32 {
+    s.stats.damage * burst(s.stats.kind)
 }
 
 #[derive(Clone, Debug)]
@@ -177,7 +183,11 @@ impl Battle {
         let flown = s.from.distance(start) + distance;
         let roll = 1.0 + STRAY * self.dice.bell();
         let pen = armor::pen_at(&s.stats, flown) * s.vigor * roll;
-        let out = armor::resolve(&met, dir, s.stats.kind, s.caliber, pen);
+        let mut out = armor::resolve(&met, dir, s.stats.kind, s.caliber, pen);
+        // What has a filling bursts where others glance off.
+        if out.verdict == Verdict::Bounced && burst(s.stats.kind) > 0.0 {
+            out.verdict = Verdict::Stopped;
+        }
         if out.verdict == Verdict::Missed && out.modules.is_empty() {
             return None;
         }
@@ -226,12 +236,7 @@ impl Battle {
             log.strike(blow);
             if hit != Hit::Pierced && s.stats.kind != ShellKind::Flame {
                 // High explosive does some harm all the same.
-                let done = if hit == Hit::Stopped {
-                    outside(s, out.thick)
-                } else {
-                    0.0
-                };
-                let amount = (s.stats.damage - done) * self.rules.damage_scale;
+                let amount = (s.stats.damage - outside(s)) * self.rules.damage_scale;
                 log.blocked += amount;
                 self.events.push(Event::Blocked {
                     tank: i as u8,
@@ -282,8 +287,8 @@ impl Battle {
                 Some(true)
             }
             Verdict::Stopped => {
-                if s.stats.kind == ShellKind::He {
-                    self.hurt(i, outside(s, out.thick), s.by, Reason::Shell);
+                if burst(s.stats.kind) > 0.0 {
+                    self.hurt(i, outside(s), s.by, Reason::Shell);
                     self.blast(s, pos, Some(i));
                 }
                 Some(false)
@@ -304,7 +309,7 @@ impl Battle {
     /// High explosive going off near tanks. `struck` already had its share.
     fn blast(&mut self, s: &Shell, pos: Vec3, struck: Option<usize>) {
         let radius = s.stats.radius;
-        if s.stats.kind != ShellKind::He || radius <= 0.0 {
+        if burst(s.stats.kind) <= 0.0 || radius <= 0.0 {
             return;
         }
         for i in 0..self.vehicles.len() {
@@ -340,7 +345,8 @@ impl Battle {
                 continue;
             }
             let share = 1.0 - distance / radius;
-            let amount = s.stats.damage * 0.5 * share - 1.1 * thick;
+            // A near miss never does more than a hit.
+            let amount = (s.stats.damage * 0.5 * share - 1.1 * thick).min(outside(s));
             self.hurt(i, amount, s.by, Reason::Shell);
             if share > 0.5 {
                 let side = self.vehicles[i]
@@ -580,8 +586,30 @@ mod tests {
         let b = shot_at(ShellKind::He, 1.0, 1.0);
         let (done, blocked) = told(&b);
         let full = b.vehicles[1].shell(0).damage;
-        assert!(blocked >= full / 2.0);
+        assert!((done - full * 0.4).abs() < 0.01, "{done} of {full}");
         assert!((done + blocked - full).abs() < 0.01);
+    }
+
+    #[test]
+    fn what_bursts_outside_does_its_share_whatever_the_armour() {
+        for (kind, share) in [
+            (ShellKind::He, 0.4),
+            (ShellKind::Aphe, 0.4),
+            (ShellKind::Hesh, 0.55),
+        ] {
+            // Stopped by a little, and by far.
+            for pen in [1.0, 40.0] {
+                let b = shot_at(kind, pen, 1.0);
+                let full = b.vehicles[1].shell(0).damage;
+                let done = told(&b).0;
+                assert!((done - full * share).abs() < 0.01, "{kind:?}: {done} of {full}");
+            }
+            // HE always goes off on the first thing it meets, here a mudguard.
+            if kind != ShellKind::He {
+                let b = shot_at(kind, 2000.0, 1.0);
+                assert!(told(&b).1 == 0.0, "{kind:?} gets through");
+            }
+        }
     }
 
     #[test]

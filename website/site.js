@@ -3,7 +3,8 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const CLASS = { light: ["Light tank", "Light tanks"], medium: ["Medium tank", "Medium tanks"], heavy: ["Heavy tank", "Heavy tanks"], td: ["Tank destroyer", "Tank destroyers"], spg: ["Artillery", "Artillery"] };
   const JOB = { light: "Fast, sees far, hides well. Thin armour.", medium: "A bit of everything. Good at changing places.", heavy: "Thick armour and hard hits. Slow.", td: "The best guns of a tier, often without a turret.", spg: "Large, slow shells that fall from above. Weak when found." };
-  const SHELL = { ap: "Armour-piercing", apcr: "Hard core", heat: "Shaped charge", he: "High explosive" };
+  const SHELL = { ap: "Armour-piercing", apcr: "Hard core", heat: "Shaped charge", he: "High explosive", aphe: "Armour-piercing with a filling", hesh: "Squash head" };
+  const BURSTS = ["he", "hesh"]; // What the armour viewer does not show.
   const GUN = { cannon: "gun", autocannon: "autocannon", hmg: "heavy machine gun", mmg: "machine gun", lmg: "machine gun" };
   const PART = { engine: "Engine", ammo: "Ammunition", fuel: "Fuel tank", "turret-ring": "Turret ring", gun: "Gun", optics: "Optics", "track-l": "Left track", "track-r": "Right track" };
   const num = (x, d = 0) => Number(x).toLocaleString("en", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -54,7 +55,7 @@
     $("tank").innerHTML = `<section class="band"><p style="margin-top:0"><a href="#tanks">All tanks</a></p><div class="top"><div><h1>${esc(t.name)}</h1><p class="lead" style="font-weight:600">Tier ${t.tier} ${CLASS[t.class][0].toLowerCase()}</p><p class="lead">${esc(t.about)}</p>${t.why ? `<p class="soft">Class: ${esc(t.why)}</p>` : ""}</div><img src="img/${esc(t.id)}.webp" alt="${esc(t.name)} from the front left"></div></section>
 <section class="band field"><h2>In numbers</h2><div class="keys">${keys.map(([a, b, f]) => `<div><b class="big">${b}</b>${a}${f && best(t, f) ? "<br><span>Best of its tier</span>" : ""}</div>`).join("")}</div></section>
 <section class="band"><h2>Where a shell gets through</h2><p>Drag to turn the tank, point at a plate to test it. Every colour is for a shell coming straight from where you look, at 100 m. Grey parts have no hull or turret behind them, so a hit there takes no health.</p>
-<div class="tools"><select id="foe" aria-label="Gun that fires">${foes.flatMap(o => o.guns.map((x, i) => [o, x, i])).filter(([, x, i]) => i === 0 && x.shells.some(s => s.kind !== "he")).map(([o]) => `<option value="${esc(o.id)}">${esc(o.name)}, tier ${o.tier}</option>`).join("")}</select><select id="round" aria-label="Shell"></select><button data-look="0">Front</button><button data-look="-1.5708">Side</button><button data-look="3.1416">Rear</button><button data-zoom=".8" aria-label="Closer">+</button><button data-zoom="1.25" aria-label="Farther">−</button></div>
+<div class="tools"><select id="foe" aria-label="Gun that fires">${foes.flatMap(o => o.guns.map((x, i) => [o, x, i])).filter(([, x, i]) => i === 0 && x.shells.some(s => !BURSTS.includes(s.kind))).map(([o]) => `<option value="${esc(o.id)}">${esc(o.name)}, tier ${o.tier}</option>`).join("")}</select><select id="round" aria-label="Shell"></select><button data-look="0">Front</button><button data-look="-1.5708">Side</button><button data-look="3.1416">Rear</button><button data-zoom=".8" aria-label="Closer">+</button><button data-zoom="1.25" aria-label="Farther">−</button></div>
 <canvas id="stage" tabindex="0" aria-label="Armour of the tank in 3D; arrow keys turn it"></canvas><div class="scale"></div><div class="ends"><span>Red: gets through</span><span>Blue: stopped or bounces</span></div><p class="out" id="spot" aria-live="polite">Loading the armour…</p>
 <p class="soft">Main plates of the hull: front ${num(t.plates.front)} mm, side ${num(t.plates.side)} mm, rear ${num(t.plates.rear)} mm. The usual gun of its tier gets through ${Math.round(t.open.front * 100)}% of the front and ${Math.round(t.open.side * 100)}% of the side. A shaped charge also fades in the gap behind skirts; pointing at a plate counts that, the colours do not.</p></section>
 <section class="band field"><h2>${t.guns.length > 1 ? "Guns" : "Gun"}</h2>${t.guns.map((g, i) => gunBlock(t, g, i)).join("")}</section>
@@ -63,7 +64,7 @@
 <div class="pager" style="margin-top:40px">${prev ? `<a href="#${esc(prev.id)}">Previous: ${esc(prev.name)}</a>` : "<span></span>"}${next ? `<a href="#${esc(next.id)}">Next: ${esc(next.name)}</a>` : ""}</div></section>`;
     const foe = $("foe"), round = $("round"), other = foes.find(o => o.tier === t.tier && o !== t && o.guns[0].shells[0].kind === "ap") || foes.find(o => o !== t && o.guns[0].shells[0].kind === "ap");
     if (other) foe.value = other.id;
-    const rounds = () => { const o = byId[foe.value]; round.innerHTML = o.guns[0].shells.map((s, i) => s.kind === "he" ? "" : `<option value="${i}">${SHELL[s.kind]}, ${s.pen[0]} mm</option>`).join(""); aim(); };
+    const rounds = () => { const o = byId[foe.value]; round.innerHTML = o.guns[0].shells.map((s, i) => BURSTS.includes(s.kind) ? "" : `<option value="${i}">${SHELL[s.kind]}, ${s.pen[0]} mm</option>`).join(""); aim(); };
     const aim = () => { const o = byId[foe.value], s = o.guns[0].shells[round.value]; viewer?.shell({ kind: s.kind, pen: s.pen[0] }, o.mounts[0].caliber); };
     foe.onchange = rounds; round.onchange = aim; rounds();
     const say = (r, s) => {

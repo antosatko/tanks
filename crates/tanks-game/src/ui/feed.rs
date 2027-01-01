@@ -155,7 +155,12 @@ fn reason(
             format!("It struck at a slant of {slant:.0}°. Hit it more squarely.")
         }
         Hit::Bounced => "It struck at too much of a slant. Hit it more squarely.".into(),
-        _ if kind == ShellKind::He => "High explosive burst outside. Use it on thin armour.".into(),
+        _ if matches!(kind, ShellKind::He | ShellKind::Hesh) => {
+            "It burst outside and did part of its damage. It does all of it on thin armour.".into()
+        }
+        _ if out.verdict == armor::Verdict::Bounced => {
+            format!("It struck at a slant of {slant:.0}° and burst outside. Hit it more squarely.")
+        }
         _ if need > pen => {
             format!(
                 "{need:.0} mm of armour, your {} goes through {pen:.0}. Aim at a thinner place.",

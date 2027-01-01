@@ -239,6 +239,10 @@ fn figures(tank: &Tank) -> Vec<(String, String)> {
             stats.hull_turn, stats.turret_turn
         ),
     );
+    add(
+        "Spread at top speed",
+        format!("{:.1} times wider", stats.moving_spread),
+    );
     let c = &stats.concealment;
     let share = |v: f32| (v * 100.0).round();
     add(
@@ -299,6 +303,8 @@ pub fn shell(kind: ShellKind) -> &'static str {
         ShellKind::Heat => "HEAT",
         ShellKind::He => "HE",
         ShellKind::Flame => "Flame",
+        ShellKind::Aphe => "APHE",
+        ShellKind::Hesh => "HESH",
     }
 }
 
@@ -309,5 +315,7 @@ fn shell_tip(kind: ShellKind) -> &'static str {
         ShellKind::Heat => tips::HEAT,
         ShellKind::He => tips::HE,
         ShellKind::Flame => tips::FLAME,
+        ShellKind::Aphe => tips::APHE,
+        ShellKind::Hesh => tips::HESH,
     }
 }

@@ -102,6 +102,7 @@ fn tank() -> Arc<Tank> {
         power: 220.0,
         hull_turn: 40.0,
         turret_turn: 35.0,
+        moving_spread: 4.2,
         view_range: 350.0,
         concealment: Concealment {
             still: 0.2,
@@ -348,5 +349,27 @@ fn twin_machine_guns_fire_together_and_twin_cannons_in_turn() {
         assert!(v.pull(0, DT, true));
         v.kick(0);
         assert_eq!(v.pull(1, DT, true), together, "{kind:?}");
+    }
+}
+
+#[test]
+fn top_speed_widens_the_aim_as_the_tank_says() {
+    let b = battle(BotSkill::Normal, 7);
+    let ground = Ground::new(map());
+    for wide in [1.0, 3.0, 4.2] {
+        let mut v = b.vehicles[0].clone();
+        Arc::make_mut(&mut v.tank).stats.moving_spread = wide;
+        let top = v.tank.stats.speed / 3.6;
+        v.input.throttle = 1.0;
+        v.input.aim = v.center() + v.bore(0) * 1e5;
+        let start = v.body.clone();
+        // Long enough for the aim to close as far as driving lets it.
+        for _ in 0..(12.0 / DT) as usize {
+            v.body = start.clone();
+            v.body.speed = top;
+            v.step(&ground, DT);
+        }
+        let bloom = v.guns[0].bloom;
+        assert!((bloom - wide).abs() < 0.1, "{bloom} and not {wide}");
     }
 }

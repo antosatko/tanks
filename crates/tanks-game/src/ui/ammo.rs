@@ -68,6 +68,8 @@ pub fn shell_icon(kind: ShellKind) -> &'static str {
         ShellKind::Heat => "heat",
         ShellKind::He => "he",
         ShellKind::Flame => "flame",
+        ShellKind::Aphe => "aphe",
+        ShellKind::Hesh => "hesh",
     }
 }
 

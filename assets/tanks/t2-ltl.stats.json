@@ -8,6 +8,7 @@
  "power": 70,
  "hull_turn": 50,
  "turret_turn": 43,
+ "moving_spread": 4.2,
  "view_range": 329,
  "concealment": {
   "still": 0.36,
@@ -27,8 +28,8 @@
     {
      "kind": "ap",
      "pen": [
-      51,
-      40
+      48,
+      38
      ],
      "damage": 30,
      "module_damage": 15,

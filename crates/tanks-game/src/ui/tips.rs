@@ -22,7 +22,11 @@ pub const APCR: &str = "APCR: a hard core. Faster and pierces more, but does les
 pub const HEAT: &str = "HEAT, a shaped charge: pierces much, and just as much far away. Skirts and tracks \
     set it off too early.";
 pub const HE: &str = "HE, high explosive: hardly pierces, but bursts on whatever it hits and hurts what is \
-    near. Best against thin armour.";
+    near. Armour it cannot pierce still lets part of the damage through, however thick.";
+pub const APHE: &str = "APHE, armour piercing with a filling: pierces less than AP and is worse against slopes, but \
+    does more damage. Where it does not get through it bursts outside, like HE.";
+pub const HESH: &str = "HESH, a squash head: pierces more than HE, skirts hardly hinder it, and it hurts most of all \
+    where it does not get through. Once through, it does less than HE.";
 pub const FLAME: &str = "Flame: reaches only 75 m. Slopes do not matter to it, thick armour lets little \
     through, and it can set a tank on fire.";
 pub const TIER: &str =

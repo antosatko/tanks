@@ -172,9 +172,9 @@ impl Dice {
     }
 
     /// How far a shot strays, as a share of the aim's radius: half of them stay within
-    /// about a tenth of it, and few come near the edge.
+    /// about a sixth of it, and few come near the edge.
     pub fn stray(&mut self) -> f32 {
-        self.bell().abs().min(1.0).powf(1.5)
+        self.bell().abs().min(1.0).powf(1.25)
     }
 }
 
@@ -188,8 +188,8 @@ mod tests {
         let shots: Vec<f32> = (0..100_000).map(|_| dice.stray()).collect();
         let within = |r: f32| shots.iter().filter(|s| **s <= r).count() as f32 / 1e5;
         assert!(shots.iter().all(|s| (0.0..=1.0).contains(s)));
-        assert!((0.45..0.55).contains(&within(0.11)), "{}", within(0.11));
-        assert!(within(1.0 / 3.0) > 0.8, "{}", within(1.0 / 3.0));
+        assert!((0.45..0.55).contains(&within(0.16)), "{}", within(0.16));
+        assert!(within(1.0 / 3.0) > 0.75, "{}", within(1.0 / 3.0));
         assert!(within(0.75) < 0.999);
     }
 }

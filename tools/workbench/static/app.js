@@ -1,7 +1,7 @@
 "use strict";
 const $ = s => document.querySelector(s);
 const CLASSES = { light: "Light", medium: "Medium", heavy: "Heavy", td: "Tank destroyer", spg: "Artillery" };
-const SHELLS = { ap: "AP", apcr: "APCR", heat: "HEAT", he: "HE", flame: "Flame" };
+const SHELLS = { ap: "AP", apcr: "APCR", aphe: "APHE", heat: "HEAT", he: "HE", hesh: "HESH", flame: "Flame" };
 const GUNS = { cannon: "cannon", lmg: "light machine gun", mmg: "machine gun", hmg: "heavy machine gun", flame: "flamethrower", rocket: "rocket launcher" };
 const MODULES = { engine: "Engine", ammo: "Ammo rack", fuel: "Fuel tank", "turret-ring": "Turret ring", gun: "Gun", optics: "Optics", "track-l": "Left track", "track-r": "Right track" };
 
@@ -9,6 +9,7 @@ const MODULES = { engine: "Engine", ammo: "Ammo rack", fuel: "Fuel tank", "turre
 const FIELDS = {
   hp: ["Health", "HP", 10, 1], view_range: ["View range", "m", 5, 1], "concealment.still": ["Hiding, standing still", "", .01, 1, "0.3: seen from 70% of the enemy's view range"], "concealment.moving": ["Hiding on the move", "", .01, 1], "concealment.fired": ["Hiding after a shot", "", .01, 1], speed: ["Top speed", "km/h", 1, 1], reverse: ["Reverse speed", "km/h", 1, 1],
   power: ["Engine power", "kW", 5, 1, "Climbing and getting up to speed"], hull_turn: ["Hull turning", "°/s", 1, 1], turret_turn: ["Turret turning", "°/s", 1, 1],
+  moving_spread: ["Spread at top speed", "times", .1, -1, "How many times wider the aim is at top speed than standing still, 1 to 6. Turning the hull widens it too"],
   reload: ["Reload", "s", .1, -1, "Whole cycle, the shots of a magazine included"], burst: ["Shots in the magazine", "", 1, 1, "1 is an ordinary gun"], burst_gap: ["Time between shots", "s", .1, -1, "Within one magazine"],
   aim_time: ["Aiming time", "s", .1, -1], dispersion: ["Spread at 100 m", "m", .01, -1, "Smaller is more accurate"], gun_turn: ["Raising and lowering", "°/s", 1, 1], ammo: ["Shells carried", "", 1, 1],
   "pen.0": ["Piercing at 100 m", "mm", 1, 1], "pen.1": ["Piercing at 500 m", "mm", 1, 1], damage: ["Damage", "HP", 1, 1], module_damage: ["Module damage", "HP", 1, 1], velocity: ["Speed", "m/s", 10, 1], radius: ["Blast radius", "m", .1, 1],
@@ -252,12 +253,14 @@ function tankPage(page, id, tab = "stats") {
   document.onkeyup = e => { if (e.target.closest?.("input,select,textarea") || e.ctrlKey || e.altKey) return; const d = { "[": -1, "]": 1 }[e.key]; if (d) location.hash = `#/tank/${same[(at + d + same.length) % same.length].id}/${tab}`; };
 }
 // A new shell for a gun, from its first one, by the ratios of tools/balance_tables.json.
-const FIRST = { ap: [1, 1, 1, 1], heat: [1, .9, .9, .8], apcr: [1.2, .8, 1.2, .65] };
+const FIRST = { ap: [1, 1, 1, 1], heat: [1, .9, .9, .8], apcr: [1.2, .8, 1.2, .65], aphe: [.85, 1.15, 1, 1], hesh: [0, 1.1, .85, .85] };
+// Shells that burst go by the calibre: millimetres pierced and metres of blast for each of it.
+const BURSTS = { he: [.3, .03], hesh: [.9, .02] };
 function newShell(kind, gun, shells) {
-  const from = shells.find(s => ["ap", "heat", "apcr"].includes(s.kind)), r = Math.round, mm = gun.caliber, a = from || shells[0];
+  const from = shells.find(s => ["ap", "heat", "apcr", "aphe"].includes(s.kind)), r = Math.round, mm = gun.caliber, a = from || shells[0];
   const of = from ? FIRST[from.kind] : [1, 1.3, .9, .85], to = FIRST[kind] || [0, 1.3, .9, .85], x = to.map((v, i) => v / of[i]);
   const damage = Math.max(1, r(a.damage * x[1])), out = { kind, pen: [], damage, module_damage: Math.max(1, r(damage * .65)), velocity: r(a.velocity * x[2]), mass: +(a.mass * x[3]).toPrecision(3), radius: 0 };
-  if (kind === "he") { out.pen = Array(2).fill(Math.max(1, r(mm * .3))); out.radius = +(mm * .03).toFixed(1); }
+  if (BURSTS[kind]) { const [pen, blast] = BURSTS[kind]; out.pen = Array(2).fill(Math.max(1, r(mm * pen))); out.radius = +(mm * blast).toFixed(1); }
   // Without a piercing shell to go by, the usual gun of the tier says how much it pierces.
   else { const pens = from ? from.pen.map(p => p * x[0]) : [1, .87].map(v => v * gun.usual * to[0]); out.pen = kind === "heat" ? [r(pens[0]), r(pens[0])] : pens.map(p => r(p)); }
   return out;
@@ -284,7 +287,7 @@ const HELD = {
   hp: ["Health", ["hp"]], reload: ["Reload", ["guns.0.reload"]], damage: ["Damage", ["guns.0.shells.0.damage"]], pen: ["Piercing", ["guns.0.shells.0.pen.0"]],
   shells: ["Kinds of shells", ["guns.0.shells"]], magazine: ["Magazine", ["guns.0.burst", "guns.0.burst_gap"]], ammo: ["Shells carried", ["guns.0.ammo"]],
   aim_time: ["Aiming time", ["guns.0.aim_time"]], dispersion: ["Spread at 100 m", ["guns.0.dispersion"]], gun_turn: ["Raising and lowering", ["guns.0.gun_turn"]], other_guns: ["Other guns", []],
-  speed: ["Speed", ["speed", "reverse"]], power: ["Engine power", ["power"]], hull_turn: ["Hull turning", ["hull_turn"]], turret_turn: ["Turret turning", ["turret_turn"]],
+  speed: ["Speed", ["speed", "reverse"]], power: ["Engine power", ["power"]], hull_turn: ["Hull turning", ["hull_turn"]], turret_turn: ["Turret turning", ["turret_turn"]], moving_spread: ["Spread at top speed", ["moving_spread"]],
   view_range: ["View range", ["view_range"]], concealment: ["Hiding", ["concealment.still", "concealment.moving", "concealment.fired"]], modules: ["Health of the modules", []],
 };
 // What was chosen by hand for a tank, each with the values made by hand it was chosen for,
@@ -348,7 +351,7 @@ function balanceTab(body, t) {
 const legend = () => h("p.legend", h("i"), "One mark for every other tank of the tier. Point at it for the name.");
 function statsTab(body, t) {
   const f = k => field(t, [k], k);
-  body.append(legend(), h("section", h("h2", "Staying alive"), f("hp")), h("section", h("h2", "Seeing and hiding"), ["view_range", "concealment.still", "concealment.moving", "concealment.fired"].map(f)), h("section", h("h2", "Driving"), ["speed", "reverse", "power", "hull_turn", t.stats.turret_turn ? "turret_turn" : null].filter(Boolean).map(f)),
+  body.append(legend(), h("section", h("h2", "Staying alive"), f("hp")), h("section", h("h2", "Seeing and hiding"), ["view_range", "concealment.still", "concealment.moving", "concealment.fired"].map(f)), h("section", h("h2", "Driving"), ["speed", "reverse", "power", "hull_turn", t.stats.turret_turn ? "turret_turn" : null, "moving_spread"].filter(Boolean).map(f)),
     h("details", h("summary", "Health of the modules"), Object.keys(t.stats.modules).map(m => field(t, [`modules.${m}`], m))));
 }
 function gunsTab(body, t) {
@@ -379,7 +382,7 @@ function gunsTab(body, t) {
       if (!choice) return;
       const rule = retyped(t, `guns.${i}.shells`) ? undefined : t.edits[`guns.${i}.shells`]?.[0];
       const has = Array.from({ length: count }, (_, k) => get(t.id, `guns.${i}.shells.${k}.kind`)), pens = ALIKE(t).map(o => base(o.id, "guns.0.shells.0")).filter(s => s.kind === "ap").map(s => s.pen[0]).sort((a, b) => a - b);
-      add.replaceChildren(...(count >= MOST ? [h("small", main ? "Three shells are the most, on the keys 1 to 3." : "Three shells are the most.")] : ["Add", ...["ap", "apcr", "heat", "he"].filter(k => !has.includes(k)).map(k => h("button", { onclick: () => setShells(t, group, l => [...l, newShell(k, { caliber: g.caliber, usual: pens[pens.length >> 1] || g.caliber * 2 }, l)]) }, `+ ${SHELLS[k]}`))]),
+      add.replaceChildren(...(count >= MOST ? [h("small", main ? "Three shells are the most, on the keys 1 to 3." : "Three shells are the most.")] : ["Add", ...["ap", "apcr", "aphe", "heat", "he", "hesh"].filter(k => !has.includes(k)).map(k => h("button", { onclick: () => setShells(t, group, l => [...l, newShell(k, { caliber: g.caliber, usual: pens[pens.length >> 1] || g.caliber * 2 }, l)]) }, `+ ${SHELLS[k]}`))]),
         ...(rule && !same(rule, get(t.id, `guns.${i}.shells`)) ? [h("button.link.mine", { onclick: () => setShells(t, group, () => structuredClone(rule)) }, `✎ yours, rules say ${brief(rule)}`)] : []));
     };
     watch(draw);
@@ -500,7 +503,7 @@ let finished = () => {};
 
 // Whether results from before the last archiving count, too.
 const withOld = on => { if (on !== undefined) localStorage.setItem("archive", on ? "1" : "0"); return localStorage.getItem("archive") !== "0"; };
-const COLUMNS = [["hp", "hp", 10], ["speed", "speed", 1], ["reload", "guns.0.reload", .1], ["damage", "guns.0.shells.0.damage", 1], ["pen.0", "guns.0.shells.0.pen.0", 1], ["aim_time", "guns.0.aim_time", .1], ["dispersion", "guns.0.dispersion", .01], ["hull_turn", "hull_turn", 1], ["view_range", "view_range", 5]];
+const COLUMNS = [["hp", "hp", 10], ["speed", "speed", 1], ["reload", "guns.0.reload", .1], ["damage", "guns.0.shells.0.damage", 1], ["pen.0", "guns.0.shells.0.pen.0", 1], ["aim_time", "guns.0.aim_time", .1], ["dispersion", "guns.0.dispersion", .01], ["moving_spread", "moving_spread", .1], ["hull_turn", "hull_turn", 1], ["view_range", "view_range", 5]];
 const picks = { tier: 1, kind: "all", sort: "damage a minute", down: true };
 function comparePage(page, tier) {
   if (tier) picks.tier = +tier;

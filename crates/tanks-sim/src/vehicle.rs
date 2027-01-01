@@ -367,7 +367,11 @@ impl Vehicle {
 
         // The aim widens by moving and turning, and settles otherwise.
         let speed = self.body.speed.abs() / (tank.stats.speed / 3.6);
-        let moved = 3.0 * speed.min(1.0) + 2.5 * self.body.spin.abs() / 0.7 + turned;
+        // What top speed adds, so that the aim is `moving_spread` times as wide at it.
+        let full = (tank.stats.moving_spread.powi(2) - 1.0).max(0.0).sqrt();
+        // Turning by 48 degrees a second is as bad as top speed.
+        let driven = speed.min(1.0) + self.body.spin.abs() / 0.84;
+        let moved = full * driven + turned;
         let moved = moved * tank.perks.steady;
         for (gun, stats) in self.guns.iter_mut().zip(&tank.stats.guns) {
             let floor = (1.0 + moved * moved).sqrt().min(WIDEST);

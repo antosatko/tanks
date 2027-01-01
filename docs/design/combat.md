@@ -9,6 +9,9 @@ code for tracers and for the colour of the aiming ring.
 Shells fall at 9.81 m/s² and lose 6% of their speed per second. A shot strays
 within the aiming ring, mostly near its middle.
 
+Driving and turning the hull widen the ring: at top speed it is `moving_spread` times as
+wide as at a stand (4.2 for every tank by the rules; the workbench can change it), never more than 6 times.
+
 ## Armour
 
 A tank is a set of flat plates in mm, `main` around the body and `spaced` for
@@ -21,16 +24,20 @@ skirts and mudguards. The angle between shell and plate makes it thicker:
 | APCR | 2° | 70° | no |
 | HEAT | 0° | 85° | yes, then loses half its penetration per metre |
 | HE | 0° | never | yes |
+| APHE | 0° | 65°, where it bursts instead | no |
+| HESH | 0° | never | no, and such plates count for 75% |
 
-- AP and APCR over 2 times as wide as the plate turn towards it more; over 3
+- AP, APCR and APHE over 2 times as wide as the plate turn towards it more; over 3
   times, they cannot bounce.
 - A track costs a shell 2 mm and 1 more for each tier of the tank, and takes the hit.
 - A shell through spaced plates alone hurts the tank if it then comes to the inner
   side of a `main` plate: it is inside. Through a mudguard it flies on.
 - Penetration falls with distance. It and damage vary by up to 20%.
 - After a bounce a shell keeps half its speed and 60% of its penetration.
-- HE that does not pierce does half its damage less 1.1 per mm of the plate, and hurts
-  whatever stands within its radius.
+- HE and APHE that do not pierce do 40% of their damage and HESH 55%, however thick the
+  plate (`burst` in `combat.rs`).
+- HE and HESH also hurt whatever else stands within their radius: up to half the damage, less with
+  the distance and by 1.1 per mm of armour, and never more than a hit that does not pierce.
 
 ## Modules
 

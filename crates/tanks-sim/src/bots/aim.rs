@@ -6,7 +6,7 @@ use super::{Mind, Skill, groups};
 use crate::{
     armor::{self, Node, Verdict},
     battle::Battle,
-    combat::SEEP,
+    combat::{SEEP, burst},
     geom::Dice,
     gunnery,
     vehicle::{Input, Vehicle},
@@ -27,7 +27,7 @@ pub struct Mark {
 
 /// The share of a shell's damage expected at `at`: the middle of the aim and
 /// four places round it, as wide as shots scatter. High explosive counts when
-/// it is stopped too, since it still does half its damage less the plate.
+/// it is stopped too, since it still does some of its damage.
 fn worth(me: &Vehicle, target: &Vehicle, from: Vec3, at: Vec3, shell: u8) -> f32 {
     let shells = &me.tank.stats.guns[0].shells;
     let stats = &shells[(shell as usize).min(shells.len() - 1)];
@@ -56,18 +56,14 @@ fn worth(me: &Vehicle, target: &Vehicle, from: Vec3, at: Vec3, shell: u8) -> f32
             Verdict::Pierced => near.clamp(0.3, 1.0),
             Verdict::Stopped => {
                 let pierce = near.clamp(0.0, 0.3);
-                if stats.kind == ShellKind::He {
-                    // A stopped HE shell still does half its damage less 1.1
-                    // per mm of the plate that stopped it (combat.rs).
-                    let blast = (0.5 - 1.1 * out.thick / stats.damage.max(1.0)).max(0.0);
-                    pierce + (1.0 - pierce) * blast
-                } else if stats.kind == ShellKind::Flame {
+                if stats.kind == ShellKind::Flame {
                     SEEP
                 } else {
-                    pierce
+                    pierce + (1.0 - pierce) * burst(stats.kind)
                 }
             }
-            _ => 0.0,
+            Verdict::Bounced => burst(stats.kind),
+            Verdict::Missed => 0.0,
         };
         sum += share * if i == 0 { 2.0 } else { 1.0 };
     }
@@ -106,11 +102,14 @@ fn wreck_between(battle: &Battle, from: Vec3, at: Vec3) -> bool {
 /// shell throws away what is loaded, or the loading done so far.
 fn value(me: &Vehicle, mark: &Mark) -> f32 {
     let gun = &me.guns[0];
+    // Shells of one gun do not all do the same damage.
+    let shells = &me.tank.stats.guns[0].shells;
+    let worth = mark.worth * shells[mark.shell as usize].damage / shells[0].damage.max(1.0);
     if mark.shell == gun.shell {
-        return mark.worth;
+        return worth;
     }
     let lost = (me.tank.stats.guns[0].reload - gun.reload).max(0.0);
-    mark.worth * 0.8 / (1.0 + lost / 20.0)
+    worth * 0.8 / (1.0 + lost / 20.0)
 }
 
 /// The best place on `target` to aim at from `from`, looking at `tries` plates.
