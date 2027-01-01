@@ -2,13 +2,13 @@
  "id": "t5-105-mm-shh-14-3-540-lp",
  "tier": 5,
  "class": "spg",
- "hp": 750,
- "speed": 46,
+ "hp": 710,
+ "speed": 42,
  "reverse": 13,
  "power": 303,
  "hull_turn": 32,
  "turret_turn": 15,
- "view_range": 310,
+ "view_range": 299,
  "concealment": {
   "still": 0.22,
   "moving": 0.09,
@@ -16,11 +16,11 @@
  },
  "guns": [
   {
-   "reload": 12.8,
+   "reload": 9.4,
    "burst": 1,
    "burst_gap": 0,
-   "aim_time": 2.3,
-   "dispersion": 0.48,
+   "aim_time": 4.4,
+   "dispersion": 0.58,
    "gun_turn": 12,
    "ammo": 20,
    "shells": [
@@ -37,15 +37,15 @@
      "radius": 3.1
     },
     {
-     "kind": "ap",
+     "kind": "heat",
      "pen": [
-      115,
-      101
+      111,
+      111
      ],
-     "damage": 281,
-     "module_damage": 183,
-     "velocity": 617,
-     "mass": 16.9,
+     "damage": 210,
+     "module_damage": 137,
+     "velocity": 500,
+     "mass": 13.4,
      "radius": 0
     }
    ]
