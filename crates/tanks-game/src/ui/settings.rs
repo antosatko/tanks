@@ -43,13 +43,13 @@ struct Page;
 #[derive(Component, Clone, Debug, Default)]
 struct Shown(Option<String>);
 
-/// Escape closes the sheet without leaving the main menu.
+/// Escape closes the sheet without leaving the page under it.
 fn close(
     keys: Res<ButtonInput<KeyCode>>,
     screen: Res<State<Screen>>,
     mut menu: ResMut<SettingsMenu>,
 ) {
-    if *screen.get() == Screen::Menu && menu.open && keys.just_pressed(KeyCode::Escape) {
+    if *screen.get() != Screen::Battle && menu.open && keys.just_pressed(KeyCode::Escape) {
         menu.open = false;
     }
 }
@@ -134,7 +134,7 @@ fn content(menu: &SettingsMenu, saved: &Saved, typed: &Typed) -> Vec<Box<dyn Sce
             BackgroundColor(PANEL)
             Children [ {body} ]
         }),
-        Box::new(main_button("Back to menu", Act::Settings(false))),
+        Box::new(main_button("Back to the garage", Act::Settings(false))),
     ]
 }
 

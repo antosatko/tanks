@@ -5,17 +5,20 @@ use std::collections::BTreeMap;
 
 use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
-use tanks_core::economy::{Sum, Work};
+use tanks_core::economy::{Opens, Progress, Work};
 use tanks_net::{Report, Score};
 use tanks_sim::Winner;
 
-use crate::{Screen, Step, account::Account, session::Battlefield};
+use crate::{
+    Screen, Step,
+    account::Account,
+    history::{History, Past},
+    session::{Battlefield, Session},
+};
 
 pub fn plugin(app: &mut App) {
     app.init_resource::<Latest>()
-        .add_systems(OnEnter(Screen::Battle), |mut latest: ResMut<Latest>| {
-            *latest = default();
-        })
+        .add_systems(OnEnter(Screen::Battle), board)
         .add_systems(
             Update,
             reckon.in_set(Step::Look).run_if(in_state(Screen::Battle)),
@@ -33,9 +36,42 @@ pub enum Medal {
     Sharpshooter,
     Untouched,
     LastStanding,
+    Unbreakable,
+    Ace,
 }
 
 impl Medal {
+    /// The hardest first.
+    pub const ALL: [Self; 10] = [
+        Self::Ace,
+        Self::LastStanding,
+        Self::Unbreakable,
+        Self::Untouched,
+        Self::GiantSlayer,
+        Self::GreatGun,
+        Self::Headhunter,
+        Self::SteelWall,
+        Self::EagleEye,
+        Self::Sharpshooter,
+    ];
+
+    /// Experimental tokens that come with it. Bots get a medal that brings any in
+    /// one or two of a hundred battles.
+    pub fn tokens(self) -> u32 {
+        match self {
+            Self::Ace => 5,
+            Self::LastStanding | Self::Unbreakable | Self::Untouched => 2,
+            Self::GiantSlayer | Self::GreatGun | Self::Headhunter => 1,
+            Self::SteelWall | Self::EagleEye | Self::Sharpshooter => 0,
+        }
+    }
+
+    /// Its picture, drawn by `tools/medals.py`.
+    pub fn file(self) -> String {
+        let id = self.name().to_lowercase().replace(' ', "-");
+        format!("medals/{id}.png")
+    }
+
     pub fn name(self) -> &'static str {
         match self {
             Self::Headhunter => "Headhunter",
@@ -45,7 +81,9 @@ impl Medal {
             Self::GiantSlayer => "Giant slayer",
             Self::Sharpshooter => "Sharpshooter",
             Self::Untouched => "Untouched",
-            Self::LastStanding => "Last one standing",
+            Self::LastStanding => "Last standing",
+            Self::Unbreakable => "Unbreakable",
+            Self::Ace => "Ace",
         }
     }
 
@@ -65,6 +103,8 @@ impl Medal {
             Self::Sharpshooter => "Hit with nine of ten shots, and at least eight times.",
             Self::Untouched => "Fought hard and did not lose any health.",
             Self::LastStanding => "Won as the last tank of the team.",
+            Self::Unbreakable => "Stopped twice the tank's own health with its armour, and lived.",
+            Self::Ace => "Destroyed six enemies or more.",
         }
     }
 }
@@ -113,8 +153,17 @@ impl Deed {
         MARKS.iter().filter(|m| mean >= **m).count()
     }
 
+    /// The experience that its battles must have brought, from before it was noted.
+    pub fn guess(&self, hp: f32) -> u32 {
+        let battles = f64::from(self.battles);
+        let done = self.damage / f64::from(hp.max(1.0)) + 0.25 * f64::from(self.kills);
+        let won = 1.0 + 0.5 * f64::from(self.wins) / battles.max(1.0);
+        ((60.0 * battles + 220.0 * done) * won).round() as u32
+    }
+
     /// Adds a battle, and tells what in it was better than ever.
-    fn add(&mut self, f: &Feat, medals: &[Medal]) -> Vec<String> {
+    /// `wears` is whether the tank may show marks on its gun.
+    fn add(&mut self, f: &Feat, medals: &[Medal], wears: bool) -> Vec<String> {
         let (first, marks) = (self.battles == 0, self.marks());
         self.battles += 1;
         self.wins += u32::from(f.won);
@@ -143,7 +192,7 @@ impl Deed {
         if self.recent.len() > RECENT.0 {
             self.recent.remove(0);
         }
-        if self.marks() > marks {
+        if wears && self.marks() > marks {
             news.push(format!("mark {} on the gun", self.marks()));
         }
         news
@@ -151,15 +200,38 @@ impl Deed {
 }
 
 /// What came of the battle that has just ended.
-#[derive(Resource, Clone, Debug, Default)]
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Latest {
     pub done: bool,
     pub medals: Vec<Medal>,
     /// What was better than ever before with this tank.
     pub news: Vec<String>,
-    pub pay: Sum,
-    /// Whether a tank can be unlocked now that could not be before.
-    pub unlocks: bool,
+    pub experience: u32,
+    pub silver: u32,
+    pub tokens: u32,
+    /// Tokens that the battle cost.
+    pub fare: u32,
+    /// The tank's experience before and after, and what counts as the whole.
+    pub before: u32,
+    pub after: u32,
+    pub whole: u32,
+}
+
+/// A battle in a special tank is paid for when it begins, if the player chose it.
+fn board(
+    field: Res<Battlefield>,
+    session: Res<Session>,
+    mut latest: ResMut<Latest>,
+    mut account: ResMut<Account>,
+) {
+    *latest = default();
+    if let Some(tank) = field.you.map(|i| &field.seat(i).tank)
+        && !field.trial
+        && session.chose(tank)
+    {
+        latest.fare = account.board(tank);
+    }
 }
 
 /// `tiers` and `teams` are those of all tanks, in the order of `scores`.
@@ -200,11 +272,18 @@ fn earned(
             own.alive && report.taken <= 0.0 && own.damage >= hp,
         ),
         (Medal::LastStanding, won && own.alive && alone),
+        (Medal::Unbreakable, own.alive && own.blocked >= hp * 2.0),
+        (Medal::Ace, own.kills >= 6),
     ];
     all.into_iter().filter(|m| m.1).map(|m| m.0).collect()
 }
 
-fn reckon(field: Res<Battlefield>, mut latest: ResMut<Latest>, mut account: ResMut<Account>) {
+fn reckon(
+    field: Res<Battlefield>,
+    mut latest: ResMut<Latest>,
+    mut account: ResMut<Account>,
+    mut history: ResMut<History>,
+) {
     let Some((winner, scores)) = &field.over else {
         return;
     };
@@ -212,14 +291,27 @@ fn reckon(field: Res<Battlefield>, mut latest: ResMut<Latest>, mut account: ResM
         return;
     }
     latest.done = true;
-    if field.trial {
-        return;
+    if !field.trial {
+        pay(&field, *winner, scores, &mut latest, &mut account);
     }
+    if field.report.is_some() {
+        let past = Past::of(&field, *winner, scores, latest.clone());
+        history.add(&account.name, past);
+    }
+}
+
+fn pay(
+    field: &Battlefield,
+    winner: Winner,
+    scores: &[Score],
+    latest: &mut Latest,
+    account: &mut Account,
+) {
     let (Some(you), Some(report)) = (field.you, &field.report) else {
         return;
     };
     let tank = &field.tanks[you].0;
-    let won = *winner == Winner::Team(field.team);
+    let won = winner == Winner::Team(field.team);
     let tiers: Vec<u8> = field.tanks.iter().map(|t| t.0.shape.tier).collect();
     let teams: Vec<u8> = field.start.roster.iter().map(|s| s.team).collect();
     let hp = tank.stock().stats.hp;
@@ -246,11 +338,21 @@ fn reckon(field: Res<Battlefield>, mut latest: ResMut<Latest>, mut account: ResM
         bots: field.start.rules.bot_skill,
         seconds: field.time,
     };
-    latest.pay = work.pay();
     let id = &tank.shape.id;
-    let before = account.affordable();
-    latest.news = account.earn(latest.pay, id, |deed| deed.add(&feat, &latest.medals));
-    latest.unlocks = account.affordable() > before;
+    let sum = work.pay();
+    let before = account.progress(id);
+    (latest.experience, latest.silver) = (sum.experience, sum.silver);
+    latest.tokens = latest.medals.iter().map(|m| m.tokens()).sum();
+    (latest.before, latest.whole) = (before.experience, before.whole);
+    latest.after = before.experience.saturating_add(sum.experience);
+    let wears = Progress {
+        experience: latest.after,
+        ..before
+    };
+    let wears = wears.has(Opens::Marks);
+    latest.news = account.earn(sum, latest.tokens, id, |deed| {
+        deed.add(&feat, &latest.medals, wears)
+    });
 }
 
 #[cfg(test)]
@@ -292,10 +394,30 @@ mod tests {
             Medal::LastStanding,
         ];
         assert_eq!(all, wanted);
+        // Six destroyed, and a wall of a tank.
+        let mut best = scores.clone();
+        (best[0].kills, best[0].blocked) = (6, 2000.0);
+        let hard = [
+            Medal::Headhunter,
+            Medal::SteelWall,
+            Medal::Unbreakable,
+            Medal::Ace,
+        ];
+        let got_ = got(&best, &report, 0);
+        assert!(hard.iter().all(|m| got_.contains(m)));
         // Another did more, a friend lives, and a shell got through.
         (scores[2].damage, scores[1].alive, report.taken) = (2600.0, true, 1.0);
         (report.shots, report.killed) = (20, vec![1]);
         assert!(got(&scores, &report, 0).is_empty());
+    }
+
+    #[test]
+    fn every_medal_has_a_picture() {
+        for medal in Medal::ALL {
+            let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets/");
+            let file = format!("{root}{}", medal.file());
+            assert!(std::fs::exists(&file).unwrap(), "{file}");
+        }
     }
 
     #[test]
@@ -307,12 +429,12 @@ mod tests {
             won: true,
             ..Feat::default()
         };
-        assert!(deed.add(&feat(1400.0), &[Medal::GreatGun]).is_empty());
+        assert!(deed.add(&feat(1400.0), &[Medal::GreatGun], true).is_empty());
         for _ in 0..3 {
-            assert!(deed.add(&feat(1400.0), &[]).is_empty());
+            assert!(deed.add(&feat(1400.0), &[], true).is_empty());
         }
         assert_eq!(deed.marks(), 0);
-        let news = deed.add(&feat(1500.0), &[Medal::GreatGun]);
+        let news = deed.add(&feat(1500.0), &[Medal::GreatGun], true);
         assert_eq!(news, ["most damage so far: 1500", "mark 2 on the gun"]);
         assert_eq!((deed.battles, deed.wins), (5, 5));
         assert_eq!(deed.medals[&Medal::GreatGun], 2);

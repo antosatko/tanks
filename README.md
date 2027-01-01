@@ -12,13 +12,22 @@ cargo dev    # for development: quick to rebuild
 cargo play   # fully optimised, slow to build
 ```
 
-**Play against bots** needs nobody else: pick a tank and start. To play together,
-one presses **Host a game**; the others type the address shown in that lobby and
-press **Join**. Hosting uses UDP port 27020; for play over the internet the
-host's router has to forward it.
+The game starts in your garage. Choose a tank along the bottom and press **Battle**: that needs nobody else, as bots
+fill both teams. To play together, one opens **Play** and presses **Host a game**; the others type the address shown
+there and press **Join**. Hosting uses UDP port 27020; for play over the internet the host's router has to forward it.
 
-**Test battle**, on the page of a tank you do not own, lets you try it as it was built: 10 against
+**Test battle**, on a tank you do not own, lets you try it as it was built: 10 against
 10 with hard bots. It earns nothing.
+
+After a battle the garage opens its summary. **Shots** lists what your main gun fired and what struck you; choose one
+to see it on the tank it struck.
+
+### What battles bring
+
+- **Silver** buys tanks.
+- **Experience** stays with the tank that earned it. On the way it opens places for upgrades, paint, the next tank in
+  the tech tree and marks on the gun.
+- **Tokens** come with hard medals and pay for battles in special tanks.
 
 You win by destroying the enemy team or by standing in its base for 100 s. A hit
 takes away what you had captured.
@@ -41,7 +50,7 @@ point at: green good, yellow even, red poor.
 
 ## Settings for admins
 
-The host is an admin: **Match rules** in the lobby lists the rules with `-` and `+`. Among them are
+The host is an admin: **Match rules** on the page **Play** lists the rules with `-` and `+`. Among them are
 tier, special tanks, tier spread, team size, bots and their skill, times, friendly fire, spotting,
 damage and the maps.
 
@@ -52,7 +61,7 @@ cargo server               # settings in server.toml, written on the first start
 cargo server other.toml
 ```
 
-Set `admin_password` there to change the rules from the lobby. Passwords travel
+Set `admin_password` there to change the rules from the page **Play**. Passwords travel
 unencrypted, so do not use one you need elsewhere.
 
 ## Tanks and maps

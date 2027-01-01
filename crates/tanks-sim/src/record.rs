@@ -10,9 +10,9 @@ use std::{
 
 use glam::Vec3;
 use serde::{Deserialize, Serialize};
-use tanks_core::ShellKind;
+use tanks_core::{ModuleKind, ShellKind};
 
-use crate::{Battle, Hit, Winner};
+use crate::{Battle, Hit, Vehicle, Winner, combat::Shell};
 
 /// Counted while the battle runs. Shots and hits are the main gun's.
 #[derive(Clone, Debug, Default)]
@@ -96,6 +96,212 @@ impl Log {
             blow.damage += amount;
             blow.fatal |= fatal;
         }
+    }
+}
+
+/// One shell of a main gun, from the muzzle to where it ended.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Shot {
+    pub shell: u32,
+    /// When it struck, or was fired if it never did.
+    pub time: f32,
+    pub by: u8,
+    pub kind: ShellKind,
+    pub caliber: f32,
+    /// The tank it struck, or that its burst hurt most.
+    pub target: Option<u8>,
+    /// None while it flies, or if it left the map.
+    pub hit: Option<Hit>,
+    /// Health it cost the target, and all other enemies.
+    pub damage: f32,
+    pub splash: f32,
+    pub fatal: bool,
+    pub pen: f32,
+    pub armor: f32,
+    pub far: f32,
+    pub modules: Vec<ModuleKind>,
+    pub strike: Option<Strike>,
+}
+
+/// How the target stood when it was struck, and where, all as seen from its hull.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Strike {
+    pub at: Vec3,
+    pub way: Vec3,
+    pub turrets: Vec<f32>,
+    pub guns: Vec<(f32, f32)>,
+}
+
+/// Shots kept of each shooter, and of those that one tank suffered.
+const SHOTS: usize = 400;
+
+/// Where a shell touched something.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Contact {
+    pub target: Option<usize>,
+    pub hit: Hit,
+    pub pos: Vec3,
+    pub way: Vec3,
+    pub pen: f32,
+    pub armor: f32,
+    pub far: f32,
+}
+
+/// What one shell does while it is being dealt with.
+#[derive(Debug, Default)]
+pub(crate) struct Toll {
+    pub contact: Option<Contact>,
+    /// The tank, the health it lost, and whether that was its end.
+    pub hurts: Vec<(usize, f32, bool)>,
+    pub modules: Vec<(usize, ModuleKind)>,
+}
+
+impl Toll {
+    fn cost(&self, tank: usize) -> f32 {
+        let its = self.hurts.iter().filter(|h| h.0 == tank);
+        its.map(|h| h.1).sum()
+    }
+
+    /// The shot as it was for one tank, or for none.
+    fn shot(
+        &self,
+        s: &Shell,
+        c: &Contact,
+        target: Option<usize>,
+        time: f32,
+        vehicles: &[Vehicle],
+    ) -> Shot {
+        let team = vehicles[s.by as usize].team;
+        let others = self.hurts.iter().filter(|h| Some(h.0) != target);
+        let splash = others
+            .filter(|h| vehicles[h.0].team != team)
+            .map(|h| h.1)
+            .sum();
+        let mut modules = Vec::new();
+        for (i, kind) in &self.modules {
+            if Some(*i) == target && !modules.contains(kind) {
+                modules.push(*kind);
+            }
+        }
+        let strike = target.map(|i| {
+            let v = &vehicles[i];
+            let whole = v.places.hull.inverse();
+            Strike {
+                at: whole.transform_point3(c.pos),
+                way: whole.transform_vector3(c.way),
+                turrets: v.turrets.clone(),
+                guns: v.guns.iter().map(|g| (g.yaw, g.pitch)).collect(),
+            }
+        });
+        Shot {
+            target: target.map(|i| i as u8),
+            hit: Some(c.hit),
+            damage: target.map_or(0.0, |i| self.cost(i)),
+            splash,
+            fatal: self.hurts.iter().any(|h| Some(h.0) == target && h.2),
+            pen: c.pen,
+            armor: c.armor,
+            far: c.far,
+            modules,
+            strike,
+            ..Shot::fired(s, time)
+        }
+    }
+}
+
+impl Shot {
+    fn fired(s: &Shell, time: f32) -> Self {
+        Self {
+            shell: s.id,
+            time,
+            by: s.by,
+            kind: s.stats.kind,
+            caliber: s.caliber,
+            target: None,
+            hit: None,
+            damage: 0.0,
+            splash: 0.0,
+            fatal: false,
+            pen: 0.0,
+            armor: 0.0,
+            far: 0.0,
+            modules: Vec::new(),
+            strike: None,
+        }
+    }
+
+    /// Of a shell that touched several things, the weightiest is kept.
+    fn weight(&self) -> u8 {
+        match (self.hit, self.target) {
+            (None, _) => 0,
+            _ if self.damage + self.splash > 0.0 => 4,
+            (Some(Hit::Pierced), _) => 3,
+            (_, Some(_)) => 2,
+            _ => 1,
+        }
+    }
+}
+
+impl Battle {
+    /// Begins the record of a shell that has just been fired.
+    pub(crate) fn note_shot(&mut self, s: &Shell) {
+        if !s.main {
+            return;
+        }
+        if self.shots.iter().filter(|o| o.by == s.by).count() >= SHOTS {
+            // The oldest that came to nothing makes room, else the new one is left out.
+            let flies = |o: &Shot| self.shells.iter().any(|f| f.id == o.shell);
+            let vain = |o: &Shot| o.by == s.by && o.target.is_none() && !flies(o);
+            let Some(old) = self.shots.iter().position(vain) else {
+                return;
+            };
+            self.shots.remove(old);
+        }
+        self.shots.push(Shot::fired(s, self.time));
+    }
+
+    /// Writes down what a shell did in this step.
+    pub(crate) fn settle_shot(&mut self, s: &Shell) {
+        let Some(toll) = self.toll.take() else { return };
+        let Some(c) = toll.contact else { return };
+        let team = self.vehicles[s.by as usize].team;
+        let hurt = toll.hurts.iter().map(|h| h.0);
+        let most = hurt
+            .filter(|i| self.vehicles[*i].team != team)
+            .max_by(|a, b| toll.cost(*a).total_cmp(&toll.cost(*b)));
+        let target = c.target.or(most);
+        let make = |target| toll.shot(s, &c, target, self.time, &self.vehicles);
+        let new = make(target);
+        // Another that its burst hurt keeps it as it was for that tank.
+        let mut beside: Vec<Shot> = Vec::new();
+        for (i, ..) in &toll.hurts {
+            let known = beside.iter().any(|b| b.target == Some(*i as u8));
+            if Some(*i) != target && !known {
+                beside.push(make(Some(*i)));
+            }
+        }
+        let Some(old) = self.shots.iter_mut().rfind(|o| o.shell == s.id) else {
+            return;
+        };
+        if new.weight() > old.weight() {
+            *old = new;
+        }
+        self.beside.extend(beside);
+    }
+
+    /// What a tank fired and what struck or hurt it, in order of time. A burst beside
+    /// it is told as it was for that tank.
+    pub fn shots_of(&self, tank: usize) -> Vec<Shot> {
+        let tank = tank as u8;
+        let got = self.shots.iter().chain(&self.beside);
+        let got = got.filter(|s| s.target == Some(tank) && s.by != tank);
+        let mut all: Vec<Shot> = got.cloned().collect();
+        // If it is too many, those that hurt it stay.
+        all.sort_by_key(|s| s.damage <= 0.0);
+        all.truncate(SHOTS);
+        all.extend(self.shots.iter().filter(|s| s.by == tank).cloned());
+        all.sort_by(|a, b| a.time.total_cmp(&b.time).then(a.shell.cmp(&b.shell)));
+        all
     }
 }
 

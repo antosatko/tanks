@@ -37,8 +37,8 @@ pub fn plugin(app: &mut App) {
             Update,
             (number, sliders, marks, blocks)
                 .chain()
-                .after(super::refresh)
-                .run_if(super::open)
+                .after(super::Made)
+                .run_if(super::painting)
                 .run_if(not(in_state(Screen::Battle))),
         );
 }

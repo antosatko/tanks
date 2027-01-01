@@ -413,7 +413,7 @@ impl Upgrade {
             Some(Need::He) => shell == ShellKind::He,
             Some(Need::Autocannon) => {
                 matches!(shell, ShellKind::Ap | ShellKind::Apcr | ShellKind::Aphe)
-            },
+            }
             _ => true,
         }
     }
@@ -624,7 +624,13 @@ fn sheet(tank: &Tank) -> Vec<Row> {
     row("Hull turning", s.hull_turn, "°/s", 0, false);
     row("Turret turning", s.turret_turn, "°/s", 0, false);
     let added = (s.moving_spread.powi(2) - 1.0).max(0.0) * p.steady.powi(2);
-    row("Spread at top speed", (1.0 + added).sqrt(), " times", 1, true);
+    row(
+        "Spread at top speed",
+        (1.0 + added).sqrt(),
+        " times",
+        1,
+        true,
+    );
     let view = s.view_range;
     row("View range standing", view * p.view_still, " m", 0, false);
     row("View range moving", view * p.view_moving, " m", 0, false);

@@ -558,13 +558,14 @@ impl Server {
             self.back_to_lobby();
             return;
         }
-        let roster = entries.iter().zip(looks).map(|(e, look)| Seat {
+        let roster = entries.iter().zip(looks).map(|(e, (look, marks))| Seat {
             name: e.name.clone(),
             team: e.team,
             tank: e.tank.shape.id.clone(),
             setup: Setup {
                 look,
                 upgrades: e.tank.upgrades.clone(),
+                marks,
             },
             bot: e.bot,
         });
@@ -699,7 +700,7 @@ impl Server {
             .filter(|(_, p)| p.joined)
             .filter_map(|(id, p)| Some((*id, p.seat?)))
             .filter(|(_, seat)| result.is_some() || died(*seat))
-            .map(|(id, seat)| (id, Report::of(&battle.vehicles[seat])))
+            .map(|(id, seat)| (id, Report::of(battle, seat)))
             .collect();
         if !events.is_empty() {
             self.tell_all(&ServerMsg::Events(events));

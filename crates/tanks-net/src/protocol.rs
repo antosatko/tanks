@@ -6,9 +6,14 @@ use glam::{Vec2, Vec3};
 use renet::{ChannelConfig, ConnectionConfig, SendType};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use tanks_core::{Rules, Setup};
-use tanks_sim::{Event, Felled, Input, Vehicle, Winner, drive::Body, record::Blow, vehicle::Shape};
+use tanks_sim::{
+    Battle, Event, Felled, Input, Vehicle, Winner,
+    drive::Body,
+    record::{Blow, Shot},
+    vehicle::Shape,
+};
 
-pub const VERSION: u32 = 14;
+pub const VERSION: u32 = 15;
 /// Tells this game's packets from others, and one version's from another's.
 pub const PROTOCOL: u64 = 0x7A4E_4B53_0000_0000 | VERSION as u64;
 pub const DEFAULT_PORT: u16 = 27020;
@@ -172,6 +177,8 @@ pub struct Report {
     pub taken: f32,
     /// What struck it, in order.
     pub blows: Vec<Blow>,
+    /// What its main guns fired, and what others' struck or hurt it with, in order of time.
+    pub shells: Vec<Shot>,
     /// Whom it destroyed.
     pub killed: Vec<u8>,
     pub killer: Option<u8>,
@@ -180,14 +187,15 @@ pub struct Report {
 }
 
 impl Report {
-    pub fn of(v: &Vehicle) -> Self {
-        let log = &v.log;
+    pub fn of(battle: &Battle, seat: usize) -> Self {
+        let log = &battle.vehicles[seat].log;
         Self {
             shots: log.shots,
             hits: log.hits,
             pierced: log.pierced,
             taken: log.taken,
             blows: log.blows.clone(),
+            shells: battle.shots_of(seat),
             killed: log.killed.clone(),
             killer: log.killer,
             died: log.died,
@@ -416,5 +424,78 @@ impl Own {
             slide,
             tilt,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use renet::{RenetClient, RenetServer};
+    use tanks_core::{ModuleKind, ShellKind};
+    use tanks_sim::{Hit, record::Strike};
+
+    use super::*;
+
+    /// As many shots as can be told of one tank, each as long as it gets.
+    #[test]
+    fn a_long_report_gets_through() {
+        let shot = Shot {
+            shell: u32::MAX,
+            time: 600.0,
+            by: 200,
+            kind: ShellKind::Aphe,
+            caliber: 76.2,
+            target: Some(201),
+            hit: Some(Hit::Pierced),
+            damage: 200.0,
+            splash: 1.0,
+            fatal: true,
+            pen: 150.0,
+            armor: 90.0,
+            far: 300.0,
+            modules: ModuleKind::ALL.to_vec(),
+            strike: Some(Strike {
+                at: Vec3::ONE,
+                way: Vec3::ONE,
+                turrets: vec![1.0; 3],
+                guns: vec![(1.0, 1.0); 8],
+            }),
+        };
+        let report = Report {
+            shells: vec![shot; 800],
+            ..Report::default()
+        };
+        let bytes = pack(&ServerMsg::Report(Box::new(report.clone())));
+        assert!(bytes.len() < 400_000, "{} bytes", bytes.len());
+
+        let mut server = RenetServer::new(channels());
+        let mut client = RenetClient::new(channels());
+        client.set_connected();
+        server.add_connection(1);
+        server.send_message(1, SURE, bytes);
+        let step = Duration::from_millis(33);
+        let mut got = None;
+        for n in 0..90 {
+            for (i, p) in server.get_packets_to_send(1).unwrap().iter().enumerate() {
+                // Some get lost on the way.
+                if (i + n) % 10 != 0 {
+                    client.process_packet(p);
+                }
+            }
+            for p in client.get_packets_to_send() {
+                server.process_packet_from(&p, 1).unwrap();
+            }
+            server.update(step);
+            client.update(step);
+            assert!(server.is_connected(1) && client.is_connected());
+            got = client.receive_message(SURE);
+            if got.is_some() {
+                break;
+            }
+        }
+        let got = got.expect("the report arrives within three seconds");
+        let Some(ServerMsg::Report(got)) = unpack(&got) else {
+            panic!("not a report");
+        };
+        assert_eq!(got.shells, report.shells);
     }
 }

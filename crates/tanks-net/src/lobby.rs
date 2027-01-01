@@ -23,7 +23,10 @@ pub struct Pick {
     pub free: bool,
 }
 
-/// The entries of a match, how each looks, and which client plays it. Upgrades that
+/// How a tank looks, and the marks on its gun.
+pub type Worn = (Option<Look>, u8);
+
+/// The entries of a match, how each looks with the marks on its gun, and which client plays it. Upgrades that
 /// do not fit are left out, and all of them if the rules say so. Bots wear what suits
 /// the `land` (`MapDef::look`).
 pub fn teams(
@@ -33,7 +36,7 @@ pub fn teams(
     land: &str,
     picks: &[Pick],
     dice: &mut Dice,
-) -> (Vec<Entry>, Vec<Option<Look>>, Vec<Option<u64>>) {
+) -> (Vec<Entry>, Vec<Worn>, Vec<Option<u64>>) {
     let allowed: Vec<&Arc<Tank>> = assets
         .tanks
         .iter()
@@ -67,7 +70,7 @@ pub fn teams(
             tank,
             bot: false,
         });
-        looks.push(setup.look);
+        looks.push((setup.look, setup.marks));
         clients.push(Some(p.client));
     }
     if rules.bots {
@@ -115,7 +118,7 @@ pub fn teams(
                 tank,
                 bot: true,
             });
-            looks.push(paints::suited(land, |n| dice.below(n)));
+            looks.push((paints::suited(land, |n| dice.below(n)), 0));
             clients.push(None);
         }
     }

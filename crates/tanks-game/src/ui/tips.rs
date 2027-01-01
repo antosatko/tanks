@@ -5,6 +5,11 @@ use bevy::{picking::hover::Hovered, prelude::*, window::PrimaryWindow};
 use super::theme::*;
 
 pub const MARKS: &str = "For the damage in your last 20 battles with this tank, against its own health. Three marks are hard to get.";
+pub const SILVER: &str = "Silver: battles bring it, for damage, kills, spotting, blocked shells and victory. It buys tanks.";
+pub const TOKENS: &str =
+    "Experimental tokens: hard medals bring them. Each battle in a special tank costs some.";
+pub const TRIAL: &str =
+    "10 against 10 with hard bots, in this tank as it was built. It costs and earns nothing.";
 pub const HEALTH: &str = "Health (HP): how much damage the tank takes before it is destroyed.";
 pub const ARMOUR: &str = "Armour in front, in millimetres of steel as a shell from straight ahead meets it. \
     A slanted plate counts as thicker.";
@@ -31,8 +36,8 @@ pub const FLAME: &str = "Flame: reaches only 75 m. Slopes do not matter to it, t
     through, and it can set a tank on fire.";
 pub const TIER: &str =
     "Tier, I to X: how advanced a tank is. Tanks meet others of about the same tier.";
-pub const SPECIAL: &str = "Special tanks: weird and unbelievable ones. They keep their class and figures, and play \
-    only where the match rules allow them.";
+pub const SPECIAL: &str = "Special tanks: weird and unbelievable ones. Each battle in one costs experimental \
+    tokens, and a match with others takes them only where its rules allow.";
 pub const LIGHT: &str = "Light tank: fast, sees far, thin armour.";
 pub const MEDIUM: &str = "Medium tank: a bit of everything.";
 pub const HEAVY: &str = "Heavy tank: thick armour, slow.";

@@ -7,7 +7,7 @@ use crate::{
     armor::{self, Thing, Verdict},
     battle::{Battle, Event, Hit, Reason},
     gunnery,
-    record::Blow,
+    record::{Blow, Contact, Toll},
     vehicle::Shape,
 };
 
@@ -106,6 +106,7 @@ impl Battle {
             pos: from,
             vel: shell.vel,
         });
+        self.note_shot(&shell);
         self.shells.push(shell);
         self.vehicles[by].log.shots += main as u32;
     }
@@ -128,28 +129,48 @@ impl Battle {
             let dir = way / long;
             let wall = self.ground.ray(start, dir, long);
             let reach = wall.map_or(long, |w| w.distance);
+            self.toll = s.main.then(Toll::default);
             if let Some(on) = self.strike(s, start, dir, reach) {
+                self.settle_shot(s);
                 return on;
             }
             if let Some(w) = wall {
                 let pos = start + dir * w.distance;
+                let hit = if w.object.is_some() {
+                    Hit::Object
+                } else {
+                    Hit::Ground
+                };
+                self.touch(Contact {
+                    target: None,
+                    hit,
+                    pos,
+                    way: dir,
+                    pen: 0.0,
+                    armor: 0.0,
+                    far: s.from.distance(pos),
+                });
                 self.events.push(Event::Impact {
                     shell: s.id,
                     pos,
                     normal: w.normal,
-                    hit: if w.object.is_some() {
-                        Hit::Object
-                    } else {
-                        Hit::Ground
-                    },
+                    hit,
                     tank: None,
                 });
                 self.blast(s, pos + w.normal * 0.1, None);
+                self.settle_shot(s);
                 return false;
             }
+            self.toll = None;
             !out
         });
         self.shells.extend(shells);
+    }
+
+    fn touch(&mut self, contact: Contact) {
+        if let Some(toll) = &mut self.toll {
+            toll.contact = Some(contact);
+        }
     }
 
     /// Whether the shell flies on, or none if it met no tank.
@@ -192,8 +213,18 @@ impl Battle {
             return None;
         }
         let pos = start + dir * out.distance;
+        let mut contact = Contact {
+            target: None,
+            hit: Hit::Object,
+            pos,
+            way: dir,
+            pen,
+            armor: out.armor,
+            far: flown,
+        };
         if !self.vehicles[i].alive() {
             // Wrecks stop shells.
+            self.touch(contact);
             self.impact(s, pos, out.normal, Hit::Object, None);
             self.blast(s, pos, None);
             return Some(false);
@@ -203,6 +234,8 @@ impl Battle {
             Verdict::Bounced => Hit::Bounced,
             _ => Hit::Stopped,
         };
+        (contact.target, contact.hit) = (Some(i), hit);
+        self.touch(contact);
         self.impact(s, pos, out.normal, hit, Some(i as u8));
         let friend = self.vehicles[i].team == self.vehicles[s.by as usize].team;
         if friend && !self.rules.friendly_fire {
@@ -366,6 +399,12 @@ impl Battle {
     }
 
     pub(crate) fn hurt_module(&mut self, i: usize, kind: ModuleKind, amount: f32, by: u8) {
+        if amount > 0.0
+            && let Some(toll) = &mut self.toll
+            && (self.vehicles[i].modules.iter()).any(|m| m.kind == kind && m.hp > 0.0)
+        {
+            toll.modules.push((i, kind));
+        }
         let Some(shape) = self.vehicles[i].hurt(kind, amount) else {
             return;
         };
@@ -447,6 +486,9 @@ impl Battle {
             v.hp = 0.0;
         }
         let (dead, team) = (!v.alive(), v.team);
+        if let Some(toll) = &mut self.toll {
+            toll.hurts.push((i, taken, dead));
+        }
         v.log.taken += taken;
         v.log.suffer(self.time, by, taken, dead);
         if dead {
@@ -521,7 +563,7 @@ mod tests {
         let hull = b.vehicles[0].places.hull;
         let from = hull.transform_point3(Vec3::new(0.0, 1.2, -8.0));
         let to = hull.transform_point3(Vec3::new(0.0, 1.2, 0.0));
-        b.shells.push(Shell {
+        let shell = Shell {
             id: 77,
             by: 1,
             stats,
@@ -533,7 +575,9 @@ mod tests {
             vigor: 1.0,
             past: 1,
             main: true,
-        });
+        };
+        b.note_shot(&shell);
+        b.shells.push(shell);
         for _ in 0..3 {
             b.fly(DT);
         }
@@ -602,7 +646,10 @@ mod tests {
                 let b = shot_at(kind, pen, 1.0);
                 let full = b.vehicles[1].shell(0).damage;
                 let done = told(&b).0;
-                assert!((done - full * share).abs() < 0.01, "{kind:?}: {done} of {full}");
+                assert!(
+                    (done - full * share).abs() < 0.01,
+                    "{kind:?}: {done} of {full}"
+                );
             }
             // HE always goes off on the first thing it meets, here a mudguard.
             if kind != ShellKind::He {
@@ -610,6 +657,107 @@ mod tests {
                 assert!(told(&b).1 == 0.0, "{kind:?} gets through");
             }
         }
+    }
+
+    #[test]
+    fn a_shot_keeps_what_it_did_and_where() {
+        let b = shot_at(ShellKind::Ap, 2000.0, 1.0);
+        let [s] = &b.shots[..] else {
+            panic!("{:?}", b.shots)
+        };
+        assert_eq!((s.shell, s.by, s.target), (77, 1, Some(0)));
+        assert_eq!(s.hit, Some(Hit::Pierced));
+        assert_eq!((s.damage, s.splash), (told(&b).0, 0.0));
+        assert!(s.pen > s.armor && s.armor > 0.0 && s.far > 1.0);
+        let strike = s.strike.as_ref().unwrap();
+        // From ahead, where the front looks along -Z.
+        assert!(strike.way.z > 0.99 && strike.at.z < 0.0 && strike.at.x.abs() < 0.1);
+        assert_eq!(strike.guns.len(), b.vehicles[0].guns.len());
+        for tank in 0..2 {
+            assert_eq!(b.shots_of(tank), b.shots);
+        }
+
+        let b = shot_at(ShellKind::Ap, 1.0, 1.0);
+        let s = &b.shots[0];
+        assert!(matches!(s.hit, Some(Hit::Stopped | Hit::Bounced)), "{s:?}");
+        assert!(s.damage == 0.0 && !s.fatal && s.armor > s.pen);
+    }
+
+    /// Lets a large shell of the second tank fall on a spot seen from the first.
+    fn drop_at(b: &mut Battle, spot: Vec3) {
+        let mut stats = *b.vehicles[1].shell(0);
+        (stats.kind, stats.damage, stats.radius) = (ShellKind::He, 2000.0, 12.0);
+        let from = b.vehicles[0].places.hull.transform_point3(spot) + Vec3::Y * 15.0;
+        let shell = Shell {
+            id: 78,
+            by: 1,
+            stats,
+            caliber: 150.0,
+            from,
+            pos: from,
+            vel: Vec3::NEG_Y * 600.0,
+            age: 0.0,
+            vigor: 1.0,
+            past: 1,
+            main: true,
+        };
+        b.note_shot(&shell);
+        b.shells.push(shell);
+        for _ in 0..3 {
+            b.fly(DT);
+        }
+    }
+
+    #[test]
+    fn a_burst_beside_a_tank_has_it_for_a_target() {
+        let mut b = shot_at(ShellKind::Ap, 1.0, 1.0);
+        let before = b.vehicles[0].hp;
+        drop_at(&mut b, Vec3::X * 4.0);
+        let s = b.shots.last().unwrap();
+        assert!(matches!(s.hit, Some(Hit::Ground | Hit::Object)), "{s:?}");
+        assert_eq!(s.target, Some(0));
+        assert!(s.damage > 0.0 && (before - b.vehicles[0].hp - s.damage).abs() < 1.0);
+        assert!(s.strike.as_ref().unwrap().at.x > 2.0);
+        assert!(b.toll.is_none());
+    }
+
+    #[test]
+    fn what_strikes_the_ground_or_a_wreck_has_no_target() {
+        let mut b = shot_at(ShellKind::Ap, 1.0, 1.0);
+        drop_at(&mut b, Vec3::X * 30.0);
+        let s = b.shots.last().unwrap();
+        assert!(s.hit.is_some() && s.target.is_none() && s.strike.is_none());
+        assert_eq!((b.shots_of(0).len(), b.shots_of(1).len()), (1, 2));
+
+        let mut b = shot_at(ShellKind::Ap, 1.0, 1.0);
+        b.vehicles[0].hp = 0.0;
+        drop_at(&mut b, Vec3::ZERO);
+        let s = b.shots.last().unwrap();
+        assert_eq!((s.hit, s.target), (Some(Hit::Object), None));
+    }
+
+    #[test]
+    fn misses_make_room_for_later_shots() {
+        let mut b = shot_at(ShellKind::Ap, 2000.0, 1.0);
+        let mut shell = Shell {
+            id: 100,
+            by: 1,
+            stats: *b.vehicles[1].shell(0),
+            caliber: 76.0,
+            from: Vec3::ZERO,
+            pos: Vec3::ZERO,
+            vel: Vec3::ZERO,
+            age: 0.0,
+            vigor: 1.0,
+            past: 1,
+            main: true,
+        };
+        for _ in 0..500 {
+            shell.id += 1;
+            b.note_shot(&shell);
+        }
+        assert_eq!(b.shots.len(), 400);
+        assert_eq!((b.shots[0].shell, b.shots[399].shell), (77, 600));
     }
 
     #[test]

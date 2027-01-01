@@ -42,7 +42,7 @@ pub fn plugin(app: &mut App) {
         },
     )
     .add_systems(PreUpdate, fit)
-    .add_systems(Update, (tint, bars));
+    .add_systems(Update, (tint, bars, hide));
 }
 
 /// All sizes are made for a window of 1280 x 720. Larger ones get larger
@@ -89,7 +89,7 @@ pub fn words(text: impl Into<String>, size: f32, color: Color) -> impl Scene {
 }
 
 /// The icons, drawn by `tools/icons.py`.
-pub const ICONS: [&str; 24] = [
+pub const ICONS: [&str; 45] = [
     "ammo",
     "ap",
     "apcr",
@@ -114,6 +114,27 @@ pub const ICONS: [&str; 24] = [
     "track",
     "turret-ring",
     "wheels",
+    "silver",
+    "token",
+    "experience",
+    "medal",
+    "victory",
+    "defeat",
+    "garage",
+    "tree",
+    "lock",
+    "paint",
+    "upgrade",
+    "battles",
+    "play",
+    "players",
+    "settings",
+    "shot",
+    "heart",
+    "view-classic",
+    "view-armour",
+    "view-effective",
+    "view-modules",
 ];
 
 pub fn icon_file(name: &str) -> String {
@@ -288,6 +309,25 @@ fn bars(rolls: Query<(Entity, &ChildOf), Added<Rolls>>, mut commands: Commands) 
     }
 }
 
+/// Hides the bars of what has nothing to scroll.
+fn hide(mut bars: Query<(&Scrollbar, &mut Visibility)>, parts: Query<&ComputedNode>) {
+    for (bar, mut seen) in &mut bars {
+        let Ok(part) = parts.get(bar.target) else {
+            continue;
+        };
+        let over = part.content_size() - part.size();
+        let over = match bar.orientation {
+            ControlOrientation::Horizontal => over.x,
+            ControlOrientation::Vertical => over.y,
+        };
+        seen.set_if_neq(if over > 1.0 {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        });
+    }
+}
+
 /// A line to type in, with what stood there before.
 pub fn input(field: Field, text: String, width: f32) -> impl Scene {
     bsn! {
@@ -350,6 +390,61 @@ pub fn refill(commands: &mut Commands, part: Entity, contents: impl SceneList) {
         world.entity_mut(part).add_children(&made);
         Ok(())
     });
+}
+
+pub fn roman(tier: u8) -> &'static str {
+    const NAMES: [&str; 10] = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+    NAMES[(tier.clamp(1, 10) - 1) as usize]
+}
+
+pub fn capital(id: &str) -> String {
+    let mut letters = id.chars();
+    letters
+        .next()
+        .map(|c| c.to_uppercase().chain(letters).collect())
+        .unwrap_or_default()
+}
+
+/// An icon and words beside it.
+pub fn figure(name: &'static str, text: impl Into<String>, size: f32, color: Color) -> impl Scene {
+    let text: String = text.into();
+    bsn! {
+        Node { align_items: AlignItems::Center, column_gap: px(5), flex_shrink: 0.0 }
+        Pickable::IGNORE
+        Children [ @icon(name, Vec2::splat(size * 1.15), color) -- @words(text, size, color) ]
+    }
+}
+
+/// A button with an icon before its words.
+pub fn icon_button(
+    name: &'static str,
+    text: impl Into<String>,
+    act: Act,
+    chosen: bool,
+) -> impl Scene {
+    let text: String = text.into();
+    bsn! {
+        Button
+        Hovered(false)
+        TabIndex(0)
+        Chosen(chosen)
+        Weight::Usual
+        template(move |_| Ok(act.clone()))
+        Node {
+            padding: UiRect::axes(px(10), px(6)),
+            column_gap: px(7),
+            align_items: AlignItems::Center,
+            border_radius: BorderRadius::all(px(3)),
+            flex_shrink: 0.0,
+        }
+        BackgroundColor(RAISED)
+        Children [ @icon(name, Vec2::splat(18.0), INK) -- @words(text, 16.0, INK) ]
+    }
+}
+
+/// A scene made elsewhere, as it goes among the children of another.
+pub fn one(scene: impl Scene) -> Vec<Box<dyn Scene>> {
+    vec![Box::new(scene)]
 }
 
 /// `scene` if it is wanted, else nothing.

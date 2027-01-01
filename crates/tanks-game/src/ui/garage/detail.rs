@@ -4,12 +4,12 @@
 use bevy::prelude::*;
 use tanks_core::{Class, GunKind, ShellKind, Tank};
 
-use super::{Garage, Ratings, list, offer, ratings::damage, tiers};
+use super::{Garage, Ratings, ratings::damage, tiers};
 use crate::{
     account::Account,
     deeds::Deed,
     session::Session,
-    ui::{Act, lobby::roman, rules::Rule, theme::*, tips},
+    ui::{Act, rules::Rule, theme::*, tips},
 };
 
 type Scenes = Vec<Box<dyn Scene>>;
@@ -23,18 +23,8 @@ pub fn scenes(
 ) -> Scenes {
     let (tier, class) = (tank.shape.tier, tank.stats.class);
     let mut all: Scenes = Vec::new();
-    let tip = list::about(class);
-    all.push(Box::new(bsn! {
-        Node { column_gap: px(16) }
-        Children [
-            @tips::term(format!("Tier {}", roman(tier)), 16.0, INK, tips::TIER)
-            --
-            @tips::term(list::class(class), 16.0, INK, tip)
-        ]
-    }));
-    if !account.owns(&tank.shape.id) {
-        all.extend(offer::scenes(tank, session, account, garage.tries(session)));
-    } else if let Some(lobby) = garage.bound(session)
+    if garage.lock(tank).is_none()
+        && let Some(lobby) = garage.bound(session)
         && garage.misfit(tank, lobby).is_some()
     {
         let odd = tank.special && !lobby.rules.special;
@@ -79,7 +69,7 @@ pub fn scenes(
         }));
     }
     if let Some(deed) = account.deed(&tank.shape.id) {
-        record(deed, &mut all);
+        record(deed, account.marks(&tank.shape.id), &mut all);
     }
     let text = if garage.exact {
         "Hide the exact figures"
@@ -107,7 +97,7 @@ pub fn scenes(
 }
 
 /// What the player has done with it.
-fn record(deed: &Deed, all: &mut Scenes) {
+fn record(deed: &Deed, marks: usize, all: &mut Scenes) {
     all.push(Box::new(words("Your record with it", 15.0, ACCENT)));
     let n = deed.battles.max(1);
     let lines = [
@@ -127,8 +117,8 @@ fn record(deed: &Deed, all: &mut Scenes) {
     for line in lines {
         all.push(Box::new(words(line, 15.0, INK)));
     }
-    if deed.marks() > 0 {
-        let text = format!("Marks on the gun: {} of 3", deed.marks());
+    if marks > 0 {
+        let text = format!("Marks on the gun: {marks} of 3");
         all.push(Box::new(tips::term(text, 15.0, GOOD, tips::MARKS)));
     }
     for (medal, count) in &deed.medals {

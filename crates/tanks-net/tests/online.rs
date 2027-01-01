@@ -295,6 +295,7 @@ fn wild_setup() -> Setup {
             ..Look::default()
         }),
         upgrades: wanted.map(String::from).to_vec(),
+        marks: 9,
     }
 }
 
@@ -308,6 +309,8 @@ fn the_server_drops_what_does_not_fit_and_the_client_gets_the_same_tank() {
         assert_eq!(seat.setup.upgrades, ["supercharger"]);
         let look = seat.setup.look.as_ref().unwrap();
         assert_eq!((look.dirt, look.number.as_str()), (1.0, "1234"));
+        assert_eq!(seat.setup.marks, 3);
+        assert!(start.roster.iter().all(|s| !s.bot || s.setup.marks == 0));
         let bot = start.roster.iter().find(|s| s.bot).unwrap();
         assert!(!bot.setup.upgrades.is_empty(), "a bot without upgrades");
 

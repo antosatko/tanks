@@ -13,6 +13,7 @@ use crate::{
     felled::{Down, Felled},
     geom::{Dice, Rect2, facing},
     ground::Ground,
+    record::{Shot, Toll},
     sprung,
     vehicle::{Input, Shape, Vehicle},
 };
@@ -141,6 +142,12 @@ pub struct Battle {
     pub rules: Rules,
     pub vehicles: Vec<Vehicle>,
     pub shells: Vec<Shell>,
+    /// What came of the main guns' shells. [`Battle::shots_of`] tells those of a tank.
+    pub shots: Vec<Shot>,
+    /// Shots as they were for tanks that their bursts hurt beside the target.
+    pub(crate) beside: Vec<Shot>,
+    /// What the shell being dealt with does.
+    pub(crate) toll: Option<Toll>,
     /// Points each team has towards taking the other's base, up to 100.
     pub capture: [f32; 2],
     /// What each tank added to `capture`, which it loses when hit.
@@ -206,6 +213,9 @@ impl Battle {
             rules,
             vehicles,
             shells: Vec::new(),
+            shots: Vec::new(),
+            beside: Vec::new(),
+            toll: None,
             capture: [0.0; 2],
             captured,
             time: 0.0,

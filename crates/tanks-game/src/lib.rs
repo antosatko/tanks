@@ -7,6 +7,7 @@ mod camera;
 mod controls;
 mod deeds;
 mod effects;
+mod history;
 mod land;
 mod mine;
 mod mips;
@@ -14,6 +15,7 @@ mod mood;
 mod pace;
 mod paint;
 pub(crate) mod preferences;
+mod rings;
 mod session;
 mod setups;
 mod sounds;
@@ -140,18 +142,18 @@ fn game(app: &mut App) {
             pace::plugin,
             land::plugin,
             world::plugin,
-            paint::plugin,
+            (paint::plugin, rings::plugin),
             tanks::plugin,
             camera::plugin,
             aim::plugin,
             effects::plugin,
             sounds::plugin,
-            (ui::plugin, account::plugin),
+            (ui::plugin, account::plugin, history::plugin),
         ));
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use std::time::{Duration, Instant};
 
     use bevy::{
@@ -166,7 +168,7 @@ mod tests {
     use crate::account::Account;
 
     /// Everything but a window, sound and a graphics card.
-    fn bare() -> App {
+    pub fn bare() -> App {
         let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets");
         // The game looks for its files from here.
         std::env::set_current_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../..")).unwrap();
@@ -214,7 +216,7 @@ mod tests {
         all.filter(|t| !t.is_empty()).collect()
     }
 
-    fn until_true(app: &mut App, done: impl Fn(&mut World) -> bool) {
+    pub fn until_true(app: &mut App, done: impl Fn(&mut World) -> bool) {
         let start = Instant::now();
         while !done(app.world_mut()) {
             let late = start.elapsed() > Duration::from_secs(40);
@@ -240,6 +242,11 @@ mod tests {
 
     /// Presses the newest button with these words, as that lies on top.
     fn press(app: &mut App, words: &str) {
+        until_true(app, |world| {
+            let mut buttons = world.query_filtered::<Entity, With<Button>>();
+            let all: Vec<Entity> = buttons.iter(world).collect();
+            all.into_iter().any(|b| says(world, b, words))
+        });
         let world = app.world_mut();
         let mut buttons = world.query_filtered::<Entity, With<Button>>();
         let all: Vec<Entity> = buttons.iter(world).collect();
@@ -272,10 +279,9 @@ mod tests {
             let mut up = parent;
             let mut rolls = false;
             while let Some(p) = up {
-                rolls |= world.get::<ScrollPosition>(p.parent()).is_some()
-                    && world
-                        .get::<bevy::ui_widgets::ScrollArea>(p.parent())
-                        .is_some();
+                rolls |= world
+                    .get::<bevy::ui_widgets::ScrollArea>(p.parent())
+                    .is_some();
                 up = world.get::<ChildOf>(p.parent());
             }
             if text.0.is_empty() || rolls || node.is_empty() || !seen.get() {
@@ -289,128 +295,297 @@ mod tests {
         }
     }
 
-    /// From the menu through the tech tree to a tank unlocked and picked, and through a
-    /// battle to its pay.
-    #[test]
-    fn a_tank_is_unlocked_and_a_battle_is_paid_for() {
-        let mut app = bare();
-        let pay = Sum {
-            experience: 700,
-            silver: 5_000,
-        };
-        let account = app.world().resource::<Account>().loose(pay);
-        app.insert_resource(account);
-        until(&mut app, "Ann");
-        assert!(texts(&mut app).contains(&"7,000 silver · 700 experience".into()));
-        fits(&mut app, "menu");
-
-        press(&mut app, "Play against bots");
-        until(&mut app, "Start the battle");
-        until(&mut app, "Can be unlocked");
-        assert!(texts(&mut app).contains(&"Locked".into()));
-        press(&mut app, "LT vz. 35");
-        until(
-            &mut app,
-            "Not yours yet. It costs 600 experience and 4,000 silver.",
-        );
-
-        fits(&mut app, "lobby");
-
-        press(&mut app, "Tech tree");
-        until(&mut app, "LT vz. 35: 600 experience and 4,000 silver");
-        let texts_ = texts(&mut app);
-        for theme in ["Raptors", "Siege", "Casemates"] {
-            assert!(!texts_.iter().any(|t| t == theme));
-        }
-        press(&mut app, "Unlock it");
-        until(&mut app, "Your tank: LT vz. 35");
-        let account = app.world().resource::<Account>();
-        assert!(account.owns("t2-lt-vz-35"));
-        assert_eq!((account.silver(), account.experience()), (3_000, 100));
-
-        // Each nation's page, and then back out.
-        for nation in ["Germany", "Turkey", "Other nations", "Czechoslovakia"] {
-            press(&mut app, nation);
-            until(&mut app, "White: yours.");
-            fits(&mut app, nation);
-        }
-        press(&mut app, "To the garage");
-        press(&mut app, "My garage");
-        until(&mut app, "Back to the lobby");
-        fits(&mut app, "my garage");
-        press(&mut app, "Back to the lobby");
-        until(&mut app, "Start the battle");
-
-        // Paid by the second, as nothing is hit.
-        press(&mut app, "Start the battle");
-        until_true(&mut app, |world| {
-            let field = world.get_resource::<session::Battlefield>();
-            field.is_some_and(|f| f.time > 5.0)
-        });
-        let mut session = app.world_mut().resource_mut::<session::Session>();
-        session.send(tanks_net::ClientMsg::EndMatch);
-        until(&mut app, "Earned: ");
-        let account = app.world().resource::<Account>();
-        assert!(account.experience() > 100 && account.silver() > 3_000);
-        assert_eq!(account.deed("t2-lt-vz-35").unwrap().battles, 1);
-        fits(&mut app, "result");
+    fn page(app: &mut App, button: &str, words: &str) {
+        press(app, button);
+        until(app, words);
+        fits(app, button);
     }
 
-    /// Starts a test battle from the tank on show, ends it, and waits for `after`.
-    fn try_out(app: &mut App, tank: &str, after: &str) {
-        press(app, "Test battle");
+    fn fights(app: &mut App, seconds: f32) {
         until_true(app, |world| {
             // That of the last battle may still be there.
             let screen = world.resource::<State<Screen>>();
             let fights = *screen.get() == Screen::Battle;
             let field = world.get_resource::<session::Battlefield>();
-            fights && field.is_some_and(|f| f.time > 2.0)
+            fights && field.is_some_and(|f| f.time > seconds)
         });
-        let field = app.world().resource::<session::Battlefield>();
-        assert!(field.trial && field.start.roster.len() == 20);
-        assert_eq!(field.start.rules.bot_skill, tanks_core::BotSkill::Hard);
-        let seat = field.seat(field.you.unwrap());
-        assert_eq!((seat.tank.as_str(), &seat.setup), (tank, &default()));
-        let mut session = app.world_mut().resource_mut::<session::Session>();
-        session.send(tanks_net::ClientMsg::EndMatch);
-        until(app, "A test battle earns nothing.");
-        fits(app, "result of a test battle");
-        assert!(!texts(app).iter().any(|t| t.starts_with("Earned")));
-        press(app, "Back to the garage");
-        until(app, after);
-        until(app, "Not yours yet.");
     }
 
-    /// From the own garage and from the lobby, and back to where it began.
+    fn end(app: &mut App) {
+        let mut session = app.world_mut().resource_mut::<session::Session>();
+        session.send(tanks_net::ClientMsg::EndMatch);
+        until(app, "To the garage");
+        fits(app, "result");
+    }
+
+    /// From the garage through every page to a tank bought, and through a battle to
+    /// its summary.
+    #[test]
+    fn a_tank_is_bought_and_a_battle_is_paid_for() {
+        let mut app = bare();
+        let pay = Sum {
+            experience: 700,
+            silver: 5_000,
+        };
+        let first = "t1-tancik-vz-33";
+        let account = app.world().resource::<Account>().loose(pay, first, 0);
+        app.insert_resource(account);
+        // The garage is there at once, with a tank of the player's.
+        until(&mut app, "Battle");
+        assert_eq!(*app.world().resource::<State<Screen>>().get(), Screen::Menu);
+        assert!(texts(&mut app).contains(&"7,000".into()));
+        fits(&mut app, "garage");
+        // The milestones are told in experience.
+        let course = app.world().resource::<Account>().progress(first);
+        let all = texts(&mut app);
+        for (share, _) in tanks_core::economy::MILESTONES {
+            assert!(
+                all.contains(&account::number(course.at(share))),
+                "{share}: {all:?}"
+            );
+        }
+
+        page(&mut app, "Medals", "0 earned, 0 of 10 kinds.");
+        page(&mut app, "Battles", "No battles yet");
+        page(&mut app, "Play", "You need to change nothing here.");
+        page(&mut app, "Ann", "Kept on this computer");
+        press(&mut app, "Garage");
+        page(&mut app, "Upgrades 0/0", "This tank has no place");
+        press(&mut app, "Garage");
+        page(&mut app, "Paint", "Paint is still closed");
+        press(&mut app, "Garage");
+
+        press(&mut app, "Yours");
+        press(&mut app, "LT vz. 35");
+        // Another tank leads to it than the one on show has experience for.
+        until(&mut app, "Not yours yet. It costs 4,000 silver");
+        fits(&mut app, "garage with a tank to buy");
+        press(&mut app, "Tech tree");
+        until(&mut app, "LT vz. 35: 4,000 silver");
+        press(&mut app, "Buy it");
+        let account = app.world().resource::<Account>();
+        assert!(account.owns("t2-lt-vz-35"));
+        assert_eq!(account.silver(), 3_000);
+        assert_eq!(account.progress(first).experience, 700);
+        for nation in ["Germany", "Turkey", "Other nations", "Czechoslovakia"] {
+            page(&mut app, nation, "White: yours.");
+        }
+        press(&mut app, "Garage");
+
+        // Paid by the second, as nothing is hit.
+        press(&mut app, "Battle");
+        fights(&mut app, 5.0);
+        end(&mut app);
+        press(&mut app, "To the garage");
+        until(&mut app, "EARNED");
+        fits(&mut app, "summary");
+        let account = app.world().resource::<Account>();
+        assert!(account.progress("t2-lt-vz-35").experience > 0 && account.silver() > 3_000);
+        assert_eq!(account.deed("t2-lt-vz-35").unwrap().battles, 1);
+        assert_eq!(account.progress(first).experience, 700);
+        page(&mut app, "Shots", "Your shots (");
+        press(&mut app, "Garage");
+        until(&mut app, "Battle");
+    }
+
+    /// A shot is shown on the tank it struck, standing as it did.
+    #[test]
+    fn a_shot_is_seen_again() {
+        use tanks_core::ShellKind;
+        use tanks_sim::{
+            Hit,
+            record::{Shot, Strike},
+        };
+
+        let mut app = bare();
+        let account = app
+            .world()
+            .resource::<Account>()
+            .loose(default(), "t1-tks", 0);
+        app.insert_resource(account);
+        until(&mut app, "Battle");
+        let shot = Shot {
+            shell: 1,
+            time: 65.0,
+            by: 0,
+            kind: ShellKind::Ap,
+            caliber: 75.0,
+            target: Some(1),
+            hit: Some(Hit::Pierced),
+            damage: 160.0,
+            splash: 0.0,
+            fatal: false,
+            pen: 120.0,
+            armor: 84.0,
+            far: 150.0,
+            modules: vec![tanks_core::ModuleKind::Engine],
+            strike: Some(Strike {
+                at: Vec3::new(0.3, 1.2, -2.0),
+                way: Vec3::Z,
+                turrets: vec![0.6],
+                guns: vec![(0.0, 0.1)],
+            }),
+        };
+        let miss = Shot {
+            target: None,
+            hit: Some(Hit::Ground),
+            damage: 0.0,
+            strike: None,
+            modules: Vec::new(),
+            ..shot.clone()
+        };
+        let back = Shot {
+            by: 1,
+            target: Some(0),
+            hit: Some(Hit::Bounced),
+            damage: 0.0,
+            ..shot.clone()
+        };
+        let seat = |name: &str, team, tank: &str| history::Seat {
+            name: name.into(),
+            team,
+            tank: tank.into(),
+            upgrades: Vec::new(),
+        };
+        let past = history::Past {
+            map: "fields".into(),
+            winner: Some(0),
+            why: "All enemies are destroyed.".into(),
+            trial: false,
+            seconds: 300.0,
+            you: 0,
+            team: 0,
+            seats: vec![
+                seat("Ann", 0, "t7-skoda-t-40"),
+                seat("Bot", 1, "t5-skoda-t-17"),
+            ],
+            scores: Vec::new(),
+            report: tanks_net::Report {
+                shells: vec![miss, shot, back],
+                ..default()
+            },
+            latest: deeds::Latest {
+                medals: deeds::Medal::ALL.to_vec(),
+                experience: 300,
+                tokens: 14,
+                after: 1_300,
+                before: 1_000,
+                whole: 1_000,
+                ..default()
+            },
+        };
+        app.world_mut()
+            .resource_mut::<history::History>()
+            .add("Ann", past);
+        page(&mut app, "Battles", "Victory");
+        press(&mut app, "Shots");
+        // The first that struck something.
+        until(&mut app, "Went through");
+        until(&mut app, "engine");
+        until(&mut app, "front of the");
+        fits(&mut app, "shots");
+        let struck = |app: &App| {
+            let stage = app.world().resource::<ui::Stage>();
+            stage.struck.as_ref().map(|s| (s.tank.clone(), s.pierced))
+        };
+        assert_eq!(struck(&app), Some(("t5-skoda-t-17".into(), true)));
+        press(&mut app, "Shots at you (1)");
+        until(&mut app, "Bounced off");
+        assert_eq!(struck(&app), Some(("t7-skoda-t-40".into(), false)));
+        press(&mut app, "Your shots (2)");
+        press(&mut app, "Missed");
+        until(&mut app, "There is nothing to show");
+        assert_eq!(struck(&app), None);
+    }
+
+    /// Battles in a special tank take tokens, each time.
+    #[test]
+    fn a_special_tank_is_paid_in_tokens() {
+        let mut app = bare();
+        let account = app.world().resource::<Account>();
+        let account = account.loose(default(), "t1-tks", 3);
+        app.insert_resource(account);
+        until(&mut app, "Battle");
+        let files = app.world().resource::<session::Session>().files.clone();
+        let tank = files.unwrap().tank("t8-cihla").unwrap().shape.name.clone();
+        press(&mut app, &tank);
+        until(&mut app, "2 tokens a battle");
+        press(&mut app, "Battle");
+        fights(&mut app, 1.0);
+        assert_eq!(app.world().resource::<Account>().tokens(), 1);
+        end(&mut app);
+        press(&mut app, "To the garage");
+        until(&mut app, "-2 tokens for this special tank");
+        press(&mut app, "Garage");
+        until(&mut app, "Hard medals bring tokens.");
+        assert!(!texts(&mut app).contains(&"Battle".into()));
+    }
+
+    /// In a match with others the garage opens at once, while the server still shows
+    /// the result.
+    #[test]
+    fn a_match_with_others_comes_back_to_the_garage() {
+        let mut app = bare();
+        let account = app
+            .world()
+            .resource::<Account>()
+            .loose(default(), "t1-tks", 0);
+        app.insert_resource(account);
+        until(&mut app, "Battle");
+        press(&mut app, "Play");
+        press(&mut app, "Host a game");
+        until(&mut app, "Others join at");
+        fits(&mut app, "match");
+        press(&mut app, "Garage");
+        until(&mut app, "Next: ");
+        fits(&mut app, "garage in a match");
+        press(&mut app, "Start now");
+        fights(&mut app, 1.0);
+        end(&mut app);
+        press(&mut app, "To the garage");
+        until(&mut app, "EARNED");
+        assert_eq!(
+            *app.world().resource::<State<Screen>>().get(),
+            Screen::Lobby
+        );
+        press(&mut app, "Garage");
+        until(&mut app, "I am ready");
+    }
+
     #[test]
     fn a_tank_is_tried_out_for_nothing() {
         let mut app = bare();
-        let account = app.world().resource::<Account>().loose(default());
+        let account = app
+            .world()
+            .resource::<Account>()
+            .loose(default(), "t1-tks", 0);
         app.insert_resource(account);
         // What was made of the tank stays at home.
         let upgrades = vec!["rammer".to_string()];
         let mut setups = app.world_mut().resource_mut::<setups::Setups>();
         setups.change("t2-lt-vz-35", |s| s.upgrades = upgrades);
-        until(&mut app, "Ann");
-        press(&mut app, "My garage");
-        until(&mut app, "Back to the menu");
+        until(&mut app, "Battle");
+        press(&mut app, "Yours");
         press(&mut app, "LT vz. 35");
         until(&mut app, "Test battle");
-        fits(&mut app, "my garage");
-        try_out(&mut app, "t2-lt-vz-35", "Back to the menu");
-
-        press(&mut app, "Back to the menu");
-        until(&mut app, "Play against bots");
-        press(&mut app, "Play against bots");
-        until(&mut app, "Start the battle");
-        press(&mut app, "LT vz. 35");
-        press(&mut app, "Tech tree");
-        until(&mut app, "LT vz. 35: ");
-        fits(&mut app, "tech tree");
-        try_out(&mut app, "t2-lt-vz-35", "Start the battle");
-
+        press(&mut app, "Test battle");
+        fights(&mut app, 2.0);
+        let field = app.world().resource::<session::Battlefield>();
+        assert!(field.trial && field.start.roster.len() == 20);
+        assert_eq!(field.start.rules.bot_skill, tanks_core::BotSkill::Hard);
+        let seat = field.seat(field.you.unwrap());
+        assert_eq!(
+            (seat.tank.as_str(), &seat.setup),
+            ("t2-lt-vz-35", &default())
+        );
+        end(&mut app);
+        press(&mut app, "To the garage");
+        until(&mut app, "A test battle earns nothing.");
+        fits(&mut app, "summary of a test battle");
+        press(&mut app, "Garage");
+        until(&mut app, "Not yours yet.");
         let account = app.world().resource::<Account>();
-        assert_eq!((account.silver(), account.experience()), (2_000, 0));
+        assert_eq!(account.silver(), 2_000);
         assert!(account.deed("t2-lt-vz-35").is_none() && !account.owns("t2-lt-vz-35"));
     }
 }

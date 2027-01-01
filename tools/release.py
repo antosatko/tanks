@@ -19,10 +19,10 @@ README = """TANKS v{version}
 
 Extract the whole folder first, then run tanks.exe.
 
-Play with bots:  Host, pick a tank, Start now.
-Play on a LAN:   one player hosts and allows the game in the Windows firewall
-                 (UDP port 27020). The others type the host's address (run
-                 "ipconfig" there and look for IPv4) and press Join.
+Play with bots:  choose a tank along the bottom and press Battle.
+Play on a LAN:   one player opens Play, presses Host a game and allows the
+                 game in the Windows firewall (UDP port 27020). The others
+                 type the address shown there and press Join.
 All players need this same version.
 
 W A S D drive    mouse aim    left button fire    Space machine guns

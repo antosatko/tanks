@@ -2,7 +2,7 @@
 
 use bevy::prelude::*;
 
-use super::{help, hud::alive, lobby::roman, saved::Saved, theme::*};
+use super::{help, hud::alive, saved::Saved, theme::*};
 use crate::{
     Screen, Step,
     controls::{Paused, Wishes},
@@ -151,7 +151,7 @@ fn lists(
                     --
                     Node { flex_shrink: 0.0 }
                     Pickable::IGNORE
-                    Children [ @words(right, 13.0, {QUIET.with_alpha(color.alpha())}) ]
+                    Children [ @words(right, 13.0, QUIET.with_alpha(color.alpha())) ]
                 ]
             }));
         }

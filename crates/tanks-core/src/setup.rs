@@ -13,6 +13,8 @@ pub struct Setup {
     pub look: Option<Look>,
     /// Ids from `upgrades.json`, no more than `SLOTS`.
     pub upgrades: Vec<String>,
+    /// Marks on the gun, 0 to 3. The player's record gives them, not a choice.
+    pub marks: u8,
 }
 
 /// How a tank is painted. It changes nothing but what one sees.
@@ -73,6 +75,7 @@ impl Setup {
         }
         self.upgrades = seen;
         self.look = self.look.map(Look::clean);
+        self.marks = self.marks.min(3);
         self
     }
 }
@@ -122,8 +125,10 @@ mod tests {
         let setup = Setup {
             look: Some(look),
             upgrades,
+            marks: 9,
         };
         let setup = setup.clean();
+        assert_eq!(setup.marks, 3);
         assert_eq!(setup.upgrades, ["a", "b", "c"]);
         let look = setup.look.clone().unwrap();
         assert_eq!((look.colors.len(), look.scale, look.dirt), (1, 1.0, 1.0));

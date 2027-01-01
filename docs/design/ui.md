@@ -7,24 +7,29 @@ session, the battlefield and the tanks; nothing in the game depends on it.
 |---|---|
 | `theme.rs` | colours, letters, buttons, panels, scrolling parts, size |
 | `tips.rs` | notes beside the pointer, and what the game's words mean |
-| `menu.rs` `settings.rs` `help.rs` | the first screen; the tabbed settings sheet; the help over any screen |
-| `lobby.rs` `rules.rs` | the lobby's frame, players, chat and rules |
-| `garage.rs` | which tank is viewed and picked, and which fit the match |
-| `garage/list.rs` | cards, filters, search, sorting |
-| `garage/studio.rs` | the turning tank, its light, and the camera of menu and lobby |
+| `settings.rs` `help.rs` | the tabbed settings sheet; the help over any screen |
+| `rules.rs` | the rules of a match |
+| `garage.rs` | the page that is open, which tank is viewed and picked, and why one cannot be played |
+| `garage/frame.rs` | the garage's frame: top bar, left and right panel, the sheet over the tank |
+| `garage/list.rs` | the row of tanks along the bottom: cards, filters, search, sorting |
+| `garage/studio.rs` `garage/views.rs` | the turning tank, its light and camera; how it is looked at: classic, armour, effective, modules, and a tank as a shot struck it |
 | `garage/detail.rs` `ratings.rs` | bars, advice, shells, exact figures |
-| `garage/mine.rs` `mine/paint.rs` `mine/loadout.rs` | the player's own garage: its frame, the paint page, the upgrades page |
+| `garage/paint.rs` `garage/loadout.rs` `garage/tree.rs` | the pages for paint, upgrades and the tech tree |
+| `garage/battles.rs` `garage/medals.rs` | the last battles with their shots; the medals |
+| `garage/play.rs` `garage/accounts.rs` | hosting, joining, players and chat; the accounts |
 | `garage/paints.rs` `garage/coat.rs` | ready-made and random paints; putting a look on the tank on show |
 | `hud.rs` `sight.rs` `markers.rs` `minimap.rs` | the battle's figures, cross and ring, names, map |
 | `strikes.rs` | puts the battle's events together, blow by blow; no drawing in it |
 | `feed.rs` `marks.rs` | the cards beside the cross and the kills; the hit marker and where blows come from |
 | `status.rs` `result.rs` | teams, hints; result and `Esc` menu |
-| `report.rs` | the card when the own tank is destroyed; the result's page "Your battle" |
+| `report.rs` | the card when the own tank is destroyed; the summary of a battle |
 | `preferences.rs` `saved.rs` | name, address, tank, bot skill, hints, volume and mouse preferences: `tanks/player.txt` in the user's settings folder |
 | `setups.rs` (beside `ui.rs`) | each tank's paint and upgrades, and the favourites: `tanks/setups.json` in the same folder |
-| `account.rs` (beside `ui.rs`) | silver, experience, owned tanks and records of each account: `tanks/accounts.json` in the same folder |
+| `account.rs` (beside `ui.rs`) | silver, tokens, owned tanks, and the experience and records of each tank, for each account: `tanks/accounts.json` in the same folder |
 | `deeds.rs` (beside `ui.rs`) | battles, bests, medals and gun marks of each tank, and the reckoning after a battle |
-| `garage/offer.rs` | what the account holds, and the price of a tank |
+| `history.rs` (beside `ui.rs`) | the last 10 battles of each account, with every shot: `tanks/battles.json` in the same folder |
+| `rings.rs` (beside `ui.rs`) | the marks round the barrel, in the garage and in battle |
+| `garage/offer.rs` | silver and tokens, what a tank costs, and its course of experience with the milestones |
 
 ## Rules
 
@@ -56,24 +61,37 @@ session, the battlefield and the tanks; nothing in the game depends on it.
 
 The middle, 190 px to each side of the cross, stays free of boxes.
 
-## Alone against bots
+## The garage
 
-"Play against bots" hosts on a free port for one player, with a lobby of 600 s so
-that the player starts the match. The match tier follows the tank picked, so every
-tank of the account fits, except the special ones, which wait for the rule "Special tanks" (off at first,
-remembered once changed). In other games, tanks outside the match's tiers can be viewed but are
-dimmed, say why, and are not sent to the server.
+The game starts here, and comes back here after a battle. The same frame stays up without a server (`Screen::Menu`)
+and in a match (`Screen::Lobby`). `Garage::page` says what it shows: the tank, its upgrades or its paint beside the
+turning tank; tech tree, medals, battles, play and account on a sheet over it. Esc goes back to the tank.
+
+**Battle** hosts on a free port for one player, picks the tank on show and starts (`Garage::quick`); the match tier
+follows the tank. In a match with others the button says that one is ready, or starts it as the host. Tanks outside the
+match's tiers can be viewed but are dimmed, say why, and are not sent to the server.
+
+After a battle `come_home` opens its summary. A server of one's own for one player is left at once; one with others
+stays connected, and the next match still starts.
+
+## Looking at a tank
+
+- **Classic**: as it is painted. **Armour**: the plates by thickness. **Effective**: what a chosen shell can pierce from
+  where the camera stands. **Modules**: what lies inside.
+- **A shot** (`views::Struck`): the tank that was struck as it stood, its turrets and guns turned as they were, the
+  path of the shell, where it struck, and its penetration against the armour it met. `Report::shells` brings the shots
+  by the player and on them, main guns only, up to 400. A miss is listed but has nothing to show.
 
 ## Tech tree
 
-The button "Tech tree" in the lobby lays `garage/tree.rs` over it: `tree.json` as columns from tier I down, lights left.
+`garage/tree.rs` shows `tree.json` as columns from tier I down, lights left.
 A click chooses a tank as in the list; pale ones do not fit the match. White names are the player's, green ones can be
-unlocked at once, grey ones are locked. Esc closes it. `tree::ways` in `tanks-core` finds how a line runs, so that none
+bought at once, grey ones are locked. `tree::ways` in `tanks-core` finds how a line runs, so that none
 passes behind a tank it does not lead to; the workbench does the same in `app.js`.
 
 ## Accounts and what they earn
 
-An account is a name on this computer, without a password. The menu's box at the top right changes between them and
+An account is a name on this computer, without a password. The name at the top right leads to the page that changes between them and
 begins new ones; the settings rename one. Accounts live only in the client: the server neither knows nor checks them.
 Before there were accounts, records were in `deeds.json`; the first account takes them over. A damaged file is set aside
 like that of the setups. Paints, upgrades and favourites belong to the computer, not to an account.
@@ -83,26 +101,34 @@ The rules are in `economy.rs` of `tanks-core`:
 - A battle that is seen to its end brings experience and silver for damage, spotting, blocked shells and kills, measured
   by the mean health of the tanks in it; half as much again for a victory, 0.8 with easy bots and 1.25 with hard ones.
   Silver also grows with the tank's tier.
-- Tier I tanks in the tree are everybody's. Any other is unlocked in one step, for experience and silver, from a tank
-  that leads to it; tiers skipped on the way are paid for in experience, too.
-- What nothing leads to, apart or at the head of a nation, costs silver only, but twice as much.
-- An average bot's pay takes about 100 battles from tier I to tier X.
+- **Experience** belongs to the tank that earned it and is never spent. A tank's whole course is what the next tank
+  takes; at the end of a line it goes by tier. `MILESTONES` tells what opens on the way:
 
-A tank that is locked can be viewed and painted, but not picked. If a match has no tier the account owns a tank of, the
+  | Share | Opens |
+  |---|---|
+  | 0.25, 0.75, 1.25 | a place for an upgrade each |
+  | 0.5 | paint |
+  | 1 | the next tanks, to be bought for silver |
+  | 2 | marks on the gun, for what was done with it lately |
+
+- Tier I tanks in the tree are everybody's. What nothing leads to costs silver only, but twice as much.
+- **Tokens** come with hard medals (`Medal::tokens`). Special tanks are not bought: each battle in one costs 1 token up
+  to tier V and 2 above, taken when the battle begins. They bring silver and experience as others do, but lead nowhere.
+  One that was bought before there were tokens stays free.
+
+`Account::allowed` takes from a setup what its tank has not reached. It stays saved and counts once the tank has.
+Accounts from before version 0.1.10 are converted once (`Book::part`): the common experience is shared among the tanks
+played, and the old file is kept as `accounts.before-0.1.10.json`.
+
+A tank that is locked can be viewed, but not picked. If a match has no tier the account owns a tank of, the
 server gives one at random, as to anybody without a choice. `--all-tanks` lets every tank be played.
 
-## My garage
+## Paint and upgrades
 
-"My garage" in the menu and in the lobby opens the player's own garage (`Garage::mine`). No rules bind there:
-every tank can be looked at, painted and equipped. It takes the place of the panels beneath (`Beneath`), which are
-made anew when it closes; the connection to a server stays, and a match that starts closes it. In the menu, the tank
-on show becomes the one for the next game; in the lobby it is picked as in the lobby's list.
-
-- **Tank**: the lobby's list and details. "Favourites" is one more filter, in the lobby, too.
 - **Paint**: ready-made paints on the left (`paints.rs`); on the right one to four colours by slider or palette,
   pattern, size, wear, dirt, shine, number and emblem. A ready-made or random paint leaves number and emblem as they
   are. "Copy this paint" keeps a paint for other tanks. Without a paint of the player's the tank wears its own.
-- **Upgrades**: those that fit on the left, by kind; up to `setup::SLOTS` carried on the right, one of each kind, with
+- **Upgrades**: those that fit on the left, by kind; as many as the tank has places carried on the right, one of each kind, with
   the figures that change, before and after.
 
 Esc goes from a page to the tanks and from those out. Page Up and Page Down change the tank, the Tab key goes from
@@ -129,10 +155,10 @@ look as a `paint::Coat`.
 
 ## Trying it
 
-The test in `tanks-game`'s `lib.rs` runs the client without window, sound and graphics card: from the menu through the
-tech tree to a battle and its pay, and checks that no words leave a window of 1280 x 720.
+The test in `tanks-game`'s `lib.rs` runs the client without window, sound and graphics card: from the garage
+through its pages and the tech tree to a battle, its pay and its shots, and checks that no words leave a window of 1280 x 720.
 
-`--shots <folder> <seconds>... --size 2560x1440 --press "Play against bots"`
+`--shots <folder> <seconds>... --size 2560x1440 --press Battle`
 runs hidden and saves pictures. `--press` also takes `Esc`, `find:<words>`,
 `tip:<term>` and `key:Tab`, `key:PageDown`, `key:Right`, `key:Enter`. `--view <x>,<z>,<up>,<yaw>,<pitch>`, once for each picture, looks at a map from there
 and `--boxes` draws what stops shells and what hides. After 25 s in the lobby or a battle it prints frame times.

@@ -13,6 +13,7 @@ use tanks_core::{
 };
 
 use crate::{
+    account::number,
     setups::Setups,
     ui::{Act, garage::Garage, theme::*},
 };
@@ -20,22 +21,22 @@ use crate::{
 type Scenes = Vec<Box<dyn Scene>>;
 
 /// Takes an upgrade along or leaves it. Another of the same kind makes room.
-pub fn toggle(id: &str, files: &Files, garage: &Garage, setups: &mut Setups) {
+pub fn toggle(id: &str, files: &Files, garage: &Garage, slots: usize, setups: &mut Setups) {
     let Some(tank) = garage.viewed.as_ref().and_then(|t| files.tank(t)) else {
         return;
     };
     let mut setup = setups.of(&tank.shape.id);
-    setup.upgrades = toggled(&files.upgrades, tank, &setup.upgrades, id);
+    setup.upgrades = toggled(&files.upgrades, tank, &setup.upgrades, slots, id);
     setups.set(&tank.shape.id, setup);
 }
 
-fn toggled(all: &[Upgrade], tank: &Tank, old: &[String], id: &str) -> Vec<String> {
+fn toggled(all: &[Upgrade], tank: &Tank, old: &[String], slots: usize, id: &str) -> Vec<String> {
     let mut kept = choose(all, tank, old);
     if kept.iter().any(|u| u.id == id) {
         kept.retain(|u| u.id != id);
     } else if let Some(new) = all.iter().find(|u| u.id == id && u.fits(tank)) {
         kept.retain(|u| u.kind != new.kind);
-        if kept.len() < SLOTS {
+        if kept.len() < slots {
             kept.push(new);
         } else {
             return old.to_vec();
@@ -45,13 +46,18 @@ fn toggled(all: &[Upgrade], tank: &Tank, old: &[String], id: &str) -> Vec<String
 }
 
 /// The left side: what fits this tank, by kind.
-pub fn choice(files: &Files, tank: &Tank, setup: &Setup) -> Scenes {
+pub fn choice(files: &Files, tank: &Tank, setup: &Setup, slots: usize) -> Scenes {
     let list = &files.upgrades;
     let carried = choose(list, tank, &setup.upgrades);
-    let full = carried.len() >= SLOTS;
-    let (line, color) = if full {
+    let full = carried.len() >= slots;
+    let (line, color) = if slots == 0 {
         (
-            "All places are taken. Take one off, or choose another of the same kind.",
+            "This tank has no place for upgrades yet. Its battles open the first one.",
+            ACCENT,
+        )
+    } else if full {
+        (
+            "All open places are taken. Take one off, or choose another of the same kind.",
             ACCENT,
         )
     } else {
@@ -127,9 +133,17 @@ fn card(u: &Upgrade, own: bool, room: bool) -> Box<dyn Scene> {
 }
 
 /// The right side: the places, and the tank before and after.
-pub fn carried(files: &Files, tank: &Arc<Tank>, setup: &Setup) -> Scenes {
-    let carried = choose(&files.upgrades, tank, &setup.upgrades);
-    let count = format!("Carried: {} of {SLOTS}", carried.len());
+/// `opens` tells at how much experience each place opens.
+pub fn carried(
+    files: &Files,
+    tank: &Arc<Tank>,
+    setup: &Setup,
+    slots: usize,
+    opens: &[u32],
+) -> Scenes {
+    let mut carried = choose(&files.upgrades, tank, &setup.upgrades);
+    carried.truncate(slots);
+    let count = format!("Carried: {} of {slots}", carried.len());
     let mut all: Scenes = vec![Box::new(words(count, 20.0, ACCENT))];
     for place in 0..SLOTS {
         let (name, color, off): (_, _, Box<dyn SceneList>) = match carried.get(place) {
@@ -140,7 +154,13 @@ pub fn carried(files: &Files, tank: &Arc<Tank>, setup: &Setup) -> Scenes {
             }
             None => {
                 let none: Scenes = Vec::new();
-                ("Free place".into(), QUIET, Box::new(none))
+                let text = match opens.get(place) {
+                    Some(at) if place >= slots => {
+                        format!("Opens at {} experience", number(*at))
+                    }
+                    _ => "Free place".into(),
+                };
+                (text, QUIET, Box::new(none))
             }
         };
         all.push(Box::new(bsn! {
@@ -160,7 +180,8 @@ pub fn carried(files: &Files, tank: &Arc<Tank>, setup: &Setup) -> Scenes {
         @words("What they change", 20.0, ACCENT)
         Node { margin: UiRect::top(px(6)) }
     }));
-    let after = files.equip(tank, &setup.upgrades);
+    let ids: Vec<String> = carried.iter().map(|u| u.id.clone()).collect();
+    let after = files.equip(tank, &ids);
     let figures = upgrades::figures(tank, &after);
     if figures.is_empty() {
         let line = "Nothing yet. Choose upgrades on the left, and you see here what the tank gains and loses.";
@@ -208,7 +229,7 @@ mod tests {
             ("fine-sight", vec!["supercharger", "fine-sight"]),
             ("supercharger", vec!["fine-sight"]),
         ] {
-            ids = toggled(&files.upgrades, tank, &ids, id);
+            ids = toggled(&files.upgrades, tank, &ids, 2, id);
             assert_eq!(ids, left);
         }
         let after = files.equip(tank, &ids);

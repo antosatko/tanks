@@ -26,6 +26,7 @@ use crate::{
     controls::Wishes,
     mine::Mine,
     paint::{Burnt, Coat},
+    rings::Rings,
     session::{Arrived, Battlefield, Session},
 };
 
@@ -141,6 +142,7 @@ fn spawn(
                 Model(i),
                 Run::default(),
                 Coat(field.seat(i).setup.look.clone()),
+                Rings(field.seat(i).setup.marks),
                 WorldAssetRoot(server.load(GltfAssetLabel::Scene(0).from_asset(path))),
                 Transform::default(),
                 Visibility::Hidden,

@@ -1,14 +1,12 @@
-//! The interface: the menu, the lobby with its garage, the HUD and the help.
+//! The interface: the garage with all its pages, the HUD and the help.
 
 mod ammo;
 mod feed;
 mod garage;
 mod help;
 mod hud;
-mod lobby;
 mod markers;
 mod marks;
-mod menu;
 mod minimap;
 mod press;
 mod report;
@@ -23,6 +21,8 @@ mod theme;
 mod tips;
 
 #[cfg(test)]
+pub use garage::views::Stage;
+#[cfg(test)]
 pub use markers::Name as MarkerName;
 
 use bevy::{prelude::*, text::EditableText, ui_widgets::Activate};
@@ -30,27 +30,26 @@ use tanks_core::{BotSkill, Class, Rules};
 use tanks_net::{ClientMsg, ServerConfig};
 
 use self::{
-    garage::{Garage, Tab, Trial, mine},
+    garage::{Filter, Garage, Page, Quick, Review, battles, loadout, paint, views},
     help::Help,
     saved::Saved,
 };
 use crate::{
-    Screen, account::Account, args::Args, controls::Paused, session::Session, setups::Setups,
+    Screen, account::Account, args::Args, controls::Paused, history::History, session::Session,
+    setups::Setups,
 };
 
 pub fn plugin(app: &mut App) {
     app.init_resource::<Typed>()
         .add_observer(act)
         .add_systems(Update, listen)
-        .add_systems(OnExit(Screen::Battle), end_trial)
+        .add_systems(Startup, type_in)
         .add_plugins((
             saved::plugin,
             theme::plugin,
             tips::plugin,
             garage::plugin,
             settings::plugin,
-            menu::plugin,
-            lobby::plugin,
             help::plugin,
             press::plugin,
         ))
@@ -71,8 +70,8 @@ pub fn plugin(app: &mut App) {
 /// What a button does.
 #[derive(Component, Clone, Debug, PartialEq)]
 enum Act {
-    /// Alone against bots.
-    Play,
+    /// Alone against bots, in the tank on show.
+    Battle,
     Host,
     Join,
     Quit,
@@ -91,36 +90,41 @@ enum Act {
     ShowAll,
     Sort,
     Exact,
-    Show(Tab),
     BecomeAdmin,
     Say,
     /// Moves a rule one step down or up.
     Change(rules::Rule, i32),
     MoreRules,
-    /// Opens or closes the tech tree.
-    Tree(bool),
+    /// Opens a page of the garage.
+    Page(Page),
     /// Shows a nation in the tech tree, by its place among all.
     Nation(usize),
     /// Pays for a tank.
-    Unlock(String),
+    Buy(String),
     /// A test battle in a tank that the account lacks.
     Try(String),
     /// Goes on with another account on this computer.
     Account(String),
     NewAccount,
-    /// Opens a page of the player's own garage, or closes it.
-    Mine(Option<mine::Page>),
+    /// The summary of one of the last battles; the newest is 0.
+    Past(usize),
+    /// The shots of the battle, or its summary.
+    Shots(bool),
+    /// The shots at the player, or the player's own.
+    Theirs(bool),
+    /// Shows a shot on the tank it struck.
+    Shot(usize),
+    /// How the tank on show is looked at.
+    Look(views::Change),
     /// Marks the tank on show as a favourite, or no longer.
     Favourite,
     /// The next or the last tank of the list.
     Step(i32),
-    Paint(mine::paint::Change),
+    Paint(paint::Change),
     /// Takes an upgrade along, or leaves it.
     Upgrade(String),
     MatchTier(u8),
     Skill(BotSkill),
-    /// Plays this map only, or all in turn.
-    OnlyMap(Option<String>),
     ToggleMap(String),
     Help(bool),
     Settings(bool),
@@ -128,8 +132,8 @@ enum Act {
     Setting(settings::Setting),
     SaveName,
     Resume,
-    /// After a battle: the page about the own tank, or that of all.
-    Own(bool),
+    /// After a battle: to its summary in the garage.
+    Home,
 }
 
 /// Which of the texts a field edits.
@@ -222,9 +226,17 @@ fn toggle<T: PartialEq>(list: &mut Vec<T>, what: T) {
     }
 }
 
-/// Changes the rules of the next match as an admin.
-fn amend(session: &mut Session, change: impl FnOnce(&mut Rules)) {
-    if let Some(lobby) = &session.lobby {
+fn type_in(account: Res<Account>, saved: Res<Saved>, args: Res<Args>, mut typed: ResMut<Typed>) {
+    typed.name = account.name.clone();
+    typed.address = args.join.clone().unwrap_or_else(|| saved.address.clone());
+}
+
+/// Changes the rules of the next match as an admin, or those of battles alone.
+fn amend(session: &mut Session, garage: &mut Garage, change: impl FnOnce(&mut Rules)) {
+    if garage.bound(session).is_none() {
+        change(&mut garage.solo);
+        garage.solo = garage.solo.clone().sane();
+    } else if let Some(lobby) = &session.lobby {
         let mut rules = lobby.rules.clone();
         change(&mut rules);
         session.send(ClientMsg::SetRules(rules.sane()));
@@ -253,26 +265,6 @@ fn alone(args: &Args, name: &str, rules: Rules) -> ServerConfig {
     config
 }
 
-/// After a test battle, back to where it was started, with its tank still on show.
-fn end_trial(
-    args: Res<Args>,
-    account: Res<Account>,
-    mut session: ResMut<Session>,
-    mut garage: ResMut<Garage>,
-) {
-    let Some(trial) = garage.trial.take() else {
-        return;
-    };
-    session.leave();
-    if let Some(rules) = trial.back {
-        garage.tried = Some(trial.tank);
-        session.host(alone(&args, &account.name, rules), &account.name);
-    } else {
-        garage.viewed = Some(trial.tank);
-        garage.mine = Some(mine::Page::Tank);
-    }
-}
-
 #[allow(clippy::too_many_arguments)]
 fn perform(
     In(act): In<Act>,
@@ -284,7 +276,9 @@ fn perform(
     mut typed: ResMut<Typed>,
     mut paused: ResMut<Paused>,
     mut help: ResMut<Help>,
-    mut own: ResMut<result::Own>,
+    mut stage: ResMut<views::Stage>,
+    mut history: ResMut<History>,
+    mut next: ResMut<NextState<Screen>>,
     mut settings: ResMut<settings::SettingsMenu>,
     mut account: ResMut<Account>,
     mut fields: Query<(&Field, &mut EditableText)>,
@@ -292,7 +286,9 @@ fn perform(
 ) {
     if act == Act::SaveName {
         // What stands in the field is the name the account got.
+        let old = account.name.clone();
         account.rename(&typed.name);
+        history.rename(&old, &account.name);
         saved.name = account.name.clone();
         let name = account.name.clone();
         for (field, mut text) in &mut fields {
@@ -309,35 +305,42 @@ fn perform(
             }
         }
     };
-    if matches!(act, Act::Play | Act::Host | Act::Join) {
+    if matches!(act, Act::Host | Act::Join) {
         saved.address = typed.address.trim().to_string();
-        *garage = Garage {
-            solo: act == Act::Play,
-            locked: std::mem::take(&mut garage.locked),
-            ..default()
-        };
-        typed.search.clear();
+        garage.page = Page::Play;
     }
     match act {
-        Act::Play => {
-            let rules = Rules {
-                special: saved.special,
-                sprung: saved.sprung,
-                lobby_time: 0,
-                bot_skill: saved.skill,
-                ..default()
+        Act::Battle => {
+            let tank = garage.viewed.as_ref();
+            let tank = tank
+                .and_then(|id| session.files.as_ref()?.tank(id))
+                .cloned();
+            let Some(tank) = tank.filter(|t| garage.free(&session) && account.plays(&t.shape.id))
+            else {
+                garage.page = Page::Tank;
+                return;
             };
+            let rules = garage.alone(&tank);
+            saved.tank = tank.shape.id.clone();
             session.host(alone(&args, &account.name, rules), &account.name);
+            // Otherwise the notice says why.
+            garage.quick = session.hosting().then(|| Quick {
+                tank: tank.shape.id.clone(),
+                trial: false,
+            });
+            garage.page = Page::Tank;
         }
         Act::Try(id) => {
             let tank = session.files.as_ref().and_then(|f| f.tank(&id));
-            let tier = tank.map(|t| t.shape.tier);
-            let Some(tier) = tier.filter(|_| garage.tries(&session) && !account.owns(&id)) else {
+            let tier = tank.map(|t| (t.shape.tier, t.special));
+            let Some((tier, special)) =
+                tier.filter(|_| garage.free(&session) && !account.owns(&id))
+            else {
                 return;
             };
-            let back = session.lobby.as_ref().map(|l| l.rules.clone());
             let rules = Rules {
                 sprung: saved.sprung,
+                special,
                 ..Rules::trial(tier)
             };
             let config = ServerConfig {
@@ -345,16 +348,12 @@ fn perform(
                 ..alone(&args, &account.name, rules)
             };
             session.host(config, &account.name);
-            if session.hosting() {
-                // The own garage lies over the lobby until the battle begins.
-                garage.mine = Some(mine::Page::Tank);
-                garage.viewed = Some(id.clone());
-                (garage.tree, garage.settled) = (false, false);
-                garage.trial = Some(Trial { tank: id, back });
-            } else {
-                // Lets the menu say why.
-                garage.mine = None;
-            }
+            garage.page = Page::Tank;
+            garage.viewed = Some(id.clone());
+            garage.quick = session.hosting().then_some(Quick {
+                tank: id,
+                trial: true,
+            });
         }
         Act::Host => {
             let mut config = ServerConfig {
@@ -389,7 +388,6 @@ fn perform(
             paused.0 = false;
         }
         Act::View(tank) => {
-            garage.tab = Tab::Tank;
             garage.choose(&tank, &mut session, &mut saved);
         }
         Act::ByTier(tier) => toggle(&mut garage.filter.tiers, tier),
@@ -399,13 +397,12 @@ fn perform(
         Act::OnlyFavourites => garage.filter.favourites = !garage.filter.favourites,
         Act::OnlyFitting => garage.filter.fitting = !garage.filter.fitting,
         Act::ShowAll => {
-            garage.filter = default();
+            garage.filter = Filter::all();
             typed.search.clear();
             wipe(Field::Search);
         }
         Act::Sort => garage.sort = garage.sort.next(),
         Act::Exact => garage.exact = !garage.exact,
-        Act::Show(tab) => garage.tab = tab,
         Act::BecomeAdmin => {
             session.send(ClientMsg::Admin(std::mem::take(&mut typed.admin)));
             wipe(Field::Admin);
@@ -416,7 +413,7 @@ fn perform(
             }
             wipe(Field::Chat);
         }
-        Act::Change(rule, by) => amend(&mut session, |rules| {
+        Act::Change(rule, by) => amend(&mut session, &mut garage, |rules| {
             rule.change(rules, by);
             // Remembered for the next game one starts.
             if rule == rules::Rule::Special {
@@ -426,8 +423,8 @@ fn perform(
                 saved.sprung = rules.sprung;
             }
         }),
-        Act::Unlock(tank) => {
-            if account.unlock(&tank) {
+        Act::Buy(tank) => {
+            if account.buy(&tank) {
                 garage.locked.remove(&tank);
                 garage.choose(&tank, &mut session, &mut saved);
             }
@@ -443,33 +440,67 @@ fn perform(
             saved.name = account.name.clone();
             typed.name = account.name.clone();
         }
-        Act::Tree(open) => garage.tree = open,
+        Act::Page(page) => {
+            garage.page = page;
+            if page == Page::Battles {
+                garage.review = default();
+            }
+        }
         Act::Nation(n) => garage.nation = n,
-        Act::Mine(page) => garage.mine = page,
+        Act::Past(battle) => {
+            garage.page = Page::Battles;
+            let shots = garage.review.shots;
+            garage.review = Review {
+                battle,
+                ..default()
+            };
+            if shots && let Some(past) = history.of(&account.name).get(battle) {
+                garage.review.shots = true;
+                garage.review.shot = battles::first(past, false);
+            }
+        }
+        Act::Shots(open) => {
+            garage.review.shots = open;
+            let past = history.of(&account.name).get(garage.review.battle);
+            if open && let Some(past) = past {
+                garage.review.theirs = false;
+                garage.review.shot = battles::first(past, false);
+            }
+        }
+        Act::Theirs(theirs) => {
+            let past = history.of(&account.name).get(garage.review.battle);
+            garage.review.theirs = theirs;
+            garage.review.shot = past.and_then(|p| battles::first(p, theirs));
+        }
+        Act::Shot(shot) => garage.review.shot = Some(shot),
+        Act::Look(change) => views::perform(change, &mut stage),
         Act::Favourite => {
             if let Some(tank) = &garage.viewed {
                 setups.toggle_favourite(tank);
             }
         }
         Act::Step(by) => garage.step = by,
-        Act::Paint(change) => mine::paint::perform(change, &mut garage, &mut setups),
+        Act::Paint(change) => {
+            // What is closed for a tank cannot be reached from the keyboard either.
+            if garage.viewed.as_ref().is_some_and(|t| account.paints(t)) {
+                paint::perform(change, &mut garage, &mut setups);
+            }
+        }
         Act::Upgrade(id) => {
             if let Some(files) = &session.files {
-                mine::loadout::toggle(&id, files, &garage, &mut setups);
+                let slots = garage.viewed.as_ref().map_or(0, |t| account.slots(t));
+                loadout::toggle(&id, files, &garage, slots, &mut setups);
             }
         }
         Act::MoreRules => garage.more_rules = !garage.more_rules,
-        Act::MatchTier(tier) => amend(&mut session, |rules| {
+        Act::MatchTier(tier) => amend(&mut session, &mut garage, |rules| {
             rules.tier = tier;
             rules.tier_min = rules.tier_min.min(tier);
             rules.tier_max = rules.tier_max.max(tier);
         }),
         Act::Skill(skill) => {
             saved.skill = skill;
-            amend(&mut session, |rules| rules.bot_skill = skill);
-        }
-        Act::OnlyMap(map) => {
-            amend(&mut session, |rules| rules.maps = map.into_iter().collect());
+            amend(&mut session, &mut garage, |rules| rules.bot_skill = skill);
         }
         Act::ToggleMap(map) => {
             let all = session
@@ -477,7 +508,9 @@ fn perform(
                 .as_ref()
                 .map(|f| f.maps.clone())
                 .unwrap_or_default();
-            amend(&mut session, |rules| rules::toggle_map(rules, &all, &map));
+            amend(&mut session, &mut garage, |rules| {
+                rules::toggle_map(rules, &all, &map);
+            });
         }
         Act::Settings(open) => settings.open = open,
         Act::SettingsTab(tab) => settings.tab = tab,
@@ -490,7 +523,16 @@ fn perform(
             settings::Setting::InvertLook => saved.invert_look = !saved.invert_look,
         },
         Act::Help(open) => help.0 = open,
-        Act::Own(open) => own.0 = open,
+        Act::Home => {
+            if garage.quick.is_some() {
+                // The last one turns off the light.
+                session.leave();
+            } else {
+                // The server may show the result to others for longer.
+                session.send(ClientMsg::Ready(true));
+                next.set(Screen::Lobby);
+            }
+        }
         Act::Resume => paused.0 = false,
     }
 }

@@ -2,12 +2,12 @@
 //! destroyed, and at the end a page with what struck it and where.
 
 use bevy::prelude::*;
-use tanks_core::{ShellKind, TankShape};
-use tanks_net::{Report, Score};
-use tanks_sim::{Hit, record::Blow};
+use tanks_core::{Assets as Files, ShellKind, TankShape};
+use tanks_net::Report;
+use tanks_sim::Hit;
 
 use super::theme::*;
-use crate::{Screen, Step, session::Battlefield};
+use crate::{Screen, Step, history::Past, session::Battlefield};
 
 type Scenes = Vec<Box<dyn Scene>>;
 
@@ -55,7 +55,8 @@ fn card(
         report.taken,
         if count == 1 { "hit" } else { "hits" }
     );
-    let end = end(&field, report);
+    let Some(you) = field.you else { return };
+    let end = end(you, &field.tanks[you].0.shape, report, |i| who(&field, i));
     commands.spawn_scene(bsn! {
         Card(CARD)
         Node {
@@ -104,14 +105,14 @@ fn shell(kind: ShellKind) -> &'static str {
 }
 
 /// The part of the tank a shell came upon, by the way it flew.
-fn side(shape: &TankShape, blow: &Blow) -> String {
+pub fn side(shape: &TankShape, at: Vec3, way: Vec3) -> String {
     let ring = shape.turrets.iter().find(|t| t.parent < 0);
-    let part = if ring.is_some_and(|t| blow.at.y > t.pos.y + 0.05) {
+    let part = if ring.is_some_and(|t| at.y > t.pos.y + 0.05) {
         "turret"
     } else {
         "hull"
     };
-    let way = blow.way.normalize_or_zero();
+    let way = way.normalize_or_zero();
     let side = match () {
         _ if way.y < -0.8 => "roof",
         _ if way.z > 0.75 => "front",
@@ -128,73 +129,45 @@ fn who(field: &Battlefield, i: u8) -> String {
 }
 
 /// How it was destroyed, in one sentence.
-fn end(field: &Battlefield, report: &Report) -> String {
-    let Some(you) = field.you else {
-        return String::new();
-    };
-    let shape = &field.tanks[you].0.shape;
+fn end(you: usize, shape: &TankShape, report: &Report, who: impl Fn(u8) -> String) -> String {
     match (report.blows.iter().rfind(|b| b.fatal), report.killer) {
         (Some(b), _) if b.kind == ShellKind::Flame => {
-            format!("Burnt down by {}, from {:.0} m.", who(field, b.by), b.far)
+            format!("Burnt down by {}, from {:.0} m.", who(b.by), b.far)
         }
         (Some(b), _) => format!(
             "Destroyed by {}: {:.0} mm {} into the {}, from {:.0} m.",
-            who(field, b.by),
+            who(b.by),
             b.caliber,
             shell(b.kind),
-            side(shape, b),
+            side(shape, b.at, b.way),
             b.far
         ),
         (None, Some(by)) if by as usize != you => {
-            format!(
-                "Lost to a fire or a collision that {} caused.",
-                who(field, by)
-            )
+            format!("Lost to a fire or a collision that {} caused.", who(by))
         }
         _ => "Lost without an enemy's doing.".into(),
     }
 }
 
-/// The page about the player's own battle.
-pub fn page(field: &Battlefield, scores: &[Score]) -> Scenes {
-    let (Some(you), Some(report)) = (field.you, &field.report) else {
-        return vec![Box::new(words("You only watched.", 17.0, INK))];
+/// What struck the player's tank in a battle, machine guns and all.
+pub fn page(past: &Past, files: &Files) -> Box<dyn Scene> {
+    let report = &past.report;
+    let who = |i: u8| {
+        let Some(seat) = past.seats.get(i as usize) else {
+            return "?".into();
+        };
+        let tank = files.tank(&seat.tank).map_or("?", |t| &t.shape.name);
+        format!("{tank} ({})", seat.name)
     };
-    let shape = &field.tanks[you].0.shape;
-    let own = &scores[you];
-    let share = |part: u32, of: u32| match of {
-        0 => String::new(),
-        _ => format!(" ({:.0}%)", 100.0 * part as f32 / of as f32),
+    let own = past.seats.get(past.you).and_then(|s| files.tank(&s.tank));
+    let Some(shape) = own.map(|t| &t.shape) else {
+        return Box::new(words("", 15.0, INK));
     };
-    let rows = [
-        ("Damage done", format!("{:.0}", own.damage)),
-        ("Destroyed", own.kills.to_string()),
-        ("Shots", report.shots.to_string()),
-        (
-            "Hits",
-            format!("{}{}", report.hits, share(report.hits, report.shots)),
-        ),
-        (
-            "Went through",
-            format!("{}{}", report.pierced, share(report.pierced, report.hits)),
-        ),
-        ("Damage by your spotting", format!("{:.0}", own.spotted)),
-        ("Blocked by your armour", format!("{:.0}", own.blocked)),
-        ("Health lost", format!("{:.0}", report.taken)),
-    ];
-    let mut numbers: Scenes = vec![Box::new(words("In numbers", 20.0, ACCENT))];
-    for (name, value) in rows {
-        numbers.push(Box::new(bsn! {
-            Node { column_gap: px(8) }
-            Children [
-                Node { width: px(170), flex_shrink: 0.0 }
-                Children [ @words(name, 15.0, QUIET) ]
-                --
-                @words(value, 15.0, INK)
-            ]
-        }));
+    let mut foes: Scenes = Vec::new();
+    if report.died.is_some() {
+        let text = end(past.you, shape, report, who);
+        foes.push(Box::new(words(text, 16.0, INK)));
     }
-    let mut foes: Scenes = vec![Box::new(words("Who hit you", 20.0, ACCENT))];
     let mut by: Vec<(u8, u32, u32, f32)> = Vec::new();
     for b in &report.blows {
         let at = by.iter().position(|e| e.0 == b.by).unwrap_or_else(|| {
@@ -211,48 +184,37 @@ pub fn page(field: &Battlefield, scores: &[Score]) -> Scenes {
         foes.push(Box::new(words("Nobody.", 15.0, INK)));
     }
     for (i, count, through, damage) in by.into_iter().take(NAMED) {
-        foes.push(Box::new(words(who(field, i), 15.0, INK)));
+        foes.push(Box::new(words(who(i), 15.0, INK)));
         let hits = if count == 1 { "hit" } else { "hits" };
         let line = format!("{count} {hits}, {through} through, {damage:.0} damage");
         foes.push(Box::new(words(line, 14.0, QUIET)));
     }
     let picture = vec![picture(shape, report)];
-    let column = || Node {
-        flex_direction: FlexDirection::Column,
-        row_gap: px(3),
-        width: px(270),
-        ..default()
-    };
-    let mut all: Scenes = Vec::new();
-    if report.died.is_some() {
-        all.push(Box::new(words(end(field, report), 16.0, INK)));
-    }
-    all.push(Box::new(bsn! {
-        Node { column_gap: px(26) }
-        Pickable::IGNORE
-        Children [
-            Node { flex_direction: FlexDirection::Column, align_items: AlignItems::Center, row_gap: px(4) }
+    Box::new(bsn! {
+        @panel("Who hit you", bsn_list! {
+            Node { column_gap: px(26) }
+            Pickable::IGNORE
             Children [
-                {picture}
-                --
-                Node { column_gap: px(12) }
+                Node { flex_direction: FlexDirection::Column, align_items: AlignItems::Center, row_gap: px(4) }
                 Children [
-                    @words("went through", 14.0, BAD)
+                    {picture}
                     --
-                    @words("stopped", 14.0, GOOD)
-                    --
-                    @words("the last", 14.0, ACCENT)
+                    Node { column_gap: px(12) }
+                    Children [
+                        @words("went through", 14.0, BAD)
+                        --
+                        @words("stopped", 14.0, GOOD)
+                        --
+                        @words("the last", 14.0, ACCENT)
+                    ]
                 ]
+                --
+                Node { flex_direction: FlexDirection::Column, row_gap: px(3) }
+                Children [ {foes} ]
             ]
-            --
-            template(move |_| Ok(column()))
-            Children [ {foes} ]
-            --
-            template(move |_| Ok(column()))
-            Children [ {numbers} ]
-        ]
-    }));
-    all
+        })
+        Node { flex_shrink: 0.0 }
+    })
 }
 
 /// The tank from above, its front up, with where each shell came from and struck.

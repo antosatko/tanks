@@ -1,6 +1,6 @@
-//! The tech tree: the tanks of a nation in columns from tier I down, over the
-//! lobby, and a button for each nation. A click chooses a tank as in the list, and
-//! one that is locked can be unlocked here.
+//! The tech tree: the tanks of a nation in columns from tier I down, on a
+//! sheet, and a button for each nation. A click chooses a tank as in the list, and
+//! one that is locked can be bought here.
 
 use bevy::{
     input_focus::tab_navigation::TabIndex, picking::hover::Hovered, prelude::*, ui_widgets::Button,
@@ -10,12 +10,16 @@ use tanks_core::{
     tree::{Tree, ways},
 };
 
-use super::{Garage, offer, picked};
+use super::{
+    Garage, Lock, Page as At,
+    frame::{HEAD, paint_of},
+    offer, picked,
+};
 use crate::{
     Screen,
     account::Account,
     session::Session,
-    ui::{Act, lobby::roman, theme::*},
+    ui::{Act, theme::*},
 };
 
 /// A card, and from one card to the next.
@@ -33,8 +37,9 @@ const LINE: Color = Color::srgb(0.5, 0.48, 0.36);
 pub fn plugin(app: &mut App) {
     app.add_systems(
         Update,
-        (close, show, mark).chain().run_if(in_state(Screen::Lobby)),
-    );
+        (show, mark).chain().run_if(not(in_state(Screen::Battle))),
+    )
+    .add_systems(OnEnter(Screen::Battle), clear);
 }
 
 /// The whole page, and the nation it shows.
@@ -52,8 +57,9 @@ struct Picture(usize);
 #[derive(Component, Clone, Copy, Debug, Default)]
 struct Remark;
 
+/// How far its experience has come, along the lower edge of a card.
 #[derive(Component, Clone, Copy, Debug, Default)]
-struct Purse;
+struct Done(usize);
 
 /// Holds the button that unlocks the chosen tank, and what it was made for.
 #[derive(Component, Clone, Debug, Default)]
@@ -63,9 +69,9 @@ struct Unlock(Option<(String, bool)>);
 #[derive(Component, Clone, Copy, Debug, Default)]
 struct Name(usize);
 
-fn close(keys: Res<ButtonInput<KeyCode>>, mut garage: ResMut<Garage>) {
-    if garage.tree && keys.just_pressed(KeyCode::Escape) {
-        garage.tree = false;
+fn clear(pages: Query<Entity, With<Page>>, mut commands: Commands) {
+    for page in &pages {
+        commands.entity(page).despawn();
     }
 }
 
@@ -78,13 +84,13 @@ fn show(
     let nation = garage.nation;
     let mut open = false;
     for (page, shown) in &pages {
-        if garage.tree && shown.0 == nation {
+        if garage.page == At::Tree && shown.0 == nation {
             open = true;
         } else {
             commands.entity(page).despawn();
         }
     }
-    if open || !garage.tree {
+    if open || garage.page != At::Tree {
         return;
     }
     let Some(files) = &session.files else { return };
@@ -100,41 +106,30 @@ fn show(
     let wide = size.x + 10.0;
     commands.spawn_scene(bsn! {
         Page(nation)
-        DespawnOnExit::<Screen>(Screen::Lobby)
         Node {
             position_type: PositionType::Absolute,
-            width: percent(100),
-            height: percent(100),
-            padding: UiRect::all(px(10)),
+            top: px(HEAD),
+            left: px(0),
+            right: px(0),
+            bottom: px(0),
+            padding: UiRect::new(px(10), px(10), px(2), px(10)),
             flex_direction: FlexDirection::Column,
             align_items: AlignItems::Center,
             row_gap: px(6),
         }
-        GlobalZIndex(40)
+        GlobalZIndex(6)
         BackgroundColor(BACK)
         Children [
-            Node { width: percent(100), align_items: AlignItems::Center, column_gap: px(16) }
-            Children [
-                @words("Tech tree", 24.0, ACCENT)
-                --
-                @words("", 16.0, GOOD)
-                Purse
-                --
-                @words("White: yours. Green: you can unlock it now. Grey: locked.", 14.0, QUIET)
-                --
-                Node { flex_grow: 1.0 }
-                --
-                @button("To the garage", Act::Tree(false), false)
-            ]
-            --
             Node { min_height: px(30), align_items: AlignItems::Center, column_gap: px(12) }
             Children [
                 @words("", 16.0, INK)
                 Remark
                 --
                 Unlock(None)
-                Node { flex_shrink: 0.0 }
+                Node { flex_shrink: 0.0, column_gap: px(8) }
             ]
+            --
+            @words("White: yours. Green: you can buy it now. Yellow: researched, silver is missing. Grey: locked. The bar is the tank's experience.", 14.0, QUIET)
             --
             Node { width: percent(100), flex_wrap: FlexWrap::Wrap, justify_content: JustifyContent::Center, column_gap: px(6), row_gap: px(4) }
             Children [ {tabs} ]
@@ -182,7 +177,7 @@ fn drawing(files: &Files, tree: &Tree, nation: Option<&str>) -> (Vec2, Vec<Box<d
         out.push(label(roman(tier), at + Vec2::new(4.0, 24.0), LEFT, ACCENT));
     }
     let apart = Vec2::new(column(lines.len()) + 4.0, 3.0);
-    out.push(label("Apart, for silver only", apart, CARD.x * 2.0, INK));
+    out.push(label("Apart and special", apart, CARD.x * 2.0, INK));
 
     let tier = |i: usize| files.tanks[i].shape.tier.max(1);
     let spot = |i: usize| {
@@ -302,6 +297,17 @@ fn card(i: usize, tank: &Tank, at: Vec2, size: Vec2) -> Box<dyn Scene> {
             Name(i)
             template(|_| Ok(bevy::text::LineHeight::Px(12.5)))
             template(|_| Ok(TextLayout::justify(Justify::Center)))
+            --
+            Node {
+                position_type: PositionType::Absolute,
+                left: px(0),
+                bottom: px(0),
+                width: percent(0),
+                height: px(3),
+            }
+            Done(i)
+            BackgroundColor(ACCENT)
+            Pickable::IGNORE
         ]
     })
 }
@@ -316,51 +322,55 @@ fn mark(
     account: Res<Account>,
     mut names: Query<(&Name, &mut TextColor), Without<Remark>>,
     mut remark: Query<(&mut Text, &mut TextColor), With<Remark>>,
-    mut purse: Query<&mut Text, (With<Purse>, Without<Remark>)>,
+    mut done: Query<(&Done, &mut Node)>,
     mut unlock: Query<(Entity, &mut Unlock)>,
     mut commands: Commands,
 ) {
-    if !garage.tree
+    if garage.page != At::Tree
         || !(session.is_changed() || garage.is_changed() || account.is_changed() || !new.is_empty())
     {
         return;
     }
-    let (Some(files), Some(lobby)) = (&session.files, &session.lobby) else {
-        return;
+    let Some(files) = &session.files else { return };
+    let lobby = garage.bound(&session);
+    let misfit = |t: &Tank| match lobby {
+        Some(l) => garage.misfit(t, l),
+        None => garage.lock(t).map(Lock::words),
     };
     for (Card(i), mut chosen) in &mut cards {
         chosen.0 = garage.viewed.as_ref() == Some(&files.tanks[*i].shape.id);
     }
     for (Picture(i), mut image) in &mut pictures {
-        let fits = garage.misfit(&files.tanks[*i], lobby).is_none();
+        let fits = misfit(&files.tanks[*i]).is_none();
         image.color = Color::WHITE.with_alpha(if fits { 1.0 } else { 0.35 });
     }
     for (Name(i), mut color) in &mut names {
         let paint = match garage.lock(&files.tanks[*i]) {
             None => INK,
-            Some(super::UNLOCKS) => GOOD,
-            Some(_) => QUIET,
+            Some(lock) => paint_of(lock),
         };
         color.set_if_neq(TextColor(paint));
     }
-    for mut text in &mut purse {
-        text.0 = offer::purse(&account);
+    for (Done(i), mut node) in &mut done {
+        let share = account.progress(&files.tanks[*i].shape.id).share();
+        node.width = percent(100.0 * share.min(1.0));
     }
     let viewed = garage.viewed.as_ref().and_then(|id| files.tank(id));
     let affords = viewed.filter(|t| account.affords(&t.shape.id));
+    let open = garage.free(&session);
     for (place, mut shown) in &mut unlock {
-        let lacks = viewed.filter(|t| garage.lock(t).is_some());
+        let lacks = viewed.filter(|t| !account.owns(&t.shape.id));
         let now = lacks.map(|t| (t.shape.id.clone(), affords.is_some()));
         if shown.0 != now {
             let mut buttons: Vec<Box<dyn Scene>> = Vec::new();
             if let Some((id, affords)) = &now {
-                if garage.tries(&session) {
+                if open {
                     let act = Act::Try(id.clone());
                     buttons.push(Box::new(button("Test battle", act, false)));
                 }
                 if *affords {
-                    let act = Act::Unlock(id.clone());
-                    buttons.push(Box::new(button("Unlock it", act, false)));
+                    let act = Act::Buy(id.clone());
+                    buttons.push(Box::new(button("Buy it", act, false)));
                 }
             }
             shown.0 = now;
@@ -378,7 +388,7 @@ fn mark(
                     color,
                 )
             }
-            Some(t) => match garage.misfit(t, lobby) {
+            Some(t) => match misfit(t) {
                 Some(why) => (format!("{}: {why}", t.shape.name), BAD),
                 None if picked(&session) == Some(t.shape.id.as_str()) => {
                     (format!("Your tank: {}", t.shape.name), ACCENT)

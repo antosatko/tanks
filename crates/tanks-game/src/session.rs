@@ -10,7 +10,7 @@ use tanks_net::{
 };
 use tanks_sim::{Event, Ground, Winner, armor::Armor};
 
-use crate::{Screen, Step, mine::Mine, setups::Setups};
+use crate::{Screen, Step, account::Account, mine::Mine, setups::Setups};
 
 pub fn plugin(app: &mut App) {
     let files = GameFiles::load(GameFiles::folder());
@@ -159,6 +159,21 @@ impl Session {
         }
     }
 
+    /// Picks a tank with its setup at once, for a battle that starts right after.
+    pub fn pick(&mut self, tank: &str, setup: Setup) {
+        self.send(ClientMsg::Pick(tank.to_string()));
+        self.send(ClientMsg::Setup(setup.clone()));
+        self.picked = self
+            .client
+            .as_ref()
+            .map(|_| (tank.to_string(), Some(setup)));
+    }
+
+    /// Whether the player picked this tank, and was not just given it.
+    pub fn chose(&self, tank: &str) -> bool {
+        self.picked.as_ref().is_some_and(|p| p.0 == tank)
+    }
+
     pub fn send_inputs(&mut self, messages: &[InputMsg]) {
         if let Some(client) = &mut self.client {
             client.send_inputs(messages);
@@ -171,6 +186,7 @@ impl Session {
 fn tell_setup(
     time: Res<Time<Real>>,
     setups: Res<Setups>,
+    account: Res<Account>,
     mut session: ResMut<Session>,
     mut rest: Local<f32>,
 ) {
@@ -186,7 +202,7 @@ fn tell_setup(
     if told.is_some() && *rest < 0.2 {
         return;
     }
-    let setup = setups.of(tank);
+    let setup = account.allowed(tank, setups.of(tank));
     if told.as_ref() != Some(&setup) {
         client.send(&ClientMsg::Setup(setup.clone()));
         *told = Some(setup);

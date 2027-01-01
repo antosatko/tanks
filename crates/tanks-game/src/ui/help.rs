@@ -1,5 +1,5 @@
 //! The help: keys, how a battle goes, and the game's words. It lies over the
-//! menu, the lobby or a battle.
+//! garage or a battle.
 
 use bevy::prelude::*;
 
@@ -43,7 +43,7 @@ const BATTLE: [&str; 11] = [
     "Stand still to be hard to see. Leafy bushes hide what is behind them, better the darker they are: pale, green, dark with red berries. Grass, fences and tree trunks hide nothing.",
     "Bushes you can see through are close to you. They hide you until you fire; one 15 m or more ahead hides you even then.",
     "On the map, the white circle is how far you see, the yellow one how close enemies must come to see you in the open.",
-    "Damage, kills, spotting and blocked shells bring silver and experience once the battle is over, and half as much again if you win. They unlock tanks in the tech tree.",
+    "Damage, kills, spotting and blocked shells bring silver for you and experience for the tank, and half as much again if you win. A tank's experience opens places for upgrades, its paint, the next tank and marks on the gun; silver buys tanks. Hard medals bring tokens for battles in special tanks.",
 ];
 
 const WORDS: [&str; 9] = [
