@@ -51,6 +51,13 @@ the two formulas for chips and dirt; change them together.
 How each tank is painted, worn and fitted out stands in `tools/sprocket/looks.py`,
 and the fittings its `kit` can name in `tools/sprocket/fittings.py`.
 
+The running gear of each tank (wheels, links, and the bogies, springs, arms and brackets
+that carry them) stands in `tools/sprocket/gears.py`, made of the parts in `gearparts.py`
+and `hangs.py`. The exporters put it in; `python tools/sprocket/regear.py [part of an id ...]`
+does so for finished tanks, without their blueprints. Links are in the belt's texture,
+which the game moves, so they are never geometry. What it adds to the hull is counted in
+the mesh's `extras.gear`, and wheels it adds are marked `extras.added`, for the next run.
+
 A tank without a blueprint is shaped by hand in `tools/sprocket/designs/<id>.py`, with `_` for `-`: its `build()`
 returns a `Design` of `tools/sprocket/byhand.py`. `python tools/sprocket/byhand.py [part of an id ...]` exports these
 tanks just as `export.py` does the others.

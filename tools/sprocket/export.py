@@ -361,6 +361,15 @@ def resize(id_, factor):
     model.write_bytes(scale.scale_glb_bytes(model.read_bytes(), factor))
 
 
+def regeared(id_):
+    """Puts the running gear of `gears.py` in, if the tank has any there yet."""
+    import regear
+    from gears import GEARS
+
+    if id_ in GEARS:
+        regear.regear(id_, OUT / f"{id_}.glb")
+
+
 def export(id_):
     start = time.time()
     tank = Export(id_, *sources()[id_])
@@ -368,6 +377,7 @@ def export(id_):
     tank.write_json()
     if id_ in SIZES:
         resize(id_, SIZES[id_])
+    regeared(id_)
     left = ", ".join(sorted(set(tank.left_out))) or "-"
     return f"{id_:30} {tank.triangles:6} triangles, step {tank.step}, {tank.said}, {(OUT / f'{id_}.glb').stat().st_size >> 10} KB, {tank.armour.lids} lids, {tank.armour.open:.2%} open, {time.time() - start:.1f} s; left out: {left}"
 

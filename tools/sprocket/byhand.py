@@ -24,7 +24,7 @@ import running
 import skin
 from armour import Armour
 from blueprint import Gun, Launcher, Turret
-from export import OUT, Export
+from export import OUT, Export, regeared
 from extras import EXTRAS
 from paintwork import Paint
 from parts import HOLE, PAINT, STEEL
@@ -527,6 +527,7 @@ def export(id_):
     tank = HandExport(design(id_))
     tank.write_glb()
     tank.write_json()
+    regeared(id_)
     left = ", ".join(sorted(set(tank.left_out))) or "-"
     return f"{id_:24} {tank.triangles:6} triangles, step {tank.step}, {tank.said}, {(OUT / f'{id_}.glb').stat().st_size >> 10} KB, {tank.armour.lids} lids, {tank.armour.open:.2%} open, {time.time() - start:.1f} s; left out: {left}"
 
