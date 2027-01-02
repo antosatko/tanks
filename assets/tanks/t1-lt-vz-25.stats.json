@@ -28,10 +28,10 @@
     {
      "kind": "ap",
      "pen": [
-      33,
+      34,
       28
      ],
-     "damage": 19,
+     "damage": 20,
      "module_damage": 12,
      "velocity": 662,
      "mass": 0.734,
@@ -43,7 +43,7 @@
       40,
       34
      ],
-     "damage": 15,
+     "damage": 16,
      "module_damage": 10,
      "velocity": 795,
      "mass": 0.477,

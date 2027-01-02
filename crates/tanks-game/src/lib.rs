@@ -367,7 +367,7 @@ pub(crate) mod tests {
         assert!(account.owns("t2-lt-vz-35"));
         assert_eq!(account.silver(), 3_000);
         assert_eq!(account.progress(first).experience, 700);
-        for nation in ["Germany", "Turkey", "Other nations", "Czechoslovakia"] {
+        for nation in ["Germany", "Other nations", "Czechoslovakia"] {
             page(&mut app, nation, "White: yours.");
         }
         press(&mut app, "Garage");

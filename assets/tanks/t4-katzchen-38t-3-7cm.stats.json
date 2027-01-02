@@ -28,10 +28,10 @@
     {
      "kind": "apcr",
      "pen": [
-      113,
+      112,
       81
      ],
-     "damage": 27,
+     "damage": 25,
      "module_damage": 16,
      "velocity": 1293,
      "mass": 0.477,

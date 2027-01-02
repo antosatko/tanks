@@ -2,7 +2,7 @@
  "id": "t5-st-vz-41",
  "tier": 5,
  "class": "medium",
- "hp": 650,
+ "hp": 710,
  "speed": 46,
  "reverse": 18,
  "power": 254,
@@ -17,7 +17,7 @@
  },
  "guns": [
   {
-   "reload": 7.5,
+   "reload": 7.4,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.2,
@@ -43,7 +43,7 @@
       145,
       134
      ],
-     "damage": 116,
+     "damage": 120,
      "module_damage": 76,
      "velocity": 896,
      "mass": 3.98,
@@ -55,7 +55,7 @@
       22,
       22
      ],
-     "damage": 189,
+     "damage": 190,
      "module_damage": 123,
      "velocity": 672,
      "mass": 5.23,

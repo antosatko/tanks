@@ -2,7 +2,7 @@
  "id": "t3-gazi",
  "tier": 2,
  "class": "heavy",
- "hp": 320,
+ "hp": 360,
  "speed": 30,
  "reverse": 11,
  "power": 95,
@@ -17,7 +17,7 @@
  },
  "guns": [
   {
-   "reload": 10.1,
+   "reload": 10,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.4,
@@ -31,7 +31,7 @@
       54,
       48
      ],
-     "damage": 66,
+     "damage": 60,
      "module_damage": 43,
      "velocity": 708,
      "mass": 1.81,

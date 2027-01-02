@@ -2,7 +2,7 @@
  "id": "t7-44m-tas",
  "tier": 7,
  "class": "heavy",
- "hp": 1240,
+ "hp": 1250,
  "speed": 36,
  "reverse": 13,
  "power": 528,
@@ -31,7 +31,7 @@
       167,
       156
      ],
-     "damage": 200,
+     "damage": 220,
      "module_damage": 130,
      "velocity": 877,
      "mass": 7.42,
@@ -43,7 +43,7 @@
       201,
       187
      ],
-     "damage": 160,
+     "damage": 180,
      "module_damage": 104,
      "velocity": 1052,
      "mass": 4.83,
@@ -55,7 +55,7 @@
       24,
       24
      ],
-     "damage": 260,
+     "damage": 320,
      "module_damage": 169,
      "velocity": 789,
      "mass": 6.35,

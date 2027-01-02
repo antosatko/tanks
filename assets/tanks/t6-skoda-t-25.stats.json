@@ -2,7 +2,7 @@
  "id": "t6-skoda-t-25",
  "tier": 6,
  "class": "medium",
- "hp": 890,
+ "hp": 900,
  "speed": 48,
  "reverse": 20,
  "power": 402,
@@ -31,7 +31,7 @@
       143,
       132
      ],
-     "damage": 162,
+     "damage": 160,
      "module_damage": 105,
      "velocity": 867,
      "mass": 6.12,
@@ -43,7 +43,7 @@
       171,
       159
      ],
-     "damage": 129,
+     "damage": 140,
      "module_damage": 84,
      "velocity": 1040,
      "mass": 3.98,

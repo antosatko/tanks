@@ -2,7 +2,7 @@
  "id": "t6-smk",
  "tier": 5,
  "class": "heavy",
- "hp": 680,
+ "hp": 760,
  "speed": 35,
  "reverse": 13,
  "power": 522,
@@ -17,7 +17,7 @@
  },
  "guns": [
   {
-   "reload": 10.9,
+   "reload": 11.5,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.6,
@@ -31,7 +31,7 @@
       118,
       110
      ],
-     "damage": 156,
+     "damage": 170,
      "module_damage": 101,
      "velocity": 678,
      "mass": 6.37,
@@ -43,7 +43,7 @@
       142,
       132
      ],
-     "damage": 125,
+     "damage": 140,
      "module_damage": 81,
      "velocity": 814,
      "mass": 4.14,
@@ -55,7 +55,7 @@
       23,
       23
      ],
-     "damage": 203,
+     "damage": 240,
      "module_damage": 132,
      "velocity": 610,
      "mass": 5.44,

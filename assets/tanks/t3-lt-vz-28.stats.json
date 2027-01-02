@@ -2,7 +2,7 @@
  "id": "t3-lt-vz-28",
  "tier": 2,
  "class": "heavy",
- "hp": 290,
+ "hp": 340,
  "speed": 32,
  "reverse": 16,
  "power": 105,
@@ -31,7 +31,7 @@
       54,
       48
      ],
-     "damage": 63,
+     "damage": 60,
      "module_damage": 40,
      "velocity": 737,
      "mass": 1.51,

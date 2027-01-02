@@ -31,7 +31,7 @@
       48,
       42
      ],
-     "damage": 42,
+     "damage": 40,
      "module_damage": 27,
      "velocity": 786,
      "mass": 0.734,
@@ -43,7 +43,7 @@
       59,
       50
      ],
-     "damage": 33,
+     "damage": 30,
      "module_damage": 22,
      "velocity": 943,
      "mass": 0.477,
@@ -55,7 +55,7 @@
       11,
       11
      ],
-     "damage": 54,
+     "damage": 60,
      "module_damage": 35,
      "velocity": 707,
      "mass": 0.628,

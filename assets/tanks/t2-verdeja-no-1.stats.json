@@ -3,7 +3,7 @@
  "tier": 2,
  "class": "light",
  "hp": 280,
- "speed": 48,
+ "speed": 42,
  "reverse": 19,
  "power": 73,
  "hull_turn": 45,
@@ -17,7 +17,7 @@
  },
  "guns": [
   {
-   "reload": 5.3,
+   "reload": 5.2,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 1.8,
@@ -31,7 +31,7 @@
       48,
       43
      ],
-     "damage": 52,
+     "damage": 45,
      "module_damage": 34,
      "velocity": 760,
      "mass": 1.32,
@@ -43,7 +43,7 @@
       59,
       51
      ],
-     "damage": 42,
+     "damage": 35,
      "module_damage": 27,
      "velocity": 912,
      "mass": 0.859,
@@ -55,7 +55,7 @@
       14,
       14
      ],
-     "damage": 68,
+     "damage": 75,
      "module_damage": 44,
      "velocity": 684,
      "mass": 1.13,

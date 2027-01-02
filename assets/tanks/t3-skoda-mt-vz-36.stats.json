@@ -2,7 +2,7 @@
  "id": "t3-skoda-mt-vz-36",
  "tier": 3,
  "class": "light",
- "hp": 350,
+ "hp": 370,
  "speed": 38,
  "reverse": 20,
  "power": 118,
@@ -17,7 +17,7 @@
  },
  "guns": [
   {
-   "reload": 5.3,
+   "reload": 5,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 1.8,
@@ -31,7 +31,7 @@
       71,
       63
      ],
-     "damage": 62,
+     "damage": 60,
      "module_damage": 41,
      "velocity": 775,
      "mass": 1.51,
@@ -55,7 +55,7 @@
       14,
       14
      ],
-     "damage": 81,
+     "damage": 85,
      "module_damage": 53,
      "velocity": 698,
      "mass": 1.29,

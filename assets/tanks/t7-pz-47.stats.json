@@ -2,7 +2,7 @@
  "id": "t7-pz-47",
  "tier": 6,
  "class": "light",
- "hp": 850,
+ "hp": 830,
  "speed": 56,
  "reverse": 23,
  "power": 277,
@@ -31,7 +31,7 @@
       130,
       120
      ],
-     "damage": 151,
+     "damage": 150,
      "module_damage": 98,
      "velocity": 802,
      "mass": 6.12,
@@ -43,7 +43,7 @@
       156,
       145
      ],
-     "damage": 121,
+     "damage": 130,
      "module_damage": 79,
      "velocity": 962,
      "mass": 3.98,
@@ -55,7 +55,7 @@
       22,
       22
      ],
-     "damage": 197,
+     "damage": 200,
      "module_damage": 128,
      "velocity": 721,
      "mass": 5.23,

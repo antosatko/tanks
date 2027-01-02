@@ -2,7 +2,7 @@
  "id": "t5-avala",
  "tier": 5,
  "class": "medium",
- "hp": 670,
+ "hp": 710,
  "speed": 46,
  "reverse": 19,
  "power": 381,
@@ -17,7 +17,7 @@
  },
  "guns": [
   {
-   "reload": 7.6,
+   "reload": 7.2,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.2,
@@ -43,7 +43,7 @@
       143,
       132
      ],
-     "damage": 116,
+     "damage": 120,
      "module_damage": 76,
      "velocity": 871,
      "mass": 3.98,
@@ -55,7 +55,7 @@
       22,
       22
      ],
-     "damage": 189,
+     "damage": 180,
      "module_damage": 123,
      "velocity": 653,
      "mass": 5.23,

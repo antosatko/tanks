@@ -2,8 +2,8 @@
  "id": "t1-4tp",
  "tier": 2,
  "class": "light",
- "hp": 350,
- "speed": 48,
+ "hp": 300,
+ "speed": 46,
  "reverse": 23,
  "power": 86,
  "hull_turn": 53,
@@ -28,10 +28,10 @@
     {
      "kind": "ap",
      "pen": [
-      49,
+      44,
       36
      ],
-     "damage": 10,
+     "damage": 11,
      "module_damage": 7,
      "velocity": 1065,
      "mass": 0.116,

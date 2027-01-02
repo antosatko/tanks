@@ -2,7 +2,7 @@
  "id": "t3-shptk-vz-34",
  "tier": 3,
  "class": "td",
- "hp": 350,
+ "hp": 320,
  "speed": 38,
  "reverse": 12,
  "power": 86,
@@ -17,7 +17,7 @@
  },
  "guns": [
   {
-   "reload": 5.0,
+   "reload": 5.2,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 1.9,
@@ -31,7 +31,7 @@
       79,
       70
      ],
-     "damage": 73,
+     "damage": 70,
      "module_damage": 47,
      "velocity": 731,
      "mass": 1.51,
@@ -43,7 +43,7 @@
       94,
       84
      ],
-     "damage": 58,
+     "damage": 60,
      "module_damage": 38,
      "velocity": 878,
      "mass": 0.979,

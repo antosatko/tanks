@@ -2,7 +2,7 @@
  "id": "t2-35m-istvan",
  "tier": 2,
  "class": "light",
- "hp": 250,
+ "hp": 270,
  "speed": 40,
  "reverse": 21,
  "power": 134,
@@ -17,7 +17,7 @@
  },
  "guns": [
   {
-   "reload": 5.3,
+   "reload": 5.2,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 1.7,
@@ -31,7 +31,7 @@
       48,
       42
      ],
-     "damage": 42,
+     "damage": 40,
      "module_damage": 27,
      "velocity": 756,
      "mass": 0.734,

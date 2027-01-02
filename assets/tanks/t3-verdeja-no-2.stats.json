@@ -17,7 +17,7 @@
  },
  "guns": [
   {
-   "reload": 4.6,
+   "reload": 6,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.0,
@@ -28,10 +28,10 @@
     {
      "kind": "ap",
      "pen": [
-      73,
-      64
+      68,
+      62
      ],
-     "damage": 63,
+     "damage": 70,
      "module_damage": 41,
      "velocity": 760,
      "mass": 1.32,
@@ -40,10 +40,10 @@
     {
      "kind": "apcr",
      "pen": [
-      87,
+      82,
       77
      ],
-     "damage": 51,
+     "damage": 60,
      "module_damage": 33,
      "velocity": 912,
      "mass": 0.859,
@@ -52,10 +52,10 @@
     {
      "kind": "he",
      "pen": [
-      14,
-      14
+      16,
+      16
      ],
-     "damage": 82,
+     "damage": 90,
      "module_damage": 54,
      "velocity": 684,
      "mass": 1.13,

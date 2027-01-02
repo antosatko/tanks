@@ -2,7 +2,7 @@
  "id": "t2-lt-vz-24",
  "tier": 1,
  "class": "medium",
- "hp": 190,
+ "hp": 200,
  "speed": 28,
  "reverse": 12,
  "power": 60,
@@ -17,21 +17,21 @@
  },
  "guns": [
   {
-   "reload": 2.8,
+   "reload": 4.5,
    "burst": 1,
    "burst_gap": 0,
-   "aim_time": 2.1,
-   "dispersion": 0.53,
+   "aim_time": 2.2,
+   "dispersion": 0.55,
    "gun_turn": 29,
    "ammo": 63,
    "shells": [
     {
      "kind": "ap",
      "pen": [
-      35,
+      36,
       30
      ],
-     "damage": 20,
+     "damage": 30,
      "module_damage": 13,
      "velocity": 763,
      "mass": 0.734,
@@ -65,7 +65,7 @@
   },
   {
    "reload": 12,
-   "burst": 60,
+   "burst": 50,
    "burst_gap": 0.11,
    "aim_time": 1.2,
    "dispersion": 0.7,
@@ -75,7 +75,7 @@
     {
      "kind": "ap",
      "pen": [
-      9,
+      8,
       3
      ],
      "damage": 1,

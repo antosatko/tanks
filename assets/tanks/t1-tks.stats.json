@@ -18,7 +18,7 @@
  "guns": [
   {
    "reload": 11,
-   "burst": 8,
+   "burst": 10,
    "burst_gap": 0.22,
    "aim_time": 1.7,
    "dispersion": 0.32,
@@ -28,10 +28,10 @@
     {
      "kind": "ap",
      "pen": [
-      42,
-      31
+      35,
+      30
      ],
-     "damage": 10,
+     "damage": 8,
      "module_damage": 6,
      "velocity": 1091,
      "mass": 0.116,

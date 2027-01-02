@@ -2,7 +2,7 @@
  "id": "t3-gmc-m67",
  "tier": 4,
  "class": "td",
- "hp": 500,
+ "hp": 420,
  "speed": 42,
  "reverse": 13,
  "power": 78,
@@ -17,7 +17,7 @@
  },
  "guns": [
   {
-   "reload": 6.8,
+   "reload": 7,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.2,
@@ -31,7 +31,7 @@
       118,
       109
      ],
-     "damage": 144,
+     "damage": 140,
      "module_damage": 94,
      "velocity": 743,
      "mass": 6.12,
@@ -43,7 +43,7 @@
       141,
       131
      ],
-     "damage": 115,
+     "damage": 120,
      "module_damage": 75,
      "velocity": 892,
      "mass": 3.98,
@@ -55,7 +55,7 @@
       22,
       22
      ],
-     "damage": 187,
+     "damage": 180,
      "module_damage": 122,
      "velocity": 669,
      "mass": 5.23,

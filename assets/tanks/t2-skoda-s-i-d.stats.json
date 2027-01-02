@@ -2,7 +2,7 @@
  "id": "t2-skoda-s-i-d",
  "tier": 2,
  "class": "td",
- "hp": 260,
+ "hp": 230,
  "speed": 36,
  "reverse": 14,
  "power": 92,
@@ -17,11 +17,11 @@
  },
  "guns": [
   {
-   "reload": 4.6,
+   "reload": 4.8,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 1.8,
-   "dispersion": 0.4,
+   "dispersion": 0.42,
    "gun_turn": 16,
    "ammo": 39,
    "shells": [
@@ -31,9 +31,9 @@
       59,
       50
      ],
-     "damage": 49,
+     "damage": 50,
      "module_damage": 32,
-     "velocity": 928,
+     "velocity": 900,
      "mass": 0.734,
      "radius": 0
     },
@@ -43,9 +43,9 @@
       71,
       61
      ],
-     "damage": 39,
+     "damage": 40,
      "module_damage": 25,
-     "velocity": 1114,
+     "velocity": 1050,
      "mass": 0.477,
      "radius": 0
     },
@@ -55,9 +55,9 @@
       11,
       11
      ],
-     "damage": 63,
+     "damage": 65,
      "module_damage": 41,
-     "velocity": 835,
+     "velocity": 625,
      "mass": 0.628,
      "radius": 1.1
     }

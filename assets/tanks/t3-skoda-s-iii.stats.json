@@ -2,7 +2,7 @@
  "id": "t3-skoda-s-iii",
  "tier": 3,
  "class": "medium",
- "hp": 430,
+ "hp": 420,
  "speed": 38,
  "reverse": 18,
  "power": 171,
@@ -17,7 +17,7 @@
  },
  "guns": [
   {
-   "reload": 4.9,
+   "reload": 5.1,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.0,
@@ -28,10 +28,10 @@
     {
      "kind": "ap",
      "pen": [
-      76,
+      74,
       67
      ],
-     "damage": 67,
+     "damage": 70,
      "module_damage": 43,
      "velocity": 834,
      "mass": 1.51,
@@ -40,10 +40,10 @@
     {
      "kind": "apcr",
      "pen": [
-      91,
-      81
+      90,
+      82
      ],
-     "damage": 53,
+     "damage": 60,
      "module_damage": 35,
      "velocity": 1001,
      "mass": 0.979,
@@ -55,7 +55,7 @@
       14,
       14
      ],
-     "damage": 87,
+     "damage": 85,
      "module_damage": 56,
      "velocity": 750,
      "mass": 1.29,

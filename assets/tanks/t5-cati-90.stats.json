@@ -2,7 +2,7 @@
  "id": "t5-cati-90",
  "tier": 6,
  "class": "td",
- "hp": 820,
+ "hp": 800,
  "speed": 39,
  "reverse": 12,
  "power": 68,
@@ -31,7 +31,7 @@
       141,
       141
      ],
-     "damage": 217,
+     "damage": 220,
      "module_damage": 141,
      "velocity": 637,
      "mass": 8.46,
@@ -43,7 +43,7 @@
       27,
       27
      ],
-     "damage": 283,
+     "damage": 300,
      "module_damage": 184,
      "velocity": 574,
      "mass": 9.04,
@@ -55,7 +55,7 @@
       81,
       81
      ],
-     "damage": 239,
+     "damage": 250,
      "module_damage": 155,
      "velocity": 541,
      "mass": 9.04,

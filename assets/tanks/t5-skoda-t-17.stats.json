@@ -2,7 +2,7 @@
  "id": "t5-skoda-t-17",
  "tier": 6,
  "class": "light",
- "hp": 580,
+ "hp": 820,
  "speed": 60,
  "reverse": 26,
  "power": 493,
@@ -31,7 +31,7 @@
       132,
       122
      ],
-     "damage": 173,
+     "damage": 160,
      "module_damage": 112,
      "velocity": 821,
      "mass": 6.12,
@@ -43,7 +43,7 @@
       158,
       146
      ],
-     "damage": 139,
+     "damage": 130,
      "module_damage": 90,
      "velocity": 985,
      "mass": 3.98,
@@ -55,7 +55,7 @@
       22,
       22
      ],
-     "damage": 226,
+     "damage": 220,
      "module_damage": 147,
      "velocity": 739,
      "mass": 5.23,

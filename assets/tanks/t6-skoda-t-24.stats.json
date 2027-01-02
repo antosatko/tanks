@@ -2,7 +2,7 @@
  "id": "t6-skoda-t-24",
  "tier": 5,
  "class": "medium",
- "hp": 770,
+ "hp": 740,
  "speed": 46,
  "reverse": 18,
  "power": 427,
@@ -17,7 +17,7 @@
  },
  "guns": [
   {
-   "reload": 6.8,
+   "reload": 6.7,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.2,
@@ -43,7 +43,7 @@
       142,
       132
      ],
-     "damage": 116,
+     "damage": 120,
      "module_damage": 76,
      "velocity": 867,
      "mass": 3.98,
@@ -55,7 +55,7 @@
       22,
       22
      ],
-     "damage": 189,
+     "damage": 190,
      "module_damage": 123,
      "velocity": 650,
      "mass": 5.23,

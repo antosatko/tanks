@@ -2,7 +2,7 @@
  "id": "t6-25tp-ksus",
  "tier": 5,
  "class": "medium",
- "hp": 740,
+ "hp": 720,
  "speed": 42,
  "reverse": 16,
  "power": 296,
@@ -17,7 +17,7 @@
  },
  "guns": [
   {
-   "reload": 7.0,
+   "reload": 7,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.2,
@@ -43,7 +43,7 @@
       149,
       139
      ],
-     "damage": 116,
+     "damage": 120,
      "module_damage": 76,
      "velocity": 946,
      "mass": 3.98,
@@ -55,7 +55,7 @@
       22,
       22
      ],
-     "damage": 189,
+     "damage": 180,
      "module_damage": 123,
      "velocity": 709,
      "mass": 5.23,

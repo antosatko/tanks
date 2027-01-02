@@ -2,7 +2,7 @@
  "id": "t5-char-g1",
  "tier": 3,
  "class": "heavy",
- "hp": 380,
+ "hp": 400,
  "speed": 25,
  "reverse": 11,
  "power": 181,
@@ -17,11 +17,11 @@
  },
  "guns": [
   {
-   "reload": 12.6,
+   "reload": 13,
    "burst": 1,
    "burst_gap": 0,
-   "aim_time": 2.7,
-   "dispersion": 0.53,
+   "aim_time": 2.8,
+   "dispersion": 0.56,
    "gun_turn": 20,
    "ammo": 28,
    "shells": [
@@ -31,7 +31,7 @@
       70,
       65
      ],
-     "damage": 93,
+     "damage": 90,
      "module_damage": 60,
      "velocity": 457,
      "mass": 6.37,
@@ -43,7 +43,7 @@
       23,
       23
      ],
-     "damage": 121,
+     "damage": 120,
      "module_damage": 79,
      "velocity": 412,
      "mass": 5.44,
@@ -52,7 +52,7 @@
    ]
   },
   {
-   "reload": 8,
+   "reload": 9.5,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.3,
@@ -63,38 +63,14 @@
     {
      "kind": "ap",
      "pen": [
-      79,
-      70
+      72,
+      65
      ],
-     "damage": 67,
+     "damage": 50,
      "module_damage": 44,
      "velocity": 907,
      "mass": 1.32,
      "radius": 0
-    },
-    {
-     "kind": "apcr",
-     "pen": [
-      95,
-      84
-     ],
-     "damage": 54,
-     "module_damage": 35,
-     "velocity": 1089,
-     "mass": 0.859,
-     "radius": 0
-    },
-    {
-     "kind": "he",
-     "pen": [
-      14,
-      14
-     ],
-     "damage": 87,
-     "module_damage": 57,
-     "velocity": 816,
-     "mass": 1.13,
-     "radius": 1.3
     }
    ]
   }

@@ -2,7 +2,7 @@
  "id": "t3-shh-vz-34",
  "tier": 2,
  "class": "spg",
- "hp": 260,
+ "hp": 230,
  "speed": 38,
  "reverse": 11,
  "power": 56,
@@ -31,7 +31,7 @@
       30,
       30
      ],
-     "damage": 169,
+     "damage": 170,
      "module_damage": 110,
      "velocity": 418,
      "mass": 12.4,
@@ -43,7 +43,7 @@
       48,
       48
      ],
-     "damage": 97,
+     "damage": 100,
      "module_damage": 63,
      "velocity": 376,
      "mass": 11.6,

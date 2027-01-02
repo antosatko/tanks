@@ -2,7 +2,7 @@
  "id": "t4-ptbk",
  "tier": 5,
  "class": "td",
- "hp": 640,
+ "hp": 620,
  "speed": 46,
  "reverse": 15,
  "power": 123,
@@ -17,7 +17,7 @@
  },
  "guns": [
   {
-   "reload": 6.3,
+   "reload": 6.5,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 1,

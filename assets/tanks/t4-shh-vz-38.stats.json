@@ -2,7 +2,7 @@
  "id": "t4-shh-vz-38",
  "tier": 3,
  "class": "spg",
- "hp": 540,
+ "hp": 340,
  "speed": 36,
  "reverse": 12,
  "power": 92,
@@ -31,7 +31,7 @@
       30,
       30
      ],
-     "damage": 306,
+     "damage": 300,
      "module_damage": 199,
      "velocity": 444,
      "mass": 12.4,
@@ -40,10 +40,10 @@
     {
      "kind": "heat",
      "pen": [
-      89,
-      89
+      86,
+      82
      ],
-     "damage": 176,
+     "damage": 170,
      "module_damage": 115,
      "velocity": 399,
      "mass": 11.6,

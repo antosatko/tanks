@@ -2,8 +2,8 @@
  "id": "t2-7tp",
  "tier": 3,
  "class": "light",
- "hp": 400,
- "speed": 38,
+ "hp": 390,
+ "speed": 36,
  "reverse": 23,
  "power": 112,
  "hull_turn": 52,
@@ -17,7 +17,7 @@
  },
  "guns": [
   {
-   "reload": 3.3,
+   "reload": 3.5,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 1.7,
@@ -31,7 +31,7 @@
       65,
       56
      ],
-     "damage": 48,
+     "damage": 50,
      "module_damage": 31,
      "velocity": 806,
      "mass": 0.734,
@@ -43,7 +43,7 @@
       79,
       67
      ],
-     "damage": 38,
+     "damage": 40,
      "module_damage": 25,
      "velocity": 967,
      "mass": 0.477,
@@ -55,7 +55,7 @@
       11,
       11
      ],
-     "damage": 62,
+     "damage": 65,
      "module_damage": 40,
      "velocity": 725,
      "mass": 0.628,

@@ -2,7 +2,7 @@
  "id": "t5-tnh-57-900",
  "tier": 5,
  "class": "light",
- "hp": 650,
+ "hp": 640,
  "speed": 62,
  "reverse": 25,
  "power": 240,
@@ -55,7 +55,7 @@
       17,
       17
      ],
-     "damage": 129,
+     "damage": 140,
      "module_damage": 84,
      "velocity": 825,
      "mass": 2.3,

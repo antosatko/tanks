@@ -2,7 +2,7 @@
  "id": "t5-badger",
  "tier": 5,
  "class": "td",
- "hp": 700,
+ "hp": 650,
  "speed": 37,
  "reverse": 12,
  "power": 348,
@@ -17,7 +17,7 @@
  },
  "guns": [
   {
-   "reload": 7.3,
+   "reload": 7.6,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.1,
@@ -26,24 +26,24 @@
    "ammo": 28,
    "shells": [
     {
-     "kind": "ap",
+     "kind": "aphe",
      "pen": [
-      138,
+      126,
       128
      ],
-     "damage": 161,
+     "damage": 170,
      "module_damage": 105,
      "velocity": 806,
      "mass": 6.37,
      "radius": 0
     },
     {
-     "kind": "apcr",
+     "kind": "ap",
      "pen": [
       166,
       154
      ],
-     "damage": 129,
+     "damage": 140,
      "module_damage": 84,
      "velocity": 967,
      "mass": 4.14,

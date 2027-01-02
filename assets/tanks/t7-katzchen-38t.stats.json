@@ -2,7 +2,7 @@
  "id": "t7-katzchen-38t",
  "tier": 6,
  "class": "td",
- "hp": 810,
+ "hp": 800,
  "speed": 55,
  "reverse": 22,
  "power": 233,
@@ -31,7 +31,7 @@
       152,
       141
      ],
-     "damage": 177,
+     "damage": 200,
      "module_damage": 115,
      "velocity": 831,
      "mass": 6.12,
@@ -43,7 +43,7 @@
       182,
       169
      ],
-     "damage": 141,
+     "damage": 180,
      "module_damage": 92,
      "velocity": 998,
      "mass": 3.98,

@@ -38,10 +38,10 @@
      "radius": 0
     },
     {
-     "kind": "apcr",
+     "kind": "heat",
      "pen": [
       217,
-      205
+      217
      ],
      "damage": 214,
      "module_damage": 139,

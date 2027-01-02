@@ -2,7 +2,7 @@
  "id": "t6-pz-hb-155",
  "tier": 6,
  "class": "spg",
- "hp": 870,
+ "hp": 760,
  "speed": 36,
  "reverse": 11,
  "power": 214,
@@ -31,7 +31,7 @@
       46,
       46
      ],
-     "damage": 512,
+     "damage": 560,
      "module_damage": 332,
      "velocity": 581,
      "mass": 46.2,
@@ -43,7 +43,7 @@
       139,
       139
      ],
-     "damage": 295,
+     "damage": 300,
      "module_damage": 192,
      "velocity": 523,
      "mass": 43.2,

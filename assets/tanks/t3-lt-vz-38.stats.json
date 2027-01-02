@@ -2,7 +2,7 @@
  "id": "t3-lt-vz-38",
  "tier": 3,
  "class": "light",
- "hp": 400,
+ "hp": 380,
  "speed": 46,
  "reverse": 24,
  "power": 144,
@@ -31,7 +31,7 @@
       69,
       59
      ],
-     "damage": 48,
+     "damage": 50,
      "module_damage": 31,
      "velocity": 888,
      "mass": 0.734,
@@ -43,7 +43,7 @@
       83,
       71
      ],
-     "damage": 38,
+     "damage": 40,
      "module_damage": 25,
      "velocity": 1066,
      "mass": 0.477,
@@ -55,7 +55,7 @@
       11,
       11
      ],
-     "damage": 62,
+     "damage": 65,
      "module_damage": 40,
      "velocity": 799,
      "mass": 0.628,

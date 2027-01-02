@@ -2,7 +2,7 @@
  "id": "t6-jagdpanzer-38t",
  "tier": 5,
  "class": "td",
- "hp": 540,
+ "hp": 610,
  "speed": 39,
  "reverse": 13,
  "power": 131,
@@ -17,10 +17,10 @@
  },
  "guns": [
   {
-   "reload": 7.4,
+   "reload": 7.6,
    "burst": 1,
    "burst_gap": 0,
-   "aim_time": 2.1,
+   "aim_time": 2.2,
    "dispersion": 0.37,
    "gun_turn": 16,
    "ammo": 28,
@@ -31,7 +31,7 @@
       140,
       130
      ],
-     "damage": 159,
+     "damage": 160,
      "module_damage": 103,
      "velocity": 838,
      "mass": 6.12,
@@ -43,7 +43,7 @@
       168,
       156
      ],
-     "damage": 127,
+     "damage": 130,
      "module_damage": 83,
      "velocity": 1006,
      "mass": 3.98,
@@ -55,7 +55,7 @@
       22,
       22
      ],
-     "damage": 206,
+     "damage": 220,
      "module_damage": 134,
      "velocity": 755,
      "mass": 5.23,

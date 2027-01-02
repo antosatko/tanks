@@ -2,7 +2,7 @@
  "id": "t6-giewont",
  "tier": 6,
  "class": "heavy",
- "hp": 930,
+ "hp": 980,
  "speed": 34,
  "reverse": 12,
  "power": 466,
@@ -17,7 +17,7 @@
  },
  "guns": [
   {
-   "reload": 8.5,
+   "reload": 8.2,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.6,
@@ -31,7 +31,7 @@
       139,
       129
      ],
-     "damage": 171,
+     "damage": 180,
      "module_damage": 111,
      "velocity": 789,
      "mass": 6.12,
@@ -43,7 +43,7 @@
       167,
       155
      ],
-     "damage": 137,
+     "damage": 160,
      "module_damage": 89,
      "velocity": 947,
      "mass": 3.98,
@@ -55,7 +55,7 @@
       22,
       22
      ],
-     "damage": 222,
+     "damage": 240,
      "module_damage": 144,
      "velocity": 710,
      "mass": 5.23,

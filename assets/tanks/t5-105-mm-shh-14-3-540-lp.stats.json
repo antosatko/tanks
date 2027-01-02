@@ -2,7 +2,7 @@
  "id": "t5-105-mm-shh-14-3-540-lp",
  "tier": 5,
  "class": "spg",
- "hp": 710,
+ "hp": 580,
  "speed": 42,
  "reverse": 13,
  "power": 303,
@@ -17,7 +17,7 @@
  },
  "guns": [
   {
-   "reload": 9.4,
+   "reload": 10,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 4.4,
@@ -28,10 +28,10 @@
     {
      "kind": "he",
      "pen": [
-      32,
-      32
+      33,
+      33
      ],
-     "damage": 365,
+     "damage": 420,
      "module_damage": 238,
      "velocity": 555,
      "mass": 14.4,
@@ -40,8 +40,8 @@
     {
      "kind": "heat",
      "pen": [
-      111,
-      111
+      116,
+      116
      ],
      "damage": 210,
      "module_damage": 137,

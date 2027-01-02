@@ -2,7 +2,7 @@
  "id": "t4-bergepanzer-38t",
  "tier": 5,
  "class": "spg",
- "hp": 780,
+ "hp": 580,
  "speed": 35,
  "reverse": 11,
  "power": 135,
@@ -31,23 +31,11 @@
       45,
       45
      ],
-     "damage": 400,
+     "damage": 520,
      "module_damage": 260,
      "velocity": 349,
      "mass": 41.9,
      "radius": 4.5
-    },
-    {
-     "kind": "heat",
-     "pen": [
-      99,
-      99
-     ],
-     "damage": 230,
-     "module_damage": 150,
-     "velocity": 315,
-     "mass": 39.2,
-     "radius": 0
     }
    ]
   }

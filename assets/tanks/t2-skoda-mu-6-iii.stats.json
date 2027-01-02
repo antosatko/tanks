@@ -2,7 +2,7 @@
  "id": "t2-skoda-mu-6-iii",
  "tier": 2,
  "class": "light",
- "hp": 300,
+ "hp": 290,
  "speed": 34,
  "reverse": 20,
  "power": 44,
@@ -17,7 +17,7 @@
  },
  "guns": [
   {
-   "reload": 5.8,
+   "reload": 5.1,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 1.8,
@@ -31,7 +31,7 @@
       48,
       43
      ],
-     "damage": 50,
+     "damage": 45,
      "module_damage": 36,
      "velocity": 628,
      "mass": 1.51,

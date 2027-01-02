@@ -2,7 +2,7 @@
  "id": "t4-beskid",
  "tier": 4,
  "class": "heavy",
- "hp": 540,
+ "hp": 620,
  "speed": 36,
  "reverse": 13,
  "power": 267,
@@ -17,7 +17,7 @@
  },
  "guns": [
   {
-   "reload": 8.1,
+   "reload": 7.8,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.5,
@@ -31,7 +31,7 @@
       104,
       94
      ],
-     "damage": 102,
+     "damage": 120,
      "module_damage": 66,
      "velocity": 811,
      "mass": 2.69,
@@ -43,7 +43,7 @@
       125,
       113
      ],
-     "damage": 81,
+     "damage": 100,
      "module_damage": 53,
      "velocity": 974,
      "mass": 1.75,
@@ -55,7 +55,7 @@
       17,
       17
      ],
-     "damage": 132,
+     "damage": 165,
      "module_damage": 86,
      "velocity": 730,
      "mass": 2.3,

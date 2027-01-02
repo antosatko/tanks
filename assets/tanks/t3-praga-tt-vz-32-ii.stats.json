@@ -2,7 +2,7 @@
  "id": "t3-praga-tt-vz-32-ii",
  "tier": 3,
  "class": "heavy",
- "hp": 470,
+ "hp": 460,
  "speed": 30,
  "reverse": 13,
  "power": 159,
@@ -31,7 +31,7 @@
       78,
       72
      ],
-     "damage": 93,
+     "damage": 90,
      "module_damage": 60,
      "velocity": 619,
      "mass": 4.17,
@@ -43,7 +43,7 @@
       20,
       20
      ],
-     "damage": 121,
+     "damage": 120,
      "module_damage": 79,
      "velocity": 557,
      "mass": 3.56,
@@ -52,10 +52,10 @@
     {
      "kind": "aphe",
      "pen": [
-      66,
-      61
+      56,
+      52
      ],
-     "damage": 107,
+     "damage": 110,
      "module_damage": 70,
      "velocity": 619,
      "mass": 4.17,

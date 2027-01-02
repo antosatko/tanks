@@ -2,7 +2,7 @@
  "id": "t4-verdeja-75-40",
  "tier": 4,
  "class": "td",
- "hp": 530,
+ "hp": 430,
  "speed": 36,
  "reverse": 12,
  "power": 71,
@@ -17,7 +17,7 @@
  },
  "guns": [
   {
-   "reload": 6.5,
+   "reload": 7.3,
    "burst": 1,
    "burst_gap": 0,
    "aim_time": 2.2,
@@ -31,7 +31,7 @@
       109,
       101
      ],
-     "damage": 144,
+     "damage": 140,
      "module_damage": 94,
      "velocity": 649,
      "mass": 6.12,
@@ -43,7 +43,7 @@
       22,
       22
      ],
-     "damage": 187,
+     "damage": 190,
      "module_damage": 122,
      "velocity": 584,
      "mass": 5.23,
@@ -52,10 +52,10 @@
     {
      "kind": "aphe",
      "pen": [
-      93,
-      86
+      86,
+      78
      ],
-     "damage": 166,
+     "damage": 160,
      "module_damage": 108,
      "velocity": 649,
      "mass": 6.12,

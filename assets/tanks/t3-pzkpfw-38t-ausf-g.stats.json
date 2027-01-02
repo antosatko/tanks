@@ -2,7 +2,7 @@
  "id": "t3-pzkpfw-38t-ausf-g",
  "tier": 3,
  "class": "light",
- "hp": 370,
+ "hp": 390,
  "speed": 40,
  "reverse": 21,
  "power": 109,
@@ -31,7 +31,7 @@
       69,
       60
      ],
-     "damage": 48,
+     "damage": 50,
      "module_damage": 31,
      "velocity": 893,
      "mass": 0.734,
@@ -43,7 +43,7 @@
       83,
       71
      ],
-     "damage": 38,
+     "damage": 40,
      "module_damage": 25,
      "velocity": 1072,
      "mass": 0.477,
@@ -55,7 +55,7 @@
       11,
       11
      ],
-     "damage": 62,
+     "damage": 65,
      "module_damage": 40,
      "velocity": 804,
      "mass": 0.628,
