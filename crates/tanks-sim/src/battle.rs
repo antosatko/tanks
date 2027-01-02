@@ -4,7 +4,7 @@ use std::{collections::HashMap, sync::Arc};
 
 use glam::{Vec2, Vec3, Vec3Swizzles};
 use serde::{Deserialize, Serialize};
-use tanks_core::{GunKind, MapDef, ModuleKind, Rules, ShellKind, Tank};
+use tanks_core::{BotSkill, GunKind, MapDef, ModuleKind, Rules, ShellKind, Tank};
 
 use crate::{
     armor::Armor,
@@ -206,6 +206,7 @@ impl Battle {
             seed,
             None,
             [Some(Hunch::default()); 2],
+            [rules.bot_skill == BotSkill::Hard; 2],
         ));
         Self {
             countdown: rules.countdown as f32,
@@ -251,6 +252,7 @@ impl Battle {
             seed,
             Some(team),
             [Some(Hunch::default()); 2],
+            [skill == BotSkill::Hard; 2],
         ));
     }
 
@@ -265,6 +267,7 @@ impl Battle {
             seed,
             None,
             hunches,
+            [skill == BotSkill::Hard; 2],
         ));
     }
 

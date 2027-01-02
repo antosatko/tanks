@@ -2,7 +2,7 @@
 
 use glam::{Vec2, Vec3};
 
-use super::{Mind, Skill, groups};
+use super::{Mind, Skill, craft, groups};
 use crate::{
     armor::{self, Node, Verdict},
     battle::Battle,
@@ -29,11 +29,9 @@ pub struct Mark {
 /// four places round it, as wide as shots scatter. High explosive counts when
 /// it is stopped too, since it still does some of its damage.
 fn worth(me: &Vehicle, target: &Vehicle, from: Vec3, at: Vec3, shell: u8) -> f32 {
-    let shells = &me.tank.stats.guns[0].shells;
-    let stats = &shells[(shell as usize).min(shells.len() - 1)];
-    let caliber = me.tank.shape.guns[0].caliber;
     let distance = from.distance(at);
-    let pen = armor::pen_at(stats, distance);
+    let stats =
+        &me.tank.stats.guns[0].shells[(shell as usize).min(me.tank.stats.guns[0].shells.len() - 1)];
     let straight = (at - from) / distance.max(0.1);
     // Shells arrive falling: a slow one meets a roof the flat ray would not.
     let fall = gunnery::GRAVITY * distance / (stats.velocity * stats.velocity);
@@ -45,29 +43,53 @@ fn worth(me: &Vehicle, target: &Vehicle, from: Vec3, at: Vec3, shell: u8) -> f32
     let around = [Vec2::ZERO, Vec2::X, -Vec2::X, Vec2::Y, -Vec2::Y];
     let mut sum = 0.0;
     for (i, o) in around.iter().enumerate() {
-        let through = at + (side * o.x + up * o.y) * wide;
-        let start = through - dir * 12.0;
-        let met = target.armor.trace(&target.places, start, dir, 24.0);
-        let out = armor::resolve(&met, dir, stats.kind, caliber, pen);
-        // The nearer the armour is to the limit, the more rolls fail.
-        let near = (pen / out.armor.max(1.0) - 0.85) / 0.3;
-        let share = match out.verdict {
-            Verdict::Pierced if stats.kind == ShellKind::Flame => 1.0,
-            Verdict::Pierced => near.clamp(0.3, 1.0),
-            Verdict::Stopped => {
-                let pierce = near.clamp(0.0, 0.3);
-                if stats.kind == ShellKind::Flame {
-                    SEEP
-                } else {
-                    pierce + (1.0 - pierce) * burst(stats.kind)
-                }
-            }
-            Verdict::Bounced => burst(stats.kind),
-            Verdict::Missed => 0.0,
-        };
-        sum += share * if i == 0 { 2.0 } else { 1.0 };
+        sum += ray(
+            me,
+            target,
+            at + (side * o.x + up * o.y) * wide,
+            dir,
+            distance,
+            shell,
+        ) * if i == 0 { 2.0 } else { 1.0 };
     }
     sum / 6.0
+}
+
+/// The share of a shell's damage expected of one that flies to `at`.
+pub(super) fn through(me: &Vehicle, target: &Vehicle, from: Vec3, at: Vec3, shell: u8) -> f32 {
+    let shells = &me.tank.stats.guns[0].shells;
+    let stats = &shells[(shell as usize).min(shells.len() - 1)];
+    let distance = from.distance(at);
+    let fall = gunnery::GRAVITY * distance / (stats.velocity * stats.velocity);
+    let dir = ((at - from) / distance.max(0.1) - Vec3::Y * fall).normalize();
+    ray(me, target, at, dir, distance, shell)
+}
+
+/// The same along `dir`, by what the armour there does to it.
+fn ray(me: &Vehicle, target: &Vehicle, through: Vec3, dir: Vec3, distance: f32, shell: u8) -> f32 {
+    let shells = &me.tank.stats.guns[0].shells;
+    let stats = &shells[(shell as usize).min(shells.len() - 1)];
+    let caliber = me.tank.shape.guns[0].caliber;
+    let pen = armor::pen_at(stats, distance);
+    let start = through - dir * 12.0;
+    let met = target.armor.trace(&target.places, start, dir, 24.0);
+    let out = armor::resolve(&met, dir, stats.kind, caliber, pen);
+    // The nearer the armour is to the limit, the more rolls fail.
+    let near = (pen / out.armor.max(1.0) - 0.85) / 0.3;
+    match out.verdict {
+        Verdict::Pierced if stats.kind == ShellKind::Flame => 1.0,
+        Verdict::Pierced => near.clamp(0.3, 1.0),
+        Verdict::Stopped => {
+            let pierce = near.clamp(0.0, 0.3);
+            if stats.kind == ShellKind::Flame {
+                SEEP
+            } else {
+                pierce + (1.0 - pierce) * burst(stats.kind)
+            }
+        }
+        Verdict::Bounced => burst(stats.kind),
+        Verdict::Missed => 0.0,
+    }
 }
 
 /// Whether the main gun can be raised or lowered enough to point at a place.
@@ -179,7 +201,8 @@ pub(super) fn choose(mind: &mut Mind, battle: &Battle, i: usize, skill: Skill) {
         let distance = me.body.pos.distance(v.body.pos);
         let sight = battle.ground.clear(from, v.center()) || battle.ground.clear(from, v.eye());
         // Far off and out of sight it is for those whose flank it is on.
-        if mind.group.is_some() && !sight && distance > groups::NEAR {
+        let late = mind.craft && craft::late(battle);
+        if mind.group.is_some() && !sight && distance > groups::NEAR && !late {
             continue;
         }
         let mut score = 300.0 / (distance + 60.0) + 1.0 - v.hp / v.tank.stats.hp;
@@ -303,7 +326,22 @@ pub(super) fn shoot(mind: &mut Mind, battle: &Battle, i: usize, skill: Skill, in
                 && free(from)
                 && !friend(from, me.bore(g))
         });
-    if ready && reaches && free(from) && !friend(from, bore) {
+    if mind.craft {
+        let may = me.guns[0].reload <= 0.0
+            && mind.watched > skill.reaction
+            && mind.met > skill.reaction
+            // Not while the hull or the gun still swings, unless it can hardly miss.
+            && (distance < 35.0 || me.body.spin.abs() < 0.1 && miss < tolerance * 1.5)
+            && reaches
+            && miss < 3.0
+            && free(from)
+            && !friend(from, bore);
+        input.fire = may && craft::fires(me, them, &mark, from, at, input.aim);
+        if input.fire {
+            let e = skill.error;
+            mind.error = Vec2::new(mind.dice.bell(), mind.dice.bell() * 0.6) * e;
+        }
+    } else if ready && reaches && free(from) && !friend(from, bore) {
         input.fire = steady && useful;
         if input.fire && me.guns[0].reload <= 0.0 {
             let e = skill.error;

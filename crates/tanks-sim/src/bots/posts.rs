@@ -6,7 +6,7 @@
 use glam::{Vec2, Vec3};
 use tanks_core::{Class, tank::ShellStats};
 
-use super::{Goal, Mind, Skill, guess::Guess, moves};
+use super::{Goal, Mind, Skill, craft, guess::Guess, moves};
 use crate::{
     armor::{self, Places, Verdict},
     battle::Battle,
@@ -305,7 +305,14 @@ fn seek(
         .filter(|(k, v)| *k != j && v.team != me.team && v.alive() && battle.known(*k, me.team))
         .map(|(_, v)| (v.eye(), v.view_range()))
         .collect();
-    let reach = if me.tank.stats.speed > 40.0 {
+    let class = me.tank.stats.class;
+    let distant = mind.craft && craft::distant(class);
+    // Who seeks a distance of its own has to look farther for it.
+    let reach = if distant {
+        80.0
+    } else if mind.craft && class != Class::Heavy {
+        55.0
+    } else if me.tank.stats.speed > 40.0 {
         36.0
     } else {
         26.0
@@ -366,7 +373,20 @@ fn seek(
         };
         let unseen = share == UNSEEN;
         let lost = if blind { BLIND } else { 0.0 } + if unseen { 0.0 } else { SHOWN };
+        // Farther is better for those who hit from afar, and each class has its distance.
+        let away = at.distance(enemy);
+        let far = if distant {
+            (1.0 - away / 300.0).max(0.0) * 2.0
+        } else {
+            0.0
+        };
+        let ring = if mind.craft {
+            craft::ring(class, away)
+        } else {
+            0.0
+        };
         let extra = lost
+            + (far + ring)
             + seen as f32 * OTHERS
             + if at == here {
                 0.0
@@ -465,8 +485,8 @@ pub(super) fn fight(
     if skill.cover
         && me.seen > 0.0
         && !post.unseen
-        && loading > 3.5
-        && post.open > 0.7
+        && loading > if mind.craft { 2.5 } else { 3.5 }
+        && post.open > if mind.craft { 0.3 } else { 0.7 }
         && me.tank.stats.class != Class::Light
     {
         if let Some(spot) = moves::cover(mind, battle, i, nav) {

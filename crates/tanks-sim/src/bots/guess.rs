@@ -84,9 +84,13 @@ struct Suspect {
     motes: Vec<Mote>,
     due: f32,
     seen: bool,
+    /// Its health when it was last seen.
+    hp: f32,
 }
 
 pub(super) struct Guess {
+    /// Teams that go by the health last seen.
+    pub fair: [bool; 2],
     /// By vehicle: what the other team thinks of it.
     suspects: Vec<Suspect>,
     /// The routes as each team drives them, and how much each point invites to stay.
@@ -158,10 +162,12 @@ impl Guess {
                     motes,
                     due: i as f32 * PACE / vehicles.len() as f32,
                     seen: false,
+                    hp: v.hp,
                 }
             })
             .collect();
         Self {
+            fair: [false; 2],
             suspects,
             ways,
             dice,
@@ -197,6 +203,7 @@ impl Guess {
         }
         if battle.known(i, 1 - v.team) {
             suspect.seen = true;
+            suspect.hp = v.hp;
             suspect.motes.iter_mut().for_each(|m| m.at = v.body.flat());
             return;
         }
@@ -322,21 +329,24 @@ impl Guess {
         &'a self,
         battle: &'a Battle,
         team: u8,
-    ) -> impl Iterator<Item = (&'a Vehicle, &'a [Mote])> {
+    ) -> impl Iterator<Item = (&'a Vehicle, &'a [Mote], f32)> {
         let all = battle.vehicles.iter().zip(&self.suspects).enumerate();
         all.filter(move |(i, (v, s))| {
             v.team != team && v.alive() && !battle.known(*i, team) && !s.motes.is_empty()
         })
-        .map(|(_, (v, s))| (v, s.motes.as_slice()))
+        .map(move |(_, (v, s))| {
+            let hp = if self.fair[team as usize] { s.hp } else { v.hp };
+            (v, s.motes.as_slice(), hp)
+        })
     }
 
     /// How many unseen enemies, and how much of their health, to expect around a place.
     pub(super) fn around(&self, battle: &Battle, team: u8, at: Vec2, reach: f32) -> (f32, f32) {
         self.unseen(battle, team)
-            .fold((0.0, 0.0), |sum, (v, motes)| {
+            .fold((0.0, 0.0), |sum, (_, motes, hp)| {
                 let share = motes.iter().filter(|m| m.at.distance(at) < reach).count() as f32
                     / motes.len() as f32;
-                (sum.0 + share, sum.1 + share * v.hp)
+                (sum.0 + share, sum.1 + share * hp)
             })
     }
 
@@ -352,7 +362,7 @@ impl Guess {
     ) -> Vec<(f32, Vec2)> {
         // By squares, then with the middle of what lies in each.
         let mut squares: std::collections::BTreeMap<(i32, i32), (f32, Vec2)> = Default::default();
-        for (_, motes) in self.unseen(battle, team) {
+        for (_, motes, _) in self.unseen(battle, team) {
             for m in motes
                 .iter()
                 .filter(|m| (low..high).contains(&m.at.distance(at)))
@@ -376,7 +386,7 @@ impl Guess {
     pub(super) fn right(&self, battle: &Battle, team: u8, reach: f32) -> Option<f32> {
         let shares: Vec<f32> = self
             .unseen(battle, team)
-            .map(|(v, motes)| {
+            .map(|(v, motes, _)| {
                 motes
                     .iter()
                     .filter(|m| m.at.distance(v.body.flat()) < reach)

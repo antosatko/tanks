@@ -16,6 +16,8 @@ const PATIENCE: [f32; 2] = [12.0, 25.0];
 pub(super) const PACE: f32 = 0.4;
 /// Metres behind the first of its group at which a tank destroyer and artillery support it.
 const TRAIL: [f32; 2] = [50.0, 110.0];
+/// The same for hard bots (`craft.rs`), which cover the others from there.
+const FARTHER: [f32; 2] = [120.0, 180.0];
 /// Metres within which the last of a group joins another one.
 const JOIN: f32 = 400.0;
 /// No group grows beyond this by those who join it.
@@ -79,6 +81,7 @@ impl Bots {
             let class = battle.vehicles[i].tank.stats.class;
             let come = |k: usize| come(&self.minds[k], battle.vehicles[k].body.flat());
             let own = come(i);
+            let trails = if self.minds[i].craft { FARTHER } else { TRAIL };
             // Artillery and who fights are not waited for, and destroyers may trail a little.
             let last = mates
                 .iter()
@@ -89,7 +92,7 @@ impl Bots {
                     calm && mate.target.is_none() && class != Class::Spg
                 })
                 .map(|k| match battle.vehicles[*k].tank.stats.class {
-                    Class::Td => come(*k) + TRAIL[0],
+                    Class::Td => come(*k) + trails[0],
                     _ => come(*k),
                 })
                 .fold(f32::MAX, f32::min);
@@ -102,8 +105,8 @@ impl Bots {
                 .map(|k| come(*k))
                 .fold(f32::MIN, f32::max);
             let trail = match class {
-                Class::Td => TRAIL[0],
-                Class::Spg => TRAIL[1],
+                Class::Td => trails[0],
+                Class::Spg => trails[1],
                 _ => f32::MAX,
             };
             let leash = LEASH[(class == Class::Light) as usize];
@@ -133,6 +136,8 @@ impl Bots {
             }
             mind.mates = known;
             mind.left = front - own > trail;
+            mind.trails =
+                mind.craft && trail < f32::MAX && front > f32::MIN && front - own < trail * 0.7;
         }
     }
 

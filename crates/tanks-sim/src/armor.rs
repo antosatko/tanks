@@ -48,7 +48,12 @@ struct Group {
     min: Vec3,
     max: Vec3,
     plates: Vec<Plate>,
+    /// Boxes around every few plates in turn: most rays miss most of them.
+    boxes: Vec<(Vec3, Vec3)>,
 }
+
+/// Plates in such a box.
+const FEW: usize = 6;
 
 /// A tank's armour, made ready for rays.
 pub struct Armor {
@@ -132,7 +137,17 @@ impl Armor {
                     thick: *thick,
                 });
             }
+            let boxes = plates
+                .chunks(FEW)
+                .map(|few| {
+                    let all = few.iter().flat_map(|p| p.corners);
+                    let (low, high) =
+                        all.fold((Vec3::MAX, Vec3::MIN), |(l, h), q| (l.min(q), h.max(q)));
+                    (low - 0.01, high + 0.01)
+                })
+                .collect();
             groups.push(Group {
+                boxes,
                 node,
                 main,
                 min: min - 0.01,
@@ -169,7 +184,11 @@ impl Armor {
             if ray_box(p, d, g.min, g.max).is_none_or(|(near, _)| near > reach) {
                 continue;
             }
-            for plate in &g.plates {
+            let near =
+                g.plates.chunks(FEW).zip(&g.boxes).filter(|(_, b)| {
+                    ray_box(p, d, b.0, b.1).is_some_and(|(near, _)| near <= reach)
+                });
+            for plate in near.flat_map(|(few, _)| few) {
                 let [a, b, c] = plate.corners;
                 let front = ray_tri(p, d, a, b, c);
                 // Skirts and mudguards are single sheets, met from both sides.

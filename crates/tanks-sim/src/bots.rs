@@ -2,6 +2,7 @@
 //! think is described in `docs/design/bots.md`.
 
 mod aim;
+mod craft;
 mod groups;
 mod guess;
 mod lanes;
@@ -128,6 +129,8 @@ struct Mind {
     pace: f32,
     /// Whether its group is too far ahead for it to support.
     left: bool,
+    /// Whether it is as near behind its group as it should be.
+    trails: bool,
     /// Seconds it has waited for its group.
     waited: f32,
     route: Vec<Vec2>,
@@ -167,6 +170,14 @@ struct Mind {
     tactics: bool,
     /// How it uses the guesses about unseen enemies, if it does.
     hunch: Option<Hunch>,
+    /// Whether it plays its class and its tank's figures (`craft.rs`).
+    craft: bool,
+    /// Seconds it stands to shoot, or below 0, since.
+    halt: f32,
+    /// Seconds it has had its target in its sights without a break.
+    met: f32,
+    /// The point of its route it makes for, and until when.
+    bound_for: (usize, f32),
     /// Seconds it keeps hunting, or before it thinks of it again.
     hunt: f32,
     /// Whether it feels strong enough to go at the enemy.
@@ -210,6 +221,8 @@ pub struct Bots {
     snipers: Vec<Sniper>,
     /// Seconds before the groups are looked at again.
     gather: f32,
+    /// How open the land is, for those who mind it.
+    open: Option<craft::Open>,
 }
 
 /// Tanks alike on one side stand alike.
@@ -267,6 +280,7 @@ impl Bots {
         seed: u64,
         plain: Option<u8>,
         hunches: [Option<Hunch>; 2],
+        crafts: [bool; 2],
     ) -> Self {
         let nav = Arc::new(Nav::new(ground));
         let skill = Skill::of(skill);
@@ -326,6 +340,7 @@ impl Bots {
                 loner: (0..vehicles.len()).filter(alike).count() == 1,
                 pace: 1.0,
                 left: false,
+                trails: false,
                 waited: 0.0,
                 route,
                 leg: 0,
@@ -352,6 +367,10 @@ impl Bots {
                 stance: None,
                 tactics,
                 hunch: hunches[v.team as usize].filter(|_| tactics),
+                craft: crafts[v.team as usize] && tactics,
+                halt: 0.0,
+                met: 0.0,
+                bound_for: (0, 0.0),
                 hunt: 0.0,
                 bold: false,
                 barred: 0.0,
@@ -376,7 +395,8 @@ impl Bots {
                 nests::assign(&mut minds, ground, vehicles, team, h.nests);
             }
         }
-        let guess = Guess::new(ground, vehicles, seed);
+        let mut guess = Guess::new(ground, vehicles, seed);
+        guess.fair = crafts;
         Self {
             nav,
             skill,
@@ -384,6 +404,7 @@ impl Bots {
             guess,
             snipers: Vec::new(),
             gather: 0.0,
+            open: crafts.contains(&true).then(|| craft::Open::new(ground)),
         }
     }
 
@@ -490,6 +511,14 @@ impl Bots {
             mind.sniped -= dt;
             mind.barred -= dt;
             mind.hunt -= dt;
+            mind.halt -= dt;
+            mind.met = if mind.mark.is_some() {
+                mind.met + dt
+            } else if mind.blind > 1.0 || mind.target.is_none() {
+                0.0
+            } else {
+                mind.met
+            };
             mind.blind = if mind.mark.is_some() || mind.target.is_none() {
                 0.0
             } else {
@@ -528,6 +557,9 @@ impl Bots {
                         .map(|s| s.eyes),
                 );
                 aim::choose(mind, battle, i, self.skill);
+                if mind.craft {
+                    moves::halt(mind, battle, i);
+                }
                 moves::decide(
                     mind,
                     battle,
@@ -549,6 +581,7 @@ impl Bots {
                 battle,
                 i,
                 &self.nav,
+                self.open.as_ref(),
                 &blocks,
                 &mut searches,
                 &mut input,

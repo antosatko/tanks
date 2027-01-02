@@ -5,7 +5,7 @@ use std::cell::Cell;
 use glam::{Vec2, Vec3};
 use tanks_core::{Class, GunKind};
 
-use super::{EYES, Goal, Mind, Skill, groups, guess::Guess, nests, posts};
+use super::{EYES, Goal, Mind, Skill, craft, groups, guess::Guess, nests, posts};
 use crate::{
     battle::{BESIDE, Battle, ram_damage},
     cover::Stance,
@@ -95,7 +95,8 @@ pub(super) fn decide(
     }
 
     // The three nearest go back when the base is being taken.
-    if battle.capture[1 - team] > ALARM {
+    let alarm = if mind.craft { 3.0 } else { ALARM };
+    if battle.capture[1 - team] > alarm {
         let mine = here.distance(own.pos);
         let nearer = battle
             .vehicles
@@ -136,6 +137,28 @@ pub(super) fn decide(
         }
     }
 
+    if mind.craft && craft::distant(class) && me.seen > 0.0 {
+        // Away from who came near, while the gun loads anyway.
+        let near = battle
+            .vehicles
+            .iter()
+            .enumerate()
+            .filter(|(k, v)| v.team != me.team && v.alive() && battle.known(*k, me.team));
+        let near = near
+            .map(|(_, v)| v.body.flat())
+            .min_by(|a, b| a.distance(here).total_cmp(&b.distance(here)));
+        if let Some(foe) = near.filter(|n| n.distance(here) < 130.0)
+            && me.guns[0].reload > 2.5
+        {
+            if matches!(mind.goal, Goal::Cover(_)) {
+                return;
+            }
+            if let Some(spot) = retreat(mind, battle, i, nav, foe) {
+                (mind.goal, mind.post, mind.lookout) = (Goal::Cover(spot), None, None);
+                return;
+            }
+        }
+    }
     if let Some(goal) = nests::keep(mind, battle, i, guess) {
         (mind.goal, mind.lookout) = (goal, None);
         return;
@@ -151,6 +174,16 @@ pub(super) fn decide(
     }
 
     let sight = mind.mark.filter(|_| mind.target.is_some());
+    // It has a shot and the enemy none: nothing to go nearer for.
+    if mind.craft
+        && craft::distant(class)
+        && me.seen <= 0.0
+        && sight.is_some_and(|m| m.worth > 0.2)
+        && !matches!(mind.goal, Goal::Cover(_))
+    {
+        (mind.goal, mind.hold, mind.lookout) = (Goal::Wait, 2.0, None);
+        return;
+    }
     // What it cannot pierce from here it goes round, as before.
     let hopeless = sight.is_some_and(|m| m.worth < 0.12);
     let tactics = mind.tactics && me.tank.shape.guns[0].kind != GunKind::Flame;
@@ -206,7 +239,9 @@ pub(super) fn decide(
             Class::Td => 260.0,
             Class::Spg => 350.0,
         };
-        mind.goal = if distance > likes {
+        // Far guns hit from as far as they see.
+        let stays = mind.craft && craft::distant(class) && mark.worth > 0.2;
+        mind.goal = if distance > likes && !stays {
             Goal::Advance
         } else {
             Goal::Wait
@@ -214,6 +249,15 @@ pub(super) fn decide(
         if mind.goal == Goal::Wait {
             mind.hold = mind.dice.range(2.0, 5.0);
         }
+        return;
+    }
+    if mind.craft
+        && (mind.target.is_none() && mind.post.is_none() && mind.hold <= 0.0
+            || mind.mark.is_none() && mind.blind > 7.0)
+        && craft::late(battle)
+    {
+        (mind.hold, mind.lookout, mind.post) = (0.0, None, None);
+        mind.goal = finish(mind, battle, i, nav, guess);
         return;
     }
     // With hardly an enemy to expect around there is nothing to wait for.
@@ -270,13 +314,65 @@ pub(super) fn decide(
             mind.last_seen = spot.first().map(|s| above(&battle.ground, s.1, 1.5));
         }
     }
-    mind.goal = if back {
+    mind.goal = if back || mind.trails && mind.target.is_none() && battle.time < 240.0 {
         Goal::Wait
     } else if here.distance(enemy.pos) < enemy.radius * 0.7 {
         Goal::Capture
     } else {
         Goal::Advance
     };
+}
+
+/// With few left: one takes the base, the others go where the last enemies were seen or are likely.
+fn finish(mind: &mut Mind, battle: &Battle, i: usize, nav: &Nav, guess: &Guess) -> Goal {
+    let me = &battle.vehicles[i];
+    let here = me.body.flat();
+    let base = battle.ground.map.teams[1 - me.team as usize].base.pos;
+    let left = |t: u8| {
+        battle
+            .vehicles
+            .iter()
+            .filter(|v| v.alive() && v.team == t)
+            .count()
+    };
+    let way = |v: &Vehicle| v.body.flat().distance(base);
+    let first = battle
+        .vehicles
+        .iter()
+        .filter(|v| v.alive() && v.team == me.team)
+        .all(|v| way(v) >= way(me));
+    // Behind in numbers, nobody can be spared for it unless he is there already.
+    if first && (left(me.team) > 1 && left(me.team) >= left(1 - me.team) || way(me) < 60.0) {
+        return Goal::Capture;
+    }
+    // To one that friends see now.
+    let seen = battle
+        .vehicles
+        .iter()
+        .enumerate()
+        .filter(|(k, v)| v.team != me.team && v.alive() && battle.known(*k, me.team));
+    let near = seen
+        .map(|(k, v)| (v.body.flat().distance(here), k))
+        .min_by(|a, b| a.0.total_cmp(&b.0));
+    if let Some((_, k)) = near {
+        return Goal::Push(k);
+    }
+    if let Goal::Hunt(at) = mind.goal
+        && mind.hunt > 0.0
+        && here.distance(at) > 15.0
+    {
+        return mind.goal;
+    }
+    let spots = guess.spots(battle, me.team, here, [20.0, 1500.0], 6);
+    let fits = |at: &Vec2| nav.room(*at) > half_width(me) + 0.4 && nav.joined(here, *at);
+    let spot = spots.into_iter().map(|s| s.1).find(fits);
+    match spot {
+        Some(at) => {
+            mind.hunt = 15.0 + here.distance(at) / (me.tank.stats.speed / 3.6) * 1.5;
+            Goal::Hunt(at)
+        }
+        None => Goal::Capture,
+    }
 }
 
 /// Off its route to where an unseen enemy is likely, if it and its friends can take it on.
@@ -431,6 +527,41 @@ fn push(mind: &Mind, battle: &Battle, i: usize) -> Option<Goal> {
     })
 }
 
+/// Stands to shoot if that is worth it, but not for long, and not on its way out of a line of fire.
+pub(super) fn halt(mind: &mut Mind, battle: &Battle, i: usize) {
+    let me = &battle.vehicles[i];
+    let moves = !matches!(mind.goal, Goal::Wait | Goal::Cover(_) | Goal::Ram(_));
+    let Some((mark, j)) = mind.mark.zip(mind.target).filter(|_| moves) else {
+        mind.halt = mind.halt.min(0.0);
+        return;
+    };
+    let them = &battle.vehicles[j];
+    let from: Vec3 = me.places.guns[0].translation.into();
+    let at = them.places.of(mark.node).transform_point3(mark.at);
+    // The time it takes to bring the gun there.
+    let off = me
+        .bore(0)
+        .angle_between((at - from).normalize_or(Vec3::X))
+        .to_degrees();
+    let turn = if me.arc(0).is_some() {
+        me.tank.stats.hull_turn * 0.8
+    } else {
+        me.tank.stats.turret_turn
+    };
+    let lay = off / turn.max(1.0);
+    if me.guns[0].reload > 0.3 + if me.arc(0).is_some() { lay } else { 0.0 } {
+        mind.halt = mind.halt.min(0.0);
+        return;
+    }
+    // Not again at once, and not for a turret that has far to turn.
+    if mind.halt < -1.5
+        && (me.arc(0).is_some() || lay < 1.2)
+        && craft::halts(me, them, &mark, from, at)
+    {
+        mind.halt = 1.5 + lay + me.tank.stats.guns[0].aim_time;
+    }
+}
+
 /// Whether running into an enemy pays: it is near, the way is free, and it
 /// dies of it or suffers far more.
 fn rams(battle: &Battle, me: &Vehicle, them: &Vehicle, nav: &Nav) -> bool {
@@ -479,15 +610,23 @@ pub(super) fn cover(mind: &mut Mind, battle: &Battle, i: usize, nav: &Nav) -> Op
     // Under fire from nowhere it goes farther for it, and best the way it rolls.
     let sniped = mind.sniped > 0.0;
     let stop = here + facing(me.body.yaw) * me.body.speed * if sniped { 1.5 } else { 0.0 };
+    let hides = mind.craft;
+    let reach = if hides {
+        (me.guns[0].reload * 3.5).clamp(14.0, 32.0)
+    } else {
+        22.0
+    };
     for _ in 0..if sniped {
         120
+    } else if hides {
+        90
     } else if mind.tactics {
         30
     } else {
         14
     } {
         let angle = mind.dice.range(0.0, std::f32::consts::TAU);
-        let away = mind.dice.range(5.0, if sniped { 50.0 } else { 22.0 });
+        let away = mind.dice.range(5.0, if sniped { 50.0 } else { reach });
         let spot = here + Vec2::from_angle(angle) * away;
         // Backwards it is slower, and has to stop first.
         let back = (spot - stop).dot(facing(me.body.yaw)) < 0.0;
@@ -500,7 +639,7 @@ pub(super) fn cover(mind: &mut Mind, battle: &Battle, i: usize, nav: &Nav) -> Op
             // Straight on or back: turning would show its side.
             let off = wrap(yaw_of(spot - here) - me.body.yaw).abs();
             let off = off.min(std::f32::consts::PI - off);
-            if off > if sniped { 1.4 } else { 0.8 } {
+            if off > if sniped || hides { 1.4 } else { 0.8 } {
                 continue;
             }
             cost += off * if sniped { 6.0 } else { 10.0 };
@@ -532,6 +671,37 @@ pub(super) fn cover(mind: &mut Mind, battle: &Battle, i: usize, nav: &Nav) -> Op
         if hidden && best.is_none_or(|b| cost < b.0) {
             best = Some((cost, spot));
         }
+    }
+    best.map(|b| b.1)
+}
+
+/// Out of sight and farther from `foe`, as far as the time to load allows.
+fn retreat(mind: &mut Mind, battle: &Battle, i: usize, nav: &Nav, foe: Vec2) -> Option<Vec2> {
+    let me = &battle.vehicles[i];
+    let here = me.body.flat();
+    let far = (me.guns[0].reload * me.tank.stats.reverse / 3.6 * 0.7).clamp(10.0, 45.0);
+    let eyes: Vec<Vec3> = battle
+        .vehicles
+        .iter()
+        .enumerate()
+        .filter(|(k, v)| v.team != me.team && v.alive() && battle.known(*k, me.team))
+        .map(|(_, v)| v.eye())
+        .collect();
+    let away = (here - foe).normalize_or(Vec2::X);
+    let high = me.tank.shape.bounds.max.y * 0.9;
+    let mut best: Option<(f32, Vec2)> = None;
+    for _ in 0..30 {
+        let way = Vec2::from_angle(mind.dice.range(-1.2, 1.2)).rotate(away);
+        let spot = here + way * mind.dice.range(8.0, far.max(9.0));
+        let top = above(&battle.ground, spot, high);
+        let gain = spot.distance(foe) - here.distance(foe);
+        if best.is_some_and(|b| b.0 > gain)
+            || !nav.straight(here, spot, half_width(me) + 0.2)
+            || eyes.iter().any(|e| battle.ground.clear(*e, top))
+        {
+            continue;
+        }
+        best = Some((gain, spot));
     }
     best.map(|b| b.1)
 }
@@ -731,13 +901,23 @@ pub(super) fn drive(
     battle: &Battle,
     i: usize,
     nav: &Nav,
+    open: Option<&craft::Open>,
     blocks: &[(usize, Avoid)],
     searches: &mut i32,
     input: &mut Input,
     dt: f32,
 ) {
     let me = &battle.vehicles[i];
-    steer(mind, battle, i, nav, blocks, searches, input, dt);
+    if mind.halt > 0.0 && mind.mark.is_some() && battle.ground.depth(me.body.flat()) <= DEEP {
+        face(mind, battle, i, input);
+        if me.arc(0).is_none() {
+            // The turret does the work; turning the hull would spoil the aim.
+            input.turn = 0.0;
+        }
+        keep_dry(mind, battle, me, input, dt);
+        return;
+    }
+    steer(mind, battle, i, nav, open, blocks, searches, input, dt);
     if battle.ground.depth(me.body.flat()) <= DEEP {
         keep_dry(mind, battle, me, input, dt);
     }
@@ -749,6 +929,7 @@ fn steer(
     battle: &Battle,
     i: usize,
     nav: &Nav,
+    open: Option<&craft::Open>,
     blocks: &[(usize, Avoid)],
     searches: &mut i32,
     input: &mut Input,
@@ -796,7 +977,34 @@ fn steer(
             while mind.leg + 1 < mind.route.len() && here.distance(mind.route[mind.leg]) < 18.0 {
                 mind.leg += 1;
             }
-            mind.route.get(mind.leg).copied()
+            if mind.craft {
+                // The route tells whither, not every metre. It makes for a point some way on and keeps to
+                // that until it is there, or it would turn back and forth between two ways.
+                let last = mind.route.len() - 1;
+                let (to, until) = mind.bound_for;
+                if to <= mind.leg && mind.leg < last
+                    || to > last
+                    || battle.time > until
+                    || here.distance(mind.route[to.min(last)]) < 20.0
+                {
+                    if to <= last && to > mind.leg {
+                        mind.leg = to;
+                    }
+                    let (mut far, mut n) = (0.0, mind.leg);
+                    while n < last && far < 90.0 {
+                        far += mind.route[n].distance(mind.route[n + 1]);
+                        n += 1;
+                    }
+                    let speed = me.tank.stats.speed / 3.6;
+                    mind.bound_for = (
+                        n,
+                        battle.time + 12.0 + (here.distance(mind.route[n]) * 2.5) / speed,
+                    );
+                }
+                Some(mind.route[mind.bound_for.0])
+            } else {
+                mind.route.get(mind.leg).copied()
+            }
         }
     };
     let near = match mind.goal {
@@ -833,9 +1041,21 @@ fn steer(
             .filter(|b| b.0 != i && mind.goal != Goal::Push(b.0))
             .map(|b| b.1)
             .collect();
-        let seen = Seen::new(battle, me, mind.tactics && !mind.bold, &mind.snipers);
+        let seen = Seen::new(
+            battle,
+            me,
+            mind.tactics && (!mind.bold || mind.craft),
+            &mind.snipers,
+        );
+        let open = open.filter(|_| mind.craft);
+        // Light tanks are gone before anybody has aimed.
+        let shy = if me.tank.stats.class == Class::Light {
+            1.5
+        } else {
+            2.5
+        };
         let way = nav.path_by(here, goal, half_width(me), &avoid, seen.greed(), |at| {
-            seen.toll(at)
+            seen.toll(at) + open.map_or(0.0, |o| (o.at(at) - 0.15).max(0.0) * shy)
         });
         mind.path = way.unwrap_or_default();
         if let (Goal::Post(at), Some(end)) = (mind.goal, mind.path.last_mut()) {
@@ -875,8 +1095,24 @@ fn steer(
     // Into cover and out of trouble backwards, with the front to the enemy.
     let short =
         matches!(mind.goal, Goal::Post(_)) && mind.post.is_some() && here.distance(goal) < 25.0;
-    let reverse =
-        (short || matches!(mind.goal, Goal::Cover(_))) && off.abs() > if short { 1.6 } else { 1.9 };
+    // Who shows its rear to an enemy pays for it: on short ways it backs off instead.
+    let rear = mind.craft && here.distance(goal) < 70.0 && {
+        let all = battle.vehicles.iter().enumerate();
+        let foes = all.filter(|(k, v)| v.team != me.team && v.alive() && battle.known(*k, me.team));
+        let near = foes.map(|(_, v)| v).filter(|v| {
+            v.body.pos.distance(me.body.pos) < 350.0 && battle.ground.clear(v.eye(), me.center())
+        });
+        near.min_by(|a, b| {
+            a.body
+                .pos
+                .distance(me.body.pos)
+                .total_cmp(&b.body.pos.distance(me.body.pos))
+        })
+        .is_some_and(|v| wrap(yaw_of(to) - yaw_of(v.body.flat() - here)).abs() > 1.9)
+    };
+    let reverse = rear && off.abs() > 1.2
+        || (short || matches!(mind.goal, Goal::Cover(_)))
+            && off.abs() > if short { 1.6 } else { 1.9 };
     if reverse {
         off = wrap(off + std::f32::consts::PI);
     }

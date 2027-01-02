@@ -1,8 +1,31 @@
 # Bots
 
-Code: `bots.rs`, `bots/` (`aim`, `groups`, `guess`, `lanes`, `moves`, `posts`) and `nav.rs` in
+Code: `bots.rs`, `bots/` (`aim`, `craft`, `groups`, `guess`, `lanes`, `moves`, `posts`) and `nav.rs` in
 `crates/tanks-sim/src`. Bots know only what their team sees, and drive through
 the same input as a player.
+
+**Hard bots** (`craft.rs`; only they). They play their class and their tank's figures on top of all below:
+
+- **Fire.** A bot shoots when waiting for the aim to close would gain less than the fire lost by it (`fires`), but not while
+  its hull swings, unless within 35 m. On the move it stands for a moment when its gun is ready and that makes the shot
+  much better (`halts`). One that comes back into view has to be noticed again first, as at the first sight.
+- **Distance.** Each class looks for places at its own distance to the enemy (`ring`). Tank destroyers and artillery
+  follow 120 and 180 m behind their group, stay where they have a shot and nobody sees them, and fall back from
+  who comes within 130 m while they load.
+- **Cover.** Ways avoid open land (`Open`, a grid of how far one sees from each place). The route tells the direction
+  and not every metre. Bots hide for shorter loading times and look farther for somewhere to do it, and on ways
+  under 70 m they back off rather than show an enemy their rear.
+- **Late in the battle** (`late`: three tanks or fewer left on a side, or after 360 s) flanks no longer count. The nearest to
+  the enemy's base takes it, if the team is not behind in numbers; the others go for known enemies and then for the
+  likeliest spots.
+- Of an unseen enemy they know only the health it had when last seen.
+
+In 320 mirrored battles against hard bots without this they won 80.9% ± 2.8. They fired 4.3% instead of 9.3% of their shots while
+swinging, and showed their rear 6.0% instead of 8.9% of the time. Battles among them had no draws in 64, and the late phase took
+88 s instead of 147 s. The largest bunch is 41% of a team, as before. Driving in an enemy's sight hardly fell (22% instead of 24%).
+
+Tried and dropped, as they won nothing: choosing targets by harm and time to destroy them, weighing firepower and armour
+before attacking (it drew bots out of cover), looking for the enemy's side with medium tanks, going farther for bushes and waiting in them.
 
 **Ways.** A 1.5 m grid stores how far each place is from the nearest wall. The search
 prefers the middle of streets and leaves out places too narrow or steep for the
